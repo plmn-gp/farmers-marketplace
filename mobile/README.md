@@ -2,10 +2,46 @@
 
 An independent mobile frontend for the Младите лидери project with Agri BG. The application name is provisional. No real businesses or transactions are represented.
 
-## Start in Rider (Windows / Android)
+## Android development build (recommended, no Android Studio)
 
-1. Place this `mobile/` directory inside your existing `farmers-marketplace` repository. Do not copy a nested `.git`, generated `android/`, `ios/` or `node_modules/` directory.
-2. Open the repository in Rider. In its terminal:
+Use a shared Expo project that your team controls. Create a free account at https://expo.dev/signup if needed.
+
+1. Open the cloned repository in Rider. Fetch and switch to the mobile setup branch, then enter the mobile app folder:
+
+```powershell
+git fetch origin
+git switch setup/mobile-app
+git pull --ff-only origin setup/mobile-app
+cd mobile
+npm ci
+```
+
+If you are already in the `mobile` directory on the updated branch, skip the Git commands and run `npm ci`.
+
+2. Sign in to your Expo account and request a development APK:
+
+```powershell
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile development
+```
+
+On the first build, EAS will guide you through creating or linking the Expo project and Android signing credentials. Select the intended team-owned project/account, and let EAS generate a new Android keystore if this is the first build for the project. Do not share passwords, API tokens or signing keys in Git. If EAS adds a project identifier to `app.json`, review and commit that non-secret identifier on the feature branch so your teammate uses the same Expo project. Check your account's free build allowance before upgrading or accepting any paid service.
+
+3. When the cloud build finishes, open its installation link on your Android phone and install the APK. Only install your team's build; if Android asks for permission, allow installation from the browser temporarily and disable that permission after installation. Keep the installation link within your team.
+
+4. Connect your phone and computer to the same Wi-Fi network. In Rider, from `mobile/`, start the development server:
+
+```powershell
+npx expo start --dev-client
+```
+
+Open the installed Farmers Marketplace development app and scan the development server QR code. Allow Node.js on trusted private networks if Windows Firewall prompts you. JS/TS and UI changes normally reload without rebuilding the APK. Rebuild if native libraries or native configuration change.
+
+Standard Expo Go cannot load this project's MapLibre native module. The development APK is its replacement for this project. The Android emulator/local SDK setup below is optional.
+
+## Optional: build locally in Rider (Windows / Android)
+
+1. Open the cloned repository in Rider. From the repository root, enter the mobile directory and install its dependencies:
 
 ```powershell
 cd mobile
@@ -14,8 +50,8 @@ npm run typecheck
 npm test
 ```
 
-3. Install Android Studio (Android SDK, emulator or connected Android device with USB debugging) and set up the Expo Android environment: https://docs.expo.dev/get-started/set-up-your-environment/.
-4. Install and run a native development build:
+2. Install Android Studio (Android SDK, emulator or connected Android device with USB debugging) and set up the Expo Android environment: https://docs.expo.dev/get-started/set-up-your-environment/.
+3. Install and run a native development build:
 
 ```powershell
 npm run android:local
@@ -62,4 +98,4 @@ The initial map is a boundary-only local style, not a road/navigation basemap. N
 
 ## Git collaboration
 
-From the existing repository root, confirm `git status` is clean and the current branch is appropriate, then use a new branch `setup/mobile-app` (or another agreed branch). Add only `mobile/`, commit and push. Open a PR; do not overwrite existing Next.js files. The archive intentionally contains no nested Git metadata.
+The prototype is maintained on `setup/mobile-app` for now. Check `git status` and coordinate changes with your teammate before creating follow-up branches. Run all mobile commands from `mobile/`; do not commit generated native directories, build outputs, credentials or nested Git metadata.
