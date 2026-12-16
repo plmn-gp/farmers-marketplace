@@ -1,56 +1,65 @@
-# Welcome to your Expo app 👋
+# Farmers Marketplace — mobile prototype
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An independent mobile frontend for the Младите лидери project with Agri BG. The application name is provisional. No real businesses or transactions are represented.
 
-## Get started
+## Start in Rider (Windows / Android)
 
-1. Install dependencies
+1. Place this `mobile/` directory inside your existing `farmers-marketplace` repository. Do not copy a nested `.git`, generated `android/`, `ios/` or `node_modules/` directory.
+2. Open the repository in Rider. In its terminal:
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+cd mobile
+npm ci
+npm run typecheck
+npm test
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+3. Install Android Studio (Android SDK, emulator or connected Android device with USB debugging) and set up the Expo Android environment: https://docs.expo.dev/get-started/set-up-your-environment/.
+4. Install and run a native development build:
 
-### Other setup steps
+```powershell
+npm run android:local
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Subsequent development sessions:
 
-## Learn more
+```powershell
+npx expo start --dev-client
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+MapLibre contains native libraries, so the standard Expo Go app cannot run the map. iOS requires a macOS/Xcode environment or a configured Expo cloud development build. No native binary has been built or tested in this workspace.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Browser smoke test
 
-## Join the community
+```powershell
+npm run web
+```
 
-Join our community of developers creating universal apps.
+This uses MapLibre GL JS for a convenient browser preview; it is not the eventual Next.js website. Both native and web maps read the same province geometry and mock fixtures.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## What works in the prototype
+
+- 28 selectable Bulgarian provinces with locally bundled geographical boundaries.
+- Click a province or choose it from the selector to filter listings; tap it again to clear.
+- Product search, category filters and matching map markers.
+- Tap a listing or marker to open a fictional farmer profile.
+- Clear filters, show all of Bulgaria, empty-result states.
+
+The initial map is a boundary-only local style, not a road/navigation basemap. No external API key, account or paid map service is needed. If desired, copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_MAP_STYLE_URL` to a licensed and compatible map style URL. Public Expo environment variables are visible to clients; never use server credentials there. Configure attribution and production billing before launch.
+
+## Data and APIs
+
+- `src/data/farmers.ts`: fictional sample listings; approximate settlement coordinates, no personal contacts. Replace with a real data service when ready.
+- `src/data/bulgaria-provinces.json`: simplified geoBoundaries/Wikimedia ADM1 boundaries, representing 2019, 28 provinces. The saved source metadata identifies the dataset licence as Public Domain. Names have been localised; polygon geometry was not edited. Source API: https://www.geoboundaries.org/api/current/gbOpen/BGR/ADM1/ . Full metadata is bundled in `src/data/geoboundaries-metadata.json`. Verify recency and data rights for production.
+- `src/lib/search.ts`: deterministic filtering logic, separate from the renderer. `map-panel.native.tsx` uses MapLibre Native, `map-panel.web.tsx` uses MapLibre GL JS.
+
+## Next steps after prototype
+
+1. Verify on physical Android and iOS devices and configure production bundle identifiers and icons.
+2. Connect an Agri BG-owned Supabase/PostgreSQL project; add RLS and proper user authentication before introducing real producers. A development project with fixtures is deliberately not a public marketplace.
+3. Evaluate approved ArcGIS feature layers/REST services. Expose data as GeoJSON or normalise it server-side; add routing only as needed. Do not make school credentials the production service owner.
+4. Decide on a production map provider and configure attribution and request budgets.
+
+## Git collaboration
+
+From the existing repository root, confirm `git status` is clean and the current branch is appropriate, then use a new branch `setup/mobile-app` (or another agreed branch). Add only `mobile/`, commit and push. Open a PR; do not overwrite existing Next.js files. The archive intentionally contains no nested Git metadata.
