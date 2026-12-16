@@ -1,34 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Farmers Marketplace
 
-## Getting Started
+Farmers Marketplace aims to connect Bulgarian farmers with local consumers.
+The current app is a landing page. Our first goals are to help people discover
+local producers and see what they offer.
 
-First, run the development server:
+## Run locally
 
-```bash
+Install Git and Node.js with npm. Next.js requires Node.js 20.9 or newer.
+Use a supported LTS release. You need repository access to clone a private copy.
+
+```sh
+git clone https://github.com/plmn-gp/farmers-marketplace.git
+cd farmers-marketplace
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). Edit `src/app/page.tsx` to change
+the home page. Stop the server with Ctrl+C. No database or environment file
+is required for this version.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack and checks
 
-## Learn More
+The app uses Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4.
+ESLint checks the code. Run these commands from the project directory.
 
-To learn more about Next.js, take a look at the following resources:
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server with live updates |
+| `npm run lint` | Check code with ESLint |
+| `npx tsc --noEmit` | Check types without compiling JavaScript |
+| `npm run build` | Create the optimized production build |
+| `npm start` | Serve the last successful production build locally |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+For a production preview, stop the development server, run `npm run build`,
+then `npm start` and visit the same address.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Work together
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Start each task from an updated `main`, push a short-lived feature branch
+and open a pull request for your teammate to review. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the commands and conflict examples.
