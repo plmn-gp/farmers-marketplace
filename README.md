@@ -4,6 +4,12 @@ Farmers Marketplace aims to connect Bulgarian farmers with local consumers.
 The current app is a landing page. Our first goals are to help people discover
 local producers and see what they offer.
 
+## Map prototype
+
+The Expo app is in [mobile](mobile/README.md). The root Next.js app is a separate landing page.
+After installing dependencies in both directories with npm ci and npm --prefix mobile ci,
+run `npm run check` at the repository root to lint and type-check both apps and run the mobile tests.
+
 ## Run locally
 
 Install Git and Node.js with npm. Next.js requires Node.js 20.9 or newer.
