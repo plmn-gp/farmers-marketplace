@@ -45,3 +45,6 @@ example
 # Local bundle checks
 /dist-web/
 /dist-android/
+
+# Generated from the installed MapLibre package by Metro
+/public/maplibre-gl-worker.js

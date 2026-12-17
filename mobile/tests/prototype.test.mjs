@@ -27,3 +27,11 @@ test('empty query returns every fixture; wrong search yields no results',()=>{
   assert.equal(filterFarmers(farmers,'','Всички',null).length,farmers.length);
   assert.deepEqual(filterFarmers(farmers,'непознатпродукт','Всички',null),[]);
 });
+
+test('sales filters combine with province and search',()=>{
+  const results = mode => filterFarmers(farmers,'','Всички','BG-04',mode).map(f=>f.id);
+  assert.deepEqual(results('retail'),['1','2']);
+  assert.deepEqual(results('wholesale'),['1']);
+  assert.equal(filterFarmers(farmers,'Русе','Всички',null,'retail').length,0);
+  assert.equal(filterFarmers(farmers,'Русе','Всички',null,'wholesale').length,1);
+});
