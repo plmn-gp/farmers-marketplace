@@ -44,18 +44,31 @@ export function sellerCount(n:number) {
   return n===1?'1 производител':n+' производители';
 }
 
-// Use the same screen-space threshold on native and web, independent of latitude.
+// MapLibre uses a 512-pixel world at zoom zero. Test the actual square
+// touch targets in projected pixels, including diagonal overlaps.
+function overlaps(a: Point, b: Point, zoom: number) {
+  const scale = 512 * 2 ** zoom / (2 * Math.PI);
+  const radians = Math.PI / 180;
+  if (Math.abs(a[0] - b[0]) * radians * scale >= 48) return false;
+  const mercator = (lat: number) => Math.asinh(Math.tan(lat * radians));
+  return Math.abs(mercator(a[1]) - mercator(b[1])) * scale < 48;
+}
+
 export function groupSellers(sellers: Farmer[], zoom: number) {
-  const groups: { center: Point; members: Farmer[] }[]=[];
-  for(const farmer of sellers) {
-    const near=groups.find(g=>distance(g.center, farmer.coordinates)*512*2**zoom/
-      (40075*Math.cos(g.center[1]*Math.PI/180)) < 40);
-    if (!near) groups.push({center:farmer.coordinates,members:[farmer]});
-    else {
-      near.members.push(farmer);
-      const n=near.members.length;
-      near.center=near.center.map((v,i)=>v+(farmer.coordinates[i]-v)/n) as Point;
+  const groups: { center: Point; members: Farmer[] }[] = [];
+  for (const farmer of sellers) {
+    let center = farmer.coordinates;
+    const members = [farmer];
+    // Merging shifts the centroid. Recheck that it hasn't covered another control.
+    let index = groups.findIndex(g => overlaps(g.center, center, zoom));
+    while (index >= 0) {
+      const [other] = groups.splice(index, 1);
+      const ratio = other.members.length / (members.length + other.members.length);
+      center = center.map((v, i) => v + (other.center[i] - v) * ratio) as Point;
+      members.push(...other.members);
+      index = groups.findIndex(g => overlaps(g.center, center, zoom));
     }
+    groups.push({center, members});
   }
   return groups;
 }

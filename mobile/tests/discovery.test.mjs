@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { provinceAt, sheetStep } from '../src/lib/interaction.ts';
 import { anchors } from '../src/data/anchors.ts';
 import { farmers } from '../src/data/farmers.ts';
 import { filterFarmers } from '../src/lib/search.ts';
@@ -65,4 +66,29 @@ test('all 28 count markers and all demo farms fall inside the assigned province'
       ), code+' has a misplaced marker '+p);
     }
   }
+});
+test('province taps use exact geography independent of draw order', () => {
+  for (const ordered of [features, [...features].reverse()]) {
+    const data={features:ordered};
+    for (const [code,point] of Object.entries(anchors)) assert.equal(provinceAt(point,data),code);
+    assert.equal(provinceAt([23.32,42.69],data),'BG-22');
+    assert.equal(provinceAt([28.7,42.5],data),null);
+  }
+});
+
+test('short drags stay put, deliberate swipes snap, and the sheet stops at each end', () => {
+  const stops=[78,260,520];
+  assert.equal(sheetStep(1,stops,9,1),1);
+  assert.equal(sheetStep(0,stops,-25,-0.8),1);
+  assert.equal(sheetStep(1,stops,-210,0),2);
+  assert.equal(sheetStep(2,stops,245,0),1);
+  assert.equal(sheetStep(0,stops,65,0),0);
+  assert.equal(sheetStep(2,stops,-65,0),2);
+});
+
+test('diagonally overlapping seller buttons cluster until zoom separates them', () => {
+  const shifted = {...farmers[1], coordinates:[25.6472,43.0977]};
+  const pair = [farmers[0], shifted];
+  assert.equal(groupSellers(pair,10).length,1);
+  assert.equal(groupSellers(pair,11).length,2);
 });

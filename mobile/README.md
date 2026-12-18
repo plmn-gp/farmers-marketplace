@@ -6,12 +6,12 @@ An independent mobile frontend for the Младите лидери project with 
 
 Use a shared Expo project that your team controls. Create a free account at https://expo.dev/signup if needed.
 
-1. Open the cloned repository in Rider. Fetch and switch to the mobile setup branch, then enter the mobile app folder:
+1. Open the cloned repository in Rider. Start from the latest main branch, then enter the mobile app folder:
 
 ```powershell
 git fetch origin
-git switch setup/mobile-app
-git pull --ff-only origin setup/mobile-app
+git switch main
+git pull --ff-only origin main
 cd mobile
 npm ci
 ```
@@ -98,4 +98,4 @@ The initial map is a boundary-only local style, not a road/navigation basemap. N
 
 ## Git collaboration
 
-The prototype is maintained on `setup/mobile-app` for now. Check `git status` and coordinate changes with your teammate before creating follow-up branches. Run all mobile commands from `mobile/`; do not commit generated native directories, build outputs, credentials or nested Git metadata.
+Use [the project handoff](../PROJECT_CONTEXT.md) when pulling or pushing. Start a feature branch from the latest `main`. Check `git status` and coordinate changes with your teammate before creating follow-up branches. Run all mobile commands from `mobile/`; do not commit generated native directories, build outputs, credentials or nested Git metadata.

@@ -1,5 +1,6 @@
+import { Pressable } from './touch';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LocateFixed, X } from './icons';
@@ -89,9 +90,9 @@ const s=StyleSheet.create({
   tab:{flex:1,minHeight:48,justifyContent:'center',alignItems:'center'},
   on:{borderBottomWidth:3,borderColor:color.green},
   selected:{backgroundColor:color.sage,borderRadius:8},
-  km:{fontFamily:font.bold,fontSize:13,color:color.green},
+  km:{fontFamily:font.bold,fontSize:16,color:color.green},
   green:{fontFamily:font.bold,color:color.green,fontSize:15},
-  muted:{fontFamily:font.regular,fontSize:13,color:color.muted,paddingVertical:8},
+  muted:{fontFamily:font.regular,fontSize:15,color:color.muted,paddingVertical:8},
   body:{fontSize:16,fontFamily:font.medium,color:color.ink},
   gps:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:color.green,borderRadius:8,minHeight:48,marginTop:12},
   gpsText:{color:'white',fontFamily:font.bold,fontSize:15},

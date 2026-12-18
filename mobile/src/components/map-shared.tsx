@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowLeft, ChevronDown, Crosshair, LocateFixed, Minus, Plus, Search, Sprout } from './icons';
+import { Pressable } from './touch';
+import { StyleSheet, Text, View } from 'react-native';
+import { ArrowLeft, ChevronDown, Crosshair, LocateFixed, Minus, Plus, Search, Sprout, X } from './icons';
 import type { FeatureCollection } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
 import { provinceBounds, regions } from '../data/regions';
@@ -14,14 +15,14 @@ export const offlineStyle = {
   version:8,
   sources:{context:{type:'geojson',data:context as FeatureCollection}},
   layers:[
-    {id:'water', type:'background', paint:{'background-color':color.water}},
-    {id:'land',type:'fill',source:'context',filter:['==','kind','land'],paint:{'fill-color':'#F3EFDF','fill-outline-color':'#D9D5C2'}},
-    {id:'rivers',type:'line',source:'context',filter:['==','kind','river'],paint:{'line-color':'#9AC6D7','line-width':1.7}},
+    {id:'water', type:'background', paint:{'background-color':'#CCDCD6'}},
+    {id:'land',type:'fill',source:'context',filter:['==','kind','land'],paint:{'fill-color':'#F4F0E5','fill-outline-color':'#E1DFD1'}},
+    {id:'rivers',type:'line',source:'context',filter:['==','kind','river'],paint:{'line-color':'#A9C6BD','line-width':1.7}},
     {id:'roads',type:'line',source:'context',filter:['==','kind','road'],paint:{'line-color':'#FFFFFF','line-width':2.2,'line-opacity':['interpolate',['linear'],['zoom'],5,0,8,1]}},
   ]
 } satisfies StyleSpecification;
 export const baseStyle=process.env.EXPO_PUBLIC_MAP_STYLE_URL || offlineStyle;
-export const padding={top:62,right:22,bottom:42,left:22};
+export const mapPadding=(compact:boolean)=>compact?{top:12,right:16,bottom:26,left:16}:{top:62,right:22,bottom:42,left:22};
 export function cameraBounds(scope:Scope):Bounds {
   if(scope.kind==='area') return scope.bounds;
   if(scope.kind==='near') return radialBounds(scope.center,scope.radius);
@@ -62,12 +63,12 @@ export function buildPins(p:MapPanelProps,zoom:number,overviewZoom:number):Pin[]
   return pins;
 }
 export function PinFace({pin,zoom}:{pin:Pin;zoom:number}) {
-  const size=pin.id.startsWith('BG-')?Math.max(18,Math.min(34,512*2**zoom/360*0.36)):36;
+  const size=pin.id.startsWith('BG-')?Math.max(20,Math.min(34,512*2**zoom/360*0.36)):36;
   if(pin.center)return <View style={s.origin}/>;
   return <View style={{alignItems:'center'}}>
     <View style={[s.dot,{width:size,height:size},pin.selected&&{backgroundColor:color.orange}]}>
       {pin.count===undefined?<Sprout size={20} color={pin.selected?color.ink:'white'}/>:
-        <Text style={{fontFamily:font.title,fontSize:Math.min(15,size*0.55),color:pin.selected?color.ink:'white'}}>{pin.count}</Text>}
+        <Text style={{fontFamily:font.title,fontSize:Math.max(12,Math.min(16,size*0.55)),color:pin.selected?color.ink:'white'}}>{pin.count}</Text>}
     </View>
     {pin.caption&&<View pointerEvents="none" style={[s.caption,{top:size+1}]}>
       <Text numberOfLines={1} style={s.captionText}>{pin.caption}</Text>
@@ -79,8 +80,9 @@ type ControlsProps= {p:MapPanelProps; moved:boolean; zoomBy:(amount:number)=>voi
 export function MapControls({p,moved,zoomBy,search}:ControlsProps) {
   const back=p.scope.kind!=='country'||moved;
   return <>
+    {!p.compact&&<>
     <View style={s.top} pointerEvents="box-none">
-      <View style={s.buttons}>
+      <View style={[s.buttons,{flexShrink:1,marginRight:"auto"}]}>
         {back&&<Pressable style={s.control} accessibilityRole="button" accessibilityLabel="Цяла България" onPress={p.onReset}><ArrowLeft color={color.green} size={22}/></Pressable>}
         <Pressable accessibilityRole="button" accessibilityLabel="Избор на област" style={s.place} onPress={p.onPlaces}>
           <Text numberOfLines={1} style={s.label}>{scopeName(p.scope)}</Text>
@@ -90,28 +92,33 @@ export function MapControls({p,moved,zoomBy,search}:ControlsProps) {
       <Pressable accessibilityRole="button" accessibilityLabel="Близо до мен" style={[s.buttons,s.control]} onPress={p.onNearby}>
         {p.scope.kind==='near'?<LocateFixed color={color.green}/>:<Crosshair color={color.green}/>}
       </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Свий картата" onPress={p.onCollapse}
+        style={[s.buttons,s.control,{backgroundColor:color.green}]}>
+        <X color={color.white} size={22}/>
+      </Pressable>
     </View>
     <View style={[s.buttons,s.zoom]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Приближи" style={s.control} onPress={()=>zoomBy(1)}><Plus color={color.ink}/></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Отдалечи" style={[s.control,s.divider]} onPress={()=>zoomBy(-1)}><Minus color={color.ink}/></Pressable>
     </View>
+    </>}
     {moved&&<Pressable style={s.area} accessibilityRole="button" onPress={search}><Search size={17} color="white"/><Text style={s.areaLabel}>Търси в тази зона</Text></Pressable>}
     <Text pointerEvents="none" style={s.credit}>geoBoundaries / Wikimedia · Natural Earth</Text>
   </>;
 }
 const s=StyleSheet.create({
   top:{position:'absolute',top:10,left:12,right:12,flexDirection:'row',justifyContent:'space-between',gap:6},
-  buttons:{backgroundColor:'white',borderRadius:8,flexDirection:'row',maxWidth:'82%',boxShadow:'0px 1px 5px rgba(32,40,32,0.16)'},
+  buttons:{backgroundColor:color.cream,borderWidth:1,borderColor:'#CCD5C8',borderRadius:12,flexDirection:'row',maxWidth:'82%',boxShadow:'0px 1px 5px rgba(32,40,32,0.16)'},
   place:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:12,minHeight:48,flexShrink:1},
-  label:{fontSize:14,fontFamily:font.bold,color:color.green,flexShrink:1},
+  label:{fontSize:16,fontFamily:font.bold,color:color.green,flexShrink:1},
   zoom:{position:'absolute',bottom:20,right:12,flexDirection:'column'},
   divider:{borderTopColor:color.border,borderTopWidth:1},
   control:{height:48,width:48,alignItems:'center',justifyContent:'center'},
   area:{alignSelf:'center',position:'absolute',bottom:20,backgroundColor:color.green,paddingHorizontal:14,minHeight:48,flexDirection:'row',gap:8,alignItems:'center',borderRadius:8},
   areaLabel:{color:'white',fontFamily:font.bold,fontSize:14},
-  credit:{position:'absolute',bottom:2,left:6,fontSize:10,color:color.muted,backgroundColor:'#F8F2E4'},
-  dot:{justifyContent:'center',alignItems:'center',backgroundColor:color.green,borderColor:'white',borderWidth:1.6,borderRadius:24,boxShadow:'0px 1px 3px rgba(32,40,32,0.16)'},
+  credit:{position:'absolute',bottom:2,left:6,fontSize:11,color:color.muted,backgroundColor:color.cream},
+  dot:{justifyContent:'center',alignItems:'center',backgroundColor:color.green,borderColor:color.cream,borderWidth:2,borderRadius:24,boxShadow:'0px 1px 3px rgba(32,40,32,0.16)'},
   origin:{width:46,height:46,borderRadius:24,borderColor:'#417DB2',borderWidth:3,backgroundColor:'#D6E8F7'},
   caption:{position:'absolute',alignItems:'center',width:116},
-  captionText:{fontSize:11.5,color:color.ink,fontFamily:font.bold,textShadowColor:'#FFFFFF',textShadowRadius:3,textShadowOffset:{width:0,height:0}},
+  captionText:{fontSize:14,color:color.ink,fontFamily:font.bold,textShadowColor:'#FFFFFF',textShadowRadius:3,textShadowOffset:{width:0,height:0}},
 });

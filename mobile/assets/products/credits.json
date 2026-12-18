@@ -1,0 +1,149 @@
+{
+  "Honey": {
+    "source": "https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg",
+    "author": "Scott Bauer, USDA ARS",
+    "lic": "Public domain"
+  },
+  "Pear": {
+    "source": "https://commons.wikimedia.org/wiki/File:Pears.jpg",
+    "author": "Keith Weller",
+    "lic": "Public domain"
+  },
+  "Potato": {
+    "source": "https://commons.wikimedia.org/wiki/File:Patates.jpg",
+    "author": "Scott Bauer, USDA ARS",
+    "lic": "Public domain"
+  },
+  "Egg_as_food": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chicken_eggs.jpg",
+    "author": "Fir0002",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "Tomato": {
+    "source": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg",
+    "author": "Softeis",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "Watermelon": {
+    "source": "https://commons.wikimedia.org/wiki/File:Watermelon.jpg",
+    "author": "USDA photo by Scott Bauer",
+    "lic": "Public domain"
+  },
+  "Yogurt": {
+    "source": "https://commons.wikimedia.org/wiki/File:Joghurt.jpg",
+    "author": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "Common_fig": {
+    "source": "https://commons.wikimedia.org/wiki/File:Figs.jpg",
+    "author": "Eric Hunt",
+    "lic": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+  },
+  "Cucumber": {
+    "source": "https://commons.wikimedia.org/wiki/File:ARS_cucumber.jpg",
+    "author": "Stephen Ausmus, USDA ARS",
+    "lic": "Public domain"
+  },
+  "Feta": {
+    "source": "https://commons.wikimedia.org/wiki/File:Feta_Cheese.jpg",
+    "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+    "lic": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+  },
+  "Bell_pepper": {
+    "source": "https://commons.wikimedia.org/wiki/File:Green-Yellow-Red-Pepper-2009.jpg",
+    "author": "Kham Tran - www.khamtran.com",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "Cottage_cheese": {
+    "source": "https://commons.wikimedia.org/wiki/File:Cottagecheese200px.jpg",
+    "author": "FASTILY (TALK)",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "Eggplant": {
+    "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_24_08_2012_(1).JPG",
+    "author": "Joydeep",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "Peach": {
+    "source": "https://commons.wikimedia.org/wiki/File:Peaches.jpg",
+    "author": "Unuplusunu",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "Zucchini": {
+    "source": "https://commons.wikimedia.org/wiki/File:CSA-Striped-Zucchini.jpg",
+    "author": "Evan-Amos",
+    "lic": "Public domain"
+  },
+  "Carrot": {
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg",
+    "author": "Evan-Amos",
+    "lic": "Public domain"
+  },
+  "Cherry": {
+    "source": "https://commons.wikimedia.org/wiki/File:Cherry_season_(48216568227).jpg",
+    "author": "spurekar",
+    "lic": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "Plum": {
+    "source": "https://commons.wikimedia.org/wiki/File:Plums_African_Rose_-_whole,_halved_and_slice.jpg",
+    "author": "Ivar Leidus",
+    "lic": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "Butter": {
+    "source": "https://commons.wikimedia.org/wiki/File:%C5%A0v%C3%A9dsk%C3%BD_kol%C3%A1%C4%8D_naruby_904_(cropped).JPG",
+    "author": "Matěj Baťha",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "Grape": {
+    "source": "https://commons.wikimedia.org/wiki/File:Grapes,_Rostov-on-Don,_Russia.jpg",
+    "author": "Vyacheslav Argenberg",
+    "lic": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "Cantaloupe": {
+    "source": "https://commons.wikimedia.org/wiki/File:Cucumis_melo_var._reticulatus_(photo_by_Scott_Bauer).jpg",
+    "author": "USDA photo by Scott Bauer. Image Number K7355-11.",
+    "lic": "Public domain"
+  },
+  "Kashkaval": {
+    "source": "https://commons.wikimedia.org/wiki/File:Kashkaval-Galichki-Republik_of_Macedonia.jpg",
+    "author": "Nnikolce",
+    "lic": "Public domain"
+  },
+  "Apple": {
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg",
+    "author": "Abhijit Tembhekar from Mumbai, India",
+    "lic": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "Apricot": {
+    "source": "https://commons.wikimedia.org/wiki/File:Apricots.jpg",
+    "author": "Fir0002",
+    "lic": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "Goat_cheese": {
+    "source": "https://commons.wikimedia.org/wiki/File:Goat_Cheese.jpg",
+    "author": "Janak Bhatta",
+    "lic": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "Chicken_as_food": {
+    "source": "https://commons.wikimedia.org/wiki/File:CHICKEN_BREAST.jpg",
+    "author": "MrBeastRapper",
+    "lic": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+}

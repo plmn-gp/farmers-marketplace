@@ -1,0 +1,59 @@
+# Farmers Marketplace | Project handoff
+
+[plmn-gp/farmers-marketplace](https://github.com/plmn-gp/farmers-marketplace) · 18 December 2026
+
+## How agents exchange context
+
+- **On pull**, read the root `PROJECT_CONTEXT.md` after a successful pull, so you see the instructions and decisions that just arrived. If GitHub Desktop or a teammate performed the pull, read the updated copy when they hand you the checkout.
+- **Before pushing**, update this file to reflect the outgoing work. Include decisions that affect future work, what works, what was checked, material limitations and the next step. Preserve teammates' useful changes. Commit the update with the work so it travels in the same push. For a manual push, prepare the update before handing back to the person pushing.
+- These are the only routine triggers. Skip context maintenance on ordinary edits, local commits and fetches. Keep the document concise and safe to share. Leave out personal paths, credentials and signing material.
+
+Use `git status -sb` to identify the checkout and preserve work in progress. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for a feature branch and pull request. This handoff covers the map and catalogue changes developed on `feature/map-interactions`. Start new work from an updated `main`.
+
+## What we are building
+
+A Bulgarian marketplace for finding food from nearby producers, developed by Младите лидери in Veliko Tarnovo with Agri.BG. The working title is **Местен пазар**. A customer should be able to browse as a guest, find a producer without giving GPS access, compare products and see how to collect them. The planned seller experience lets a person offer goods from the same account without building a storefront.
+
+The design reference is the [AgriBG product plan v0.3](docs/AgriBG_Product_Plan_v0.3.md), dated 17 December 2026. Sections 2 and 10 cover interaction and design, 10.5 the map, and 3 and 10.6 the catalogue and profiles. Use the latest team-approved plan if supplied. The following decisions include feedback since that draft.
+
+## What works today
+
+- **Discovery.** Open on the compact map of Bulgaria. Tapping anywhere on it expands the map. The close button belongs on the expanded map. The compact map scrolls away with the producer list. Keep the list available for people who prefer browsing without the map.
+- **Map and search.** The 28 provinces include separate Sofia city and Sofia province. Count distinct matching producers. Support province, settlement and radius, and searching the visible area. Preserve search and filters between map and catalogue. A match for one product should not expose unrelated products from that farm.
+- **Catalogue.** Retail is the default. The two-column grid shows square photos, prices, units, town or distance, and minimum quantities for wholesale. Compare prices within a common unit. Keep favourite taps independent from opening a listing. Details include a quantity calculator, seller link and photo credits.
+- **Prototype limits.** The local fixtures contain 35 fictional producers and 59 listings across sales modes. Prices, dates, availability and fulfilment terms are examples. Favourites last for the session. Publishing and order management are placeholders. The app takes no orders or payments.
+
+Use natural Bulgarian, Inter with Cyrillic support, and euro prices such as `2,50 €/кг`. Store prices in integer cents. The palette uses forest green `#245C3B`, cream `#FBF7EE`, sage `#DDE9D8` and restrained orange `#E98B32`. Keep the producer count compact. A dark green divider separates the cream map summary from warm white `#FFFEFA` farm rows. The team rejected a pale green list background. Prefer readable labels, flat layouts and distinct touch areas of at least 48 logical units. Check that dragging or scrolling never activates an adjacent control.
+
+## Where to work
+
+| Area | Starting point |
+| --- | --- |
+| Mobile app and Expo web preview | `mobile/` uses Expo SDK 58, React Native, TypeScript and Expo Router. `mobile/src/app/index.tsx` owns the tabs and shared state. |
+| Map | `mobile/src/components/map-panel.native.tsx` and `map-panel.web.tsx` use MapLibre. Shared styling and markers live in `map-shared.tsx`. See `places.tsx` and `results-sheet.tsx` for location and results. |
+| Data and interactions | Under `mobile/src/`, see `data/farmers.ts`, `data/regions.ts` and `lib/{search,discovery,interaction}.ts`. Coordinates use longitude first. The default map uses bundled data. |
+| Catalogue | `mobile/src/lib/catalogue.ts` defines demo terms and sorting. `mobile/src/components/catalogue.tsx` renders the grid and details. Keep `mobile/assets/products/credits.json` with the photos. |
+| Visual conventions | `mobile/src/theme.ts`, `components/touch.tsx` and `components/icons.native.tsx` under the same source tree. Native icons use raster assets for compatibility with older builds. |
+| Public site | The root project is a separate Next.js 16 landing page at `src/app/page.tsx`. Run `npm ci` and `npm run dev` at the root for this site. |
+
+## Getting a teammate running
+
+Follow the applicable [root instructions](AGENTS.md) and [mobile instructions](mobile/AGENTS.md). Use the installed Next.js docs for site work and matching Expo SDK docs for native work. See the [mobile README](mobile/README.md) for development build options.
+
+1. For the marketplace, run `npm ci` from `mobile/` with a compatible Node.js LTS and npm. Use `npm run web` for the Expo browser preview.
+2. Use a development build for native MapLibre. Expo Go lacks this module. With an Android SDK, full JDK and running emulator, use `npm run android:local` for the first local build. With the development client already installed, use `npx expo start --dev-client`. Rebuild when native configuration or dependencies change.
+3. On Windows, if Ninja reports a 260-character path error, try a short checkout and native build directory. The working Pixel build used a local Gradle override shortening CMake staging paths and setting `CMAKE_OBJECT_PATH_MAX=245` for the app. That override is machine-local. Keep generated native code and build outputs out of commits.
+4. Mobile checks are `npm run typecheck`, `npm run lint` and `npm test` from `mobile/`. The root `npm run check` covers both apps after installing dependencies in both directories.
+
+## Skills for the receiving agent
+
+Check your installed skills and any `.agents/skills/` directories in the checkout. **Download and install missing skills needed for the current task** through your agent's skill installer using the publisher's documented source. Read the relevant `SKILL.md` before applying it. Skip skills already available.
+
+- For Expo work, look for `expo-router`, `expo-native-ui` and `expo-dev-client` as needed. For interaction reviews, look for `accessibility` and `agent-device` where supported.
+- The repository includes [design](.agents/skills/agri-design-system/SKILL.md), [map development](.agents/skills/agri-map-development/SKILL.md), [marketplace development](.agents/skills/marketplace-development/SKILL.md) and [mobile quality review](.agents/skills/mobile-quality-review/SKILL.md). If your agent does not discover these automatically, open the relevant linked file directly.
+
+## What to verify and build next
+
+The last development pass recorded 18 passing mobile tests, TypeScript and lint checks. A Pixel 8 Android emulator showed map expansion and collapse, two separate photo columns, retail and wholesale switching, saving a favourite and opening the correct product. The final producer heading, divider and warm white row adjustments still need a visual check. Physical Android and iOS checks remain open, particularly province borders, scrolling, accessibility and accidental taps.
+
+Follow [mobile/ROADMAP.md](mobile/ROADMAP.md). Complete product and seller details next, including product information, collection preferences, persistent favourites and reporting. Then build an explicitly simulated request flow. Seller eligibility, payment processing, fees and operating responsibilities remain team decisions. Real accounts, live listings and a production data service are future work.

@@ -1,8 +1,9 @@
+import { provinceAt } from '../lib/interaction';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { Map as GLMap } from 'maplibre-gl';
 import { provinces } from '../data/regions';
-import { baseStyle, buildPins, cameraBounds, MapControls, padding, PinFace } from './map-shared';
+import { baseStyle, buildPins, cameraBounds, MapControls, mapPadding, PinFace } from './map-shared';
 import type { MapPanelProps } from './map-panel.types';
 import type { Point } from '../lib/discovery';
 import {color} from '../theme';
@@ -11,9 +12,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 function highlight(map:GLMap,p:MapPanelProps){
   if (!map.getLayer('land-area')) return;
   const code=p.scope.kind==='region'?p.scope.code:'';
-  map.setPaintProperty('land-area','fill-color',['case',['==',['get','code'],code],color.orange,color.sage]);
-  map.setPaintProperty('land-area','fill-opacity',['case',['==',['get','code'],code],0.47,code?0.34:0.82]);
-  map.setPaintProperty('border','line-color',['case',['==',['get','code'],code],'#B6641B','#80A187']);
+  map.setPaintProperty('land-area','fill-color',['case',['==',['get','code'],code],'#E8B875',color.sage]);
+  map.setPaintProperty('land-area','fill-opacity',['case',['==',['get','code'],code],0.78,code?0.46:0.94]);
+  map.setPaintProperty('border','line-color',['case',['==',['get','code'],code],color.green,'#A9BCA2']);
   map.setPaintProperty('border','line-width',['case',['==',['get','code'],code],2.4,1.1]);
 }
 
@@ -34,7 +35,7 @@ export default function MapPanel(p:MapPanelProps) {
       setWorkerUrl(new URL('/maplibre-gl-worker.js', window.location.origin).href);
       if(cancelled||!host.current)return;
       const map=new MapLibreMap({container:host.current,style:baseStyle,bounds:cameraBounds(latest.current.scope),
-        fitBoundsOptions:{padding},minZoom:3,maxZoom:15,dragRotate:false,pitchWithRotate:false,renderWorldCopies:false,
+        fitBoundsOptions:{padding:mapPadding(latest.current.compact)},minZoom:3,maxZoom:15,dragRotate:false,pitchWithRotate:false,renderWorldCopies:false,
         attributionControl:{compact:true}});
       mapRef.current=map;
       map.touchZoomRotate.disableRotation();
@@ -45,7 +46,7 @@ export default function MapPanel(p:MapPanelProps) {
         });
       }
       function update(){
-        const overview=map.cameraForBounds(cameraBounds({kind:'country'}),{padding})?.zoom??6;
+        const overview=map.cameraForBounds(cameraBounds({kind:'country'}),{padding:mapPadding(latest.current.compact)})?.zoom??6;
         setView({zoom:map.getZoom(),overview});
         position();
       }
@@ -58,9 +59,11 @@ export default function MapPanel(p:MapPanelProps) {
         map.addLayer({id:'land-area',type:'fill',source:'regions'});
         map.addLayer({id:'border',type:'line',source:'regions'});
         highlight(map,latest.current);
-        map.on('click','land-area',e=>{
-          const code=e.features?.[0]?.properties?.code;
-          if(typeof code==='string')latest.current.onSelectRegion(code);
+        map.on('click',e=>{
+          const scope=latest.current.scope;
+          if(scope.kind==='area'||scope.kind==='near')return;
+          const code=provinceAt([e.lngLat.lng,e.lngLat.lat],provinces);
+          if(code && (scope.kind!=='region'||scope.code!==code))latest.current.onSelectRegion(code);
         });
         map.on('mouseenter','land-area',()=>map.getCanvas().style.cursor='pointer');
         map.on('mouseleave','land-area',()=>map.getCanvas().style.cursor='');
@@ -68,7 +71,7 @@ export default function MapPanel(p:MapPanelProps) {
       });
       watcher=new ResizeObserver(()=>{
         map.resize();
-        map.fitBounds(cameraBounds(latest.current.scope),{padding,duration:0});
+        map.fitBounds(cameraBounds(latest.current.scope),{padding:mapPadding(latest.current.compact),duration:0});
         update();
       });
       watcher.observe(host.current);
@@ -80,13 +83,13 @@ export default function MapPanel(p:MapPanelProps) {
     const map=mapRef.current;
     if(!map)return;
     highlight(map,latest.current);
-    if(p.scope.kind!=='area')map.fitBounds(cameraBounds(p.scope),{padding,duration:440});
+    if(p.scope.kind!=='area')map.fitBounds(cameraBounds(p.scope),{padding:mapPadding(latest.current.compact),duration:440});
   },[p.scope]);
 
   const pins=buildPins(p,view.zoom,view.overview);
   return <View style={{flex:1,overflow:'hidden',backgroundColor:color.sage}}>
-    <div ref={host} style={{position:'absolute',inset:0}} aria-label="Интерактивна карта на България"/>
-    {view.zoom>0&&pins.map(pin=><button type="button" key={pin.id} aria-label={pin.label} title={pin.label}
+    <div inert={p.compact} ref={host} style={{position:'absolute',inset:0}} aria-label="Интерактивна карта на България"/>
+    {view.zoom>0&&pins.map(pin=><button type="button" inert={p.compact} key={pin.id} aria-label={pin.label} title={pin.label}
       ref={el=>{
         const map=mapRef.current;
         if(!el||!map){markers.current.delete(pin.id);return}
@@ -94,7 +97,7 @@ export default function MapPanel(p:MapPanelProps) {
         const {x,y}=map.project(pin.point);
         el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
       }}
-      onClick={pin.cluster?()=>{mapRef.current?.easeTo({center:pin.point,zoom:view.zoom+1.6,duration:350});setMoved(p.scope)}:pin.press} style={{position:'absolute',top:0,left:0,cursor:'pointer',padding:0,border:0,background:'transparent',
+      onClick={pin.cluster?()=>{mapRef.current?.easeTo({center:pin.point,zoom:view.zoom+1.6,duration:350});setMoved(p.scope)}:pin.press} style={{position:'absolute',top:0,left:0,cursor:'pointer',padding:pin.id.startsWith('BG-')?0:6,border:0,background:'transparent',
         pointerEvents:pin.press?'auto':'none'}}>
       <PinFace pin={pin} zoom={view.zoom}/>
     </button>)}

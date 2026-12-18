@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Git handoff for all agents
+
+Read the updated repository-root PROJECT_CONTEXT.md after pulling. Before pushing, update it with the outgoing changes, decisions, checks, limitations and next steps, and include the update in the same push. Apply this rule only at pull and push time, including when assisting someone using GitHub Desktop. Skip routine context reads and updates for individual tasks, edits and local commits.
