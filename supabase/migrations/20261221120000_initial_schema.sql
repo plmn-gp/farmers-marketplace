@@ -390,12 +390,12 @@ language sql stable security invoker set search_path = '' as $$
     select case when p_lng is not null and p_lat is not null
       then extensions.st_setsrid(extensions.st_makepoint(p_lng, p_lat), 4326)::extensions.geography end as g
   )
-  select l.id, l.title, l.price_cents, l.unit, l.min_quantity, l.wholesale, l.availability,
-         l.offers_delivery or f.offers_delivery, l.category_id, l.confirmed_at,
-         f.id, f.name, f.settlement, f.region_code,
-         extensions.st_x(f.public_point::extensions.geometry),
-         extensions.st_y(f.public_point::extensions.geometry),
-         case when o.g is not null then extensions.st_distance(f.public_point, o.g) end
+  select l.id as listing_id, l.title, l.price_cents, l.unit, l.min_quantity, l.wholesale, l.availability,
+         l.offers_delivery or f.offers_delivery as offers_delivery, l.category_id, l.confirmed_at,
+         f.id as farm_id, f.name as farm_name, f.settlement, f.region_code,
+         extensions.st_x(f.public_point::extensions.geometry) as lng,
+         extensions.st_y(f.public_point::extensions.geometry) as lat,
+         case when o.g is not null then extensions.st_distance(f.public_point, o.g) end as distance_m
   from public.listings l
   join public.farms f on f.id = l.farm_id
   cross join origin o
