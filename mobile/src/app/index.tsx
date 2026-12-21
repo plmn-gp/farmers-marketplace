@@ -13,6 +13,7 @@ import { regions } from '../data/regions';
 import { Catalogue, ProductDetails } from '../components/catalogue';
 import { sorted, price, type Listing, type Sort } from '../lib/catalogue';
 import { useMarket } from '../lib/use-market';
+import { AccountPanel } from '../components/account';
 import { filterFarmers } from '../lib/search';
 import { sellerCount, countsByRegion, distance, inScope, type Scope } from '../lib/discovery';
 import {color as c,font} from '../theme';
@@ -238,6 +239,7 @@ export default function HomeScreen(){
           title={scopeName(scope)}>{list}</ResultsSheet>
       </>}
     </View>:<View style={s.page}>
+      {tab==='Профил'&&<AccountPanel/>}
       {tab==='Профил'&&<View style={s.location}>
         {['Производители','Продукти'].map((name,i)=><Pressable key={name} accessibilityRole="tab"
           accessibilityState={{selected:showProducts===!!i}} onPress={()=>setShowProducts(!!i)}
