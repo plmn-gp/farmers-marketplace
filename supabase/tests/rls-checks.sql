@@ -86,11 +86,11 @@ select pg_temp.check('buyer still cannot read farm_private directly', (select co
 reset role;
 
 -- Notifications and invites (from the later migrations)
+update auth.users set email = 'ivan@example.test' where id = '22222222-2222-4222-8222-222222222222';
 set role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 select pg_temp.check('seller was notified of the request and the message',
   (select count(*) from public.notifications where kind in ('request_new', 'message_new')) = 2);
-update auth.users set email = 'ivan@example.test' where id = '22222222-2222-4222-8222-222222222222';
 insert into public.farm_invites (id, farm_id, email)
   values ('77777777-7777-4777-8777-777777777777', '44444444-4444-4444-8444-444444444444', 'Ivan@example.test');
 set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
