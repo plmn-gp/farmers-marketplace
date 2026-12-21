@@ -85,6 +85,25 @@ select pg_temp.check('hidden phone stays hidden',
 select pg_temp.check('buyer still cannot read farm_private directly', (select count(*) from public.farm_private) = 0);
 reset role;
 
+-- Notifications and invites (from the later migrations)
+set role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+select pg_temp.check('seller was notified of the request and the message',
+  (select count(*) from public.notifications where kind in ('request_new', 'message_new')) = 2);
+update auth.users set email = 'ivan@example.test' where id = '22222222-2222-4222-8222-222222222222';
+insert into public.farm_invites (id, farm_id, email)
+  values ('77777777-7777-4777-8777-777777777777', '44444444-4444-4444-8444-444444444444', 'Ivan@example.test');
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+select pg_temp.check('buyer was notified of acceptance',
+  exists (select 1 from public.notifications where kind = 'request_status' and title = 'Заявката е приета'));
+select pg_temp.check('invitee sees the invite', (select count(*) from public.farm_invites) = 1);
+select public.accept_farm_invite('77777777-7777-4777-8777-777777777777');
+select pg_temp.check('accepting makes the invitee a member', private.is_farm_member('44444444-4444-4444-8444-444444444444'));
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+select pg_temp.check('stranger sees no invites or notifications',
+  (select count(*) from public.farm_invites) = 0 and (select count(*) from public.notifications) = 0);
+reset role;
+
 -- Stale listings drop out of public view
 update public.listings set availability = 'available' where id = '55555555-5555-4555-8555-555555555555';
 alter table public.listings disable trigger listings_touch;

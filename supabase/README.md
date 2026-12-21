@@ -6,6 +6,9 @@ Database schema, access rules and demo data for the backend described in [docs/A
 | --- | --- |
 | `migrations/20261221120000_initial_schema.sql` | Tables, PostGIS search function `search_listings`, `farm_contact` (exact address after an accepted request) and Row Level Security. |
 | `migrations/20261221130000_harden_function_access.sql` | Moves access helpers to a private schema, locks trigger functions and tunes policies, from the Supabase advisors. |
+| `migrations/20261221140000_farm_invites.sql` | Owners invite members by email; `accept_farm_invite` adds them. |
+| `migrations/20261221140100_realtime_and_notifications.sql` | Realtime for requests and messages, a `notifications` inbox filled by triggers, daily stale-listing reminders (pg_cron). |
+| `migrations/20261221140200_profile_photos_and_account_deletion.sql` | `avatars` bucket, listing photo replacement, `delete_my_account`. |
 | `migrations/20261221120100_listing_photo_storage.sql` | Public `listing-photos` bucket; only farm members upload to `<farm_id>/…`. |
 | `seed.sql` | The 35 fictional producers from `mobile/src/data/farmers.ts` and their listings. Regenerate with `node supabase/scripts/build-seed.mjs` from the repository root after changing fixtures. |
 | `tests/` | `stub-supabase.sql` fakes Supabase's `auth` schema and roles; `rls-checks.sql` checks search, privacy and request rules. |
