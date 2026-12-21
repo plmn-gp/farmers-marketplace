@@ -13,7 +13,7 @@
 | 4 | Accounts and producers | **One universal account; "Започни да продаваш" creates a farm** the user owns. Owners can invite members (family, co-op) | Matches the plan (no separate farmer role) and supports family farms. |
 | 5 | Customer–producer contact | **Structured request** (product, quantity, fulfilment, time) with **Приеми / Откажи / Предложи промяна**, plus a **message thread inside each request**. Push notifications via Expo | Keeps phone numbers private and gives sellers the order list the plan describes. No payments. |
 | 6 | Map tiles | **Self-hosted Protomaps extract of Bulgaria** (one PMTiles file), styled in the app palette. Province borders and counts stay as today | Owned, cheap, nobody can switch it off. Plugs into the existing `EXPO_PUBLIC_MAP_STYLE_URL` hook. |
-| 7 | Hosting | **Supabase Cloud (Frankfurt, EU)**, map file on **Cloudflare R2** (no egress fees), landing page on **Vercel**, app built with **EAS Build** for Google Play and the App Store | Zero cost while developing, no servers to maintain, EU data residency. Supabase Pro (~25 $/month) when real users arrive. |
+| 7 | Hosting | **Supabase Cloud (EU; the project was created in Ireland, eu-west-1)**, map file on **Cloudflare R2** (no egress fees), landing page on **Vercel**, app built with **EAS Build** for Google Play and the App Store | Zero cost while developing, no servers to maintain, EU data residency. Supabase Pro (~25 $/month) when real users arrive. |
 
 ## Data model (first draft)
 
@@ -69,7 +69,7 @@ A Postgres function (RPC) takes scope (country, province, radius around a point,
 
 ## Build order
 
-1. Supabase project (Frankfurt), schema migrations in `supabase/migrations`, seed from the current fixtures.
+1. Supabase project (eu-west-1), schema migrations in `supabase/migrations`, seed from the current fixtures.
 2. Read path: search RPC and catalogue reads replace fixtures; the app keeps working for guests.
 3. Auth screens (email/password, Google, Apple) and profile.
 4. Farm creation, members and the three-step listing flow with photo upload.

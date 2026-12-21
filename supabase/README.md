@@ -5,11 +5,14 @@ Database schema, access rules and demo data for the backend described in [docs/A
 | Path | What it is |
 | --- | --- |
 | `migrations/20261221120000_initial_schema.sql` | Tables, PostGIS search function `search_listings`, `farm_contact` (exact address after an accepted request) and Row Level Security. |
+| `migrations/20261221130000_harden_function_access.sql` | Moves access helpers to a private schema, locks trigger functions and tunes policies, from the Supabase advisors. |
 | `migrations/20261221120100_listing_photo_storage.sql` | Public `listing-photos` bucket; only farm members upload to `<farm_id>/…`. |
 | `seed.sql` | The 35 fictional producers from `mobile/src/data/farmers.ts` and their listings. Regenerate with `node supabase/scripts/build-seed.mjs` from the repository root after changing fixtures. |
 | `tests/` | `stub-supabase.sql` fakes Supabase's `auth` schema and roles; `rls-checks.sql` checks search, privacy and request rules. |
 
 ## Apply to a Supabase project
+
+The project is linked with the Supabase CLI (installed at the repository root). After `npx supabase login`, preview with `npx supabase db push --dry-run` and apply with `npx supabase db push`. The hosted project `mestni-pazar` already has the first two migrations and the seed (21 December 2026).
 
 Create the project in the Central EU (Frankfurt) region. In the dashboard SQL editor, run the two migrations in order, then `seed.sql`. Never commit the database password or the `service_role` key; the app only needs the project URL and the public anon key, kept in `mobile/.env.local` (ignored by Git).
 

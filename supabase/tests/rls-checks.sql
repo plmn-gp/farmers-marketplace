@@ -29,7 +29,7 @@ select pg_temp.check('bounding box filter',
    from public.search_listings(p_min_lng => 25, p_min_lat => 42.5, p_max_lng => 26, p_max_lat => 43.5)));
 select pg_temp.check('text search matches only the product',
   (select bool_and(title ilike '%мед%') from public.search_listings(p_query => 'мед')));
-select pg_temp.check('guest cannot read private details', (select count(*) from public.farm_private) = 0);
+select pg_temp.check('guest has no access to private details', not has_table_privilege('anon', 'public.farm_private', 'select'));
 reset role;
 
 -- Seller creates a farm and becomes its owner
@@ -37,7 +37,7 @@ set role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 insert into public.farms (id, name, settlement, region_code, public_point)
   values ('44444444-4444-4444-8444-444444444444', 'Ферма на Мария', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)');
-select pg_temp.check('creator is owner', public.is_farm_owner('44444444-4444-4444-8444-444444444444'));
+select pg_temp.check('creator is owner', private.is_farm_owner('44444444-4444-4444-8444-444444444444'));
 insert into public.farm_private (farm_id, exact_address, exact_point, phone, show_phone)
   values ('44444444-4444-4444-8444-444444444444', 'ул. Тестова 1', 'SRID=4326;POINT(25.6612 43.1004)', '+359 88 000 0000', false);
 insert into public.listings (id, farm_id, category_id, title, price_cents, unit)
