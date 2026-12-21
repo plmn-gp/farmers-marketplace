@@ -4,16 +4,16 @@ import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-nativ
 import { requireOptionalNativeModule } from 'expo';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LocateFixed, X } from './icons';
-import { farmers } from '../data/farmers';
+import { farmers as fixtureFarmers, type Farmer } from '../data/farmers';
 import { regions } from '../data/regions';
 import { sellerCount, type Scope } from '../lib/discovery';
 import { color, font } from '../theme';
 
-const towns=[...farmers].sort((a,b)=>a.location.localeCompare(b.location,'bg'));
 const radii=[5,10,25,50,100];
-type Props={ scope:Scope; nearby:boolean; counts:Record<string,number>; close:()=>void; choose:(s:Scope)=>void };
+type Props={ scope:Scope; nearby:boolean; farmers?:Farmer[]; counts:Record<string,number>; close:()=>void; choose:(s:Scope)=>void };
 
-export function Places({scope,nearby,counts,close,choose}:Props){
+export function Places({scope,nearby,farmers=fixtureFarmers,counts,close,choose}:Props){
+  const towns=[...farmers].sort((a,b)=>a.location.localeCompare(b.location,'bg'));
   const [radius,setRadius]=useState(scope.kind==='near'?scope.radius:25);
   const [message,setMessage]=useState('');
   const [waiting,setWaiting]=useState(false);
