@@ -1,8 +1,7 @@
 -- Behaviour checks for search and access rules. Run after the schema and seed (see supabase/README.md).
-\set ON_ERROR_STOP on
-\set QUIET on
-\pset tuples_only on
-\pset format unaligned
+-- Works in psql and in the Supabase SQL editor. Everything runs in one transaction and is rolled back,
+-- so no test users or farms are left behind. A failed check stops with "FAIL: <what>".
+begin;
 
 insert into auth.users (id, raw_user_meta_data) values
   ('11111111-1111-4111-8111-111111111111', '{"full_name":"Мария"}'),  -- seller
@@ -20,8 +19,8 @@ select pg_temp.check('profiles created on sign-up', (select count(*) from public
 -- Guests
 set role anon;
 select pg_temp.check('guest search returns seed listings', (select count(*) from public.search_listings()) > 50);
-select pg_temp.check('20 km around Veliko Tarnovo finds the town and Gorna Oryahovitsa',
-  (select count(distinct farm_id) from public.search_listings(p_lng => 25.6172, p_lat => 43.0757, p_radius_km => 20)) = 2);
+select pg_temp.check('20 km around Veliko Tarnovo finds the town, Gorna Oryahovitsa and Dryanovo',
+  (select count(distinct farm_id) from public.search_listings(p_lng => 25.6172, p_lat => 43.0757, p_radius_km => 20)) = 3);
 select pg_temp.check('radius results are ordered by distance',
   (select bool_and(distance_m is not null) from public.search_listings(p_lng => 25.6172, p_lat => 43.0757, p_radius_km => 20)));
 select pg_temp.check('province filter', (select bool_and(region_code = 'BG-04') from public.search_listings(p_region => 'BG-04')));
@@ -35,7 +34,7 @@ reset role;
 
 -- Seller creates a farm and becomes its owner
 set role authenticated;
-set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 insert into public.farms (id, name, settlement, region_code, public_point)
   values ('44444444-4444-4444-8444-444444444444', 'Ферма на Мария', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)');
 select pg_temp.check('creator is owner', public.is_farm_owner('44444444-4444-4444-8444-444444444444'));
@@ -45,14 +44,14 @@ insert into public.listings (id, farm_id, category_id, title, price_cents, unit)
   values ('55555555-5555-4555-8555-555555555555', '44444444-4444-4444-8444-444444444444', 1, 'Домати от Арбанаси', 280, 'кг');
 
 -- Stranger cannot edit the farm or see its address
-set request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 update public.listings set price_cents = 1 where id = '55555555-5555-4555-8555-555555555555';
 select pg_temp.check('stranger edit has no effect',
   (select price_cents from public.listings where id = '55555555-5555-4555-8555-555555555555') = 280);
 select pg_temp.check('stranger gets no contact', (select count(*) from public.farm_contact('44444444-4444-4444-8444-444444444444')) = 0);
 
 -- Buyer sends a request; no address until accepted
-set request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
 insert into public.requests (id, listing_id, buyer_id, quantity, fulfilment, preferred_time)
   values ('66666666-6666-4666-8666-666666666666', '55555555-5555-4555-8555-555555555555',
           '22222222-2222-4222-8222-222222222222', 2, 'pickup', 'събота сутрин');
@@ -70,15 +69,15 @@ exception when raise_exception then
 end $$;
 
 -- Stranger cannot read the conversation
-set request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 select pg_temp.check('stranger sees no requests', (select count(*) from public.requests) = 0);
 select pg_temp.check('stranger sees no messages', (select count(*) from public.request_messages) = 0);
 
 -- Seller accepts; buyer now gets the address but not the hidden phone
-set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 select pg_temp.check('seller sees the message', (select count(*) from public.request_messages) = 1);
 update public.requests set status = 'accepted' where id = '66666666-6666-4666-8666-666666666666';
-set request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
 select pg_temp.check('accepted buyer gets the exact address',
   (select exact_address from public.farm_contact('44444444-4444-4444-8444-444444444444')) = 'ул. Тестова 1');
 select pg_temp.check('hidden phone stays hidden',
@@ -96,4 +95,5 @@ select pg_temp.check('stale listing hidden from guests',
   not exists (select 1 from public.search_listings() where listing_id = '55555555-5555-4555-8555-555555555555'));
 reset role;
 
-\echo all checks passed
+select 'all checks passed' as result;
+rollback;

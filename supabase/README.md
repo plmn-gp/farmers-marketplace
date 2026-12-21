@@ -13,6 +13,10 @@ Database schema, access rules and demo data for the backend described in [docs/A
 
 Create the project in the Central EU (Frankfurt) region. In the dashboard SQL editor, run the two migrations in order, then `seed.sql`. Never commit the database password or the `service_role` key; the app only needs the project URL and the public anon key, kept in `mobile/.env.local` (ignored by Git).
 
+## Check the rules
+
+In the Supabase SQL editor, run `tests/rls-checks.sql` after the seed. It rolls everything back and ends with "all checks passed".
+
 ## Check without Supabase
 
 With Docker running, from this folder:
