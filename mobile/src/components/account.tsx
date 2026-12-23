@@ -1,10 +1,10 @@
 // Account row for the Профил tab and the sign-in dialog (email + password, confirmation and reset by code).
 import { useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable } from './touch';
 import { UserRound, X } from './icons';
-import { authMessage, formProblem, MIN_PASSWORD, type AuthForm, type AuthMode } from '../lib/auth';
+import { authMessage, EMAIL_CODES, formProblem, MIN_PASSWORD, type AuthForm, type AuthMode } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
@@ -81,6 +81,9 @@ const actions: Record<AuthMode, string> = {
   signin: 'Влез', signup: 'Създай профил', verify: 'Потвърди', reset: 'Изпрати код', newPassword: 'Запази паролата',
 };
 
+// Where the confirmation link in the email lands: back in the app on phones, this site on the web.
+const confirmRedirect = () => (Platform.OS === 'web' ? globalThis.location?.origin : 'farmersmarketplace://');
+
 export function AuthDialog({ close }: { close: () => void }) {
   const [mode, setMode] = useState<AuthMode>('signin');
   const [form, setForm] = useState<AuthForm>({ email: '', password: '', name: '', code: '' });
@@ -101,13 +104,16 @@ export function AuthDialog({ close }: { close: () => void }) {
       ({ error: failed } = await auth.signInWithPassword({ email, password: form.password }));
       if (failed?.code === 'email_not_confirmed') {
         await auth.resend({ type: 'signup', email });
-        setBusy(false); go('verify', `Изпратихме нов код на ${email}.`); return;
+        setBusy(false);
+        if (EMAIL_CODES) go('verify', `Изпратихме нов код на ${email}.`);
+        else { setNote(`Имейлът още не е потвърден. Изпратихме ново писмо на ${email}: натисни линка в него и влез отново.`); }
+        return;
       }
       if (!failed) close();
     } else if (mode === 'signup') {
-      const { data, error: e } = await auth.signUp({ email, password: form.password, options: { data: { full_name: form.name.trim() } } });
+      const { data, error: e } = await auth.signUp({ email, password: form.password, options: { data: { full_name: form.name.trim() }, emailRedirectTo: confirmRedirect() } });
       failed = e;
-      if (!e) { if (data.session) close(); else { setBusy(false); go('verify', `Изпратихме 6-цифрен код на ${email}.`); return; } }
+      if (!e) { if (data.session) close(); else { setBusy(false); go(EMAIL_CODES ? 'verify' : 'signin', EMAIL_CODES ? `Изпратихме 6-цифрен код на ${email}.` : `Изпратихме писмо на ${email}. Натисни линка в него, за да потвърдиш имейла, и после влез тук.`); return; } }
     } else if (mode === 'verify') {
       ({ error: failed } = await auth.verifyOtp({ email, token: form.code.trim(), type: 'email' }));
       if (!failed) close();
@@ -153,7 +159,7 @@ export function AuthDialog({ close }: { close: () => void }) {
             {busy ? <ActivityIndicator color={c.white}/> : <Text style={s.primaryText}>{actions[mode]}</Text>}
           </Pressable>
           {mode === 'signin' && <>
-            <Pressable accessibilityRole="button" style={s.row} onPress={() => go('reset')}><Text style={s.link}>Забравена парола</Text></Pressable>
+            {EMAIL_CODES && <Pressable accessibilityRole="button" style={s.row} onPress={() => go('reset')}><Text style={s.link}>Забравена парола</Text></Pressable>}
             <Pressable accessibilityRole="button" style={s.row} onPress={() => go('signup')}><Text style={s.link}>Нямаш профил? Създай нов</Text></Pressable>
           </>}
           {mode === 'verify' && <Pressable accessibilityRole="button" style={s.row} disabled={busy}

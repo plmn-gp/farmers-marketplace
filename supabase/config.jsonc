@@ -171,7 +171,7 @@
 
     // Store vector embeddings in S3 for large and durable datasets
     "vector": {
-      "enabled": true,
+      "enabled": false,
       "max_buckets": 10,
       "max_indexes": 5,
 
@@ -282,17 +282,19 @@
       //   "sender_name": "Admin"
       // },
 
+      // Custom templates need custom SMTP on the Free plan. Enable together with "smtp" above;
+      // the app then switches to 6-digit codes (EXPO_PUBLIC_EMAIL_CODES=true).
       // The app confirms emails and resets passwords with a 6-digit code instead of a link.
-      "template": {
-        "confirmation": {
-          "subject": "Код за потвърждение: Местен пазар",
-          "content_path": "./supabase/templates/confirmation.html"
-        },
-        "recovery": {
-          "subject": "Код за смяна на паролата: Местен пазар",
-          "content_path": "./supabase/templates/recovery.html"
-        }
-      },
+      // "template": {
+      // "confirmation": {
+      // "subject": "Код за потвърждение: Местен пазар",
+      // "content_path": "./supabase/templates/confirmation.html"
+      // },
+      // "recovery": {
+      // "subject": "Код за смяна на паролата: Местен пазар",
+      // "content_path": "./supabase/templates/recovery.html"
+      // }
+      // },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -302,18 +304,18 @@
       //     "content_path": "./supabase/templates/password_changed_notification.html"
       //   }
       // },
-    },
+      // },
 
-    "sms": {
+      // "sms": {
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": false,
+      // "enabled": false,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": false,
+      // "enable_confirmations": true,
       // Template for sending OTP to users
-      "template": "Your code is {{ .Code }}",
+      // "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
-      "max_frequency": "5s",
+      // "max_frequency": "5s",
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
@@ -322,14 +324,14 @@
       // },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
-      "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
+      // "twilio": {
+      // "enabled": false,
+      // "account_sid": "",
+      // "message_service_sid": "",
         // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
-      }
-    },
+      // "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+      // }
+      // },
 
     // Configure logged in session timeouts.
     // "sessions": {
@@ -353,15 +355,15 @@
     // },
 
     // Multi-factor-authentication is available to Supabase Pro plan.
-    "mfa": {
+      // "mfa": {
       // Control how many MFA factors can be enrolled at once per user.
-      "max_enrolled_factors": 10,
+      // "max_enrolled_factors": 10,
 
       // Control MFA via App Authenticator (TOTP)
-      "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
-      },
+      // "totp": {
+      // "enroll_enabled": true,
+      // "verify_enabled": true
+      // },
 
       // Configure MFA via Phone Messaging
       "phone": {

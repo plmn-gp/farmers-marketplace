@@ -2,6 +2,9 @@
 
 export type AuthMode = 'signin' | 'signup' | 'verify' | 'reset' | 'newPassword';
 export const MIN_PASSWORD = 8;
+// 6-digit codes need custom email templates, which need custom SMTP on Supabase's Free plan.
+// Until then Supabase sends its default emails with a confirmation link, and password reset is hidden.
+export const EMAIL_CODES = process.env.EXPO_PUBLIC_EMAIL_CODES === 'true';
 
 export function validEmail(email: string) {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
