@@ -13,7 +13,11 @@
 
 /* Agri Data intro: the six regions fill in, the name appears, then everything fades to the page. */
 .agri-intro {
-  animation: agri-intro-out 500ms ease-in 1900ms forwards;
+  animation: agri-intro-out 450ms ease-in 2150ms forwards;
+}
+/* The logo clears before the page shows, so the two maps never overlap. */
+.agri-intro > div {
+  animation: agri-intro-out 350ms ease-in 1800ms forwards;
 }
 .agri-intro path {
   opacity: 0;
