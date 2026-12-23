@@ -14,6 +14,7 @@ import { Catalogue, ProductDetails } from '../components/catalogue';
 import { sorted, price, type Listing, type Sort } from '../lib/catalogue';
 import { useMarket } from '../lib/use-market';
 import { AccountPanel } from '../components/account';
+import { SellerTab } from '../components/seller';
 import { filterFarmers } from '../lib/search';
 import { sellerCount, countsByRegion, distance, inScope, type Scope } from '../lib/discovery';
 import {color as c,font} from '../theme';
@@ -250,7 +251,7 @@ export default function HomeScreen(){
           {...actions} favorites={tab==='Профил'} items={tab==='Профил'?liked:sorted(items,effectiveSort,searchTerm)}
           sort={effectiveSort} scope={scope} open={setProduct} reset={clear}
           select={key=>{if(key==='nearest'&&scope.kind!=='near')setPlaces('nearby');setSort(key)}}/>
-        :tab==='Профил'?list:<><Text style={s.heading}>{tab}</Text><Text style={s.body}>{tab==='Добави'?'Публикуването на обяви':'Управлението на поръчки'} ще бъде достъпно в следваща версия.</Text></>}
+        :tab==='Профил'?list:tab==='Добави'?<SellerTab/>:<><Text style={s.heading}>{tab}</Text><Text style={s.body}>Управлението на поръчки ще бъде достъпно в следваща версия.</Text></>}
     </View>}
     <View style={s.nav}>
       {tabs.map((t,i)=>{

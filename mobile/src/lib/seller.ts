@@ -1,0 +1,54 @@
+// Seller onboarding helpers. Pure functions, so they are easy to test.
+import type { Point } from './discovery';
+
+export type Sales = 'retail' | 'wholesale' | 'both';
+export type FarmForm = {
+  name: string; settlement: string; description: string; sales: Sales;
+  offersPickup: boolean; offersDelivery: boolean; deliveryKm: string; marketNote: string;
+  regionCode: string | null; exactPoint: Point | null; address: string; phone: string; showPhone: boolean;
+};
+
+export const emptyFarm: FarmForm = {
+  name: '', settlement: '', description: '', sales: 'retail', offersPickup: true, offersDelivery: false,
+  deliveryKm: '10', marketNote: '', regionCode: null, exactPoint: null, address: '', phone: '', showPhone: false,
+};
+
+export function farmProblem(f: FarmForm): string | null {
+  if (f.name.trim().length < 2) return 'Въведи име на фермата.';
+  if (f.settlement.trim().length < 2) return 'Въведи населеното място.';
+  if (!f.regionCode) return 'Избери област или използвай местоположението си.';
+  if (!f.offersPickup && !f.offersDelivery && !f.marketNote.trim()) return 'Избери поне един начин за вземане на продукцията.';
+  if (f.offersDelivery && !(Number(f.deliveryKm) >= 1 && Number(f.deliveryKm) <= 200)) return 'Радиусът за доставка е от 1 до 200 км.';
+  if (f.phone.trim() && !/^\+?[0-9 ]{6,20}$/.test(f.phone.trim())) return 'Телефонът може да съдържа само цифри, интервали и +.';
+  return null;
+}
+
+// The public map point is rounded to about 1 km so nobody can find the house from the pin.
+export function publicPoint([lng, lat]: Point): Point {
+  return [Math.round(lng * 100) / 100, Math.round(lat * 100) / 100];
+}
+
+export const ewkt = ([lng, lat]: Point) => `SRID=4326;POINT(${lng} ${lat})`;
+
+type Ring = number[][];
+type Geometry = { type: 'Polygon'; coordinates: Ring[] } | { type: 'MultiPolygon'; coordinates: Ring[][] };
+type Feature = { properties: { code: string }; geometry: Geometry };
+
+function inRing([x, y]: Point, ring: Ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const inPolygon = (p: Point, rings: Ring[]) => inRing(p, rings[0]) && !rings.slice(1).some((hole) => inRing(p, hole));
+
+// Which province a GPS point falls in, or null outside Bulgaria.
+export function provinceAt(point: Point, features: Feature[]): string | null {
+  for (const f of features) {
+    const polygons = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    if (polygons.some((rings) => inPolygon(point, rings))) return f.properties.code;
+  }
+  return null;
+}
