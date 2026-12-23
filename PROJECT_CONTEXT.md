@@ -1,6 +1,6 @@
 # Farmers Marketplace | Project handoff
 
-[plmn-gp/farmers-marketplace](https://github.com/plmn-gp/farmers-marketplace) · 18 December 2026
+[plmn-gp/farmers-marketplace](https://github.com/plmn-gp/farmers-marketplace) · 23 December 2026
 
 ## How agents exchange context
 
@@ -34,7 +34,21 @@ Use natural Bulgarian, Inter with Cyrillic support, and euro prices such as `2,5
 | Data and interactions | Under `mobile/src/`, see `data/farmers.ts`, `data/regions.ts` and `lib/{search,discovery,interaction}.ts`. Coordinates use longitude first. The default map uses bundled data. |
 | Catalogue | `mobile/src/lib/catalogue.ts` defines demo terms and sorting. `mobile/src/components/catalogue.tsx` renders the grid and details. Keep `mobile/assets/products/credits.json` with the photos. |
 | Visual conventions | `mobile/src/theme.ts`, `components/touch.tsx` and `components/icons.native.tsx` under the same source tree. Native icons use raster assets for compatibility with older builds. |
+| Agri Data (statistics site) | `src/app/agri-data/` holds the routes and `src/agri-data/` the data and map. See "Agri Data" below. |
 | Public site | The root project is a separate Next.js 16 landing page at `src/app/page.tsx`. Run `npm ci` and `npm run dev` at the root for this site. |
+
+## Agri Data
+
+The Agri.bg assignment for the team "Code to grow" asks for a statistics map before the marketplace map. On 23 December 2026 Dimitar chose to build **Agri Data** first, as a website. The marketplace in `mobile/` is unchanged and becomes stage two (Agri Map).
+
+- **Pages.** `/agri-data` is the home page: a crop picker in the headline, a clickable map and the list of themes. `/agri-data/zelenchuci` shows map, legend, table and source for 9 vegetable groups, with production, area and average yield for 2025. The crop and indicator live in the address (`?kultura=peppers&pokazatel=yield`), so an article can link to an exact map. The marketplace landing page at `/` is untouched.
+- **Data.** `src/agri-data/data/vegetables-2025.json` keeps the figures as published in table 3 of Ministry of Agriculture bulletin 468; the original PDF is in `src/agri-data/sources/`. Values are converted only for display. Production includes greenhouses, while area and yield are open-field only, so do not combine them. The bulletin does not say whether the figures are final.
+- **Rules from the assignment.** Never invent province values. Show missing or confidential data as "Няма публични данни", never as zero. Keep unit, source and boundary version with the data. NUTS 2 changes from six to four regions on 1 January 2027, so 2025 data stays on the six regions.
+- **Map.** Plain SVG without a map library. `scripts/build-regions.mjs` merges the mobile app's 28 provinces into the six regions.
+- **Design.** Colours and Fira Sans follow agri.bg, separately from the marketplace palette. Dimitar chose a single green scale, map above table on phones, one page per theme, three dropdowns and no base map. The intro shows the agri.bg leaf mark and fades. The dark green home page still awaits Dimitar's confirmation.
+- **Checked.** 6 root tests (`npm test`), TypeScript, ESLint and `next build` pass. All 42 regional rows were compared with the PDF. Browser checks at phone and desktop widths. Not tried on a physical phone.
+- **Known problem.** On Dimitar's PC `npm run dev` stayed on "Compiling /agri-data" for several minutes, cause unknown. `npm run build` followed by `npm start` works.
+- **Next.** The other themes (field crops, fruit, vineyards, livestock, beekeeping, farm structure), more years and hosting.
 
 ## Getting a teammate running
 
