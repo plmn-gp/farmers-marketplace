@@ -2,11 +2,10 @@
 
 import { useId, useState } from "react";
 import type { Shape } from "./projection";
-import { formatNumber, formatShare, formatValue, legendLabels, NO_DATA, toRows } from "./statistics";
+import { formatNumber, formatShare, formatValue, legendLabels, NO_DATA, toView } from "./statistics";
+import { FILLS, fillOf, NO_DATA_FILL } from "./palette";
 import type { Dataset, Region } from "./statistics";
 
-const FILLS = ["#D3EACD", "#7FC274", "#149700", "#0C5C00"];
-const NO_DATA_FILL = "#E9EBEC";
 const STATUS = {
   final: "Данните са окончателни.",
   preliminary: "Данните са предварителни.",
@@ -21,26 +20,29 @@ type Props = {
 
 export function StatisticsMap({ dataset, regions, map }: Props) {
   const [cropId, setCropId] = useState(dataset.crops[0].id);
-  const series = dataset.crops.find((c) => c.id === cropId) ?? dataset.crops[0];
-  const rows = toRows(series, regions);
+  const [indicatorId, setIndicatorId] = useState<string>(dataset.indicators[0].id);
+  const crop = dataset.crops.find((c) => c.id === cropId) ?? dataset.crops[0];
+  const indicator = dataset.indicators.find((i) => i.id === indicatorId) ?? dataset.indicators[0];
+  const { rows, breaks, country } = toView(crop, indicator, regions);
   const [selected, setSelected] = useState(rows[0].code);
-  const { unit, source } = dataset;
+  const { source } = dataset;
+  const { unit } = indicator;
+  const isTotal = indicator.kind === "total";
 
   const row = rows.find((r) => r.code === selected) ?? rows[0];
   const region = regions.find((r) => r.code === row.code);
   const outline = map.shapes.find((s) => s.code === row.code)?.path;
-  const labels = legendLabels(series.breaks, unit);
-  const fillOf = (level: number | null) => (level === null ? NO_DATA_FILL : FILLS[level]);
+  const labels = legendLabels(breaks);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-5">
       <h1 className="text-2xl font-bold leading-tight sm:text-3xl">
-        {series.crop}: производство по райони, {dataset.year} г.
+        {crop.crop}: {indicator.name.toLowerCase()} по райони, {dataset.year} г.
       </h1>
 
       <div className="mt-4 grid grid-cols-[1.15fr_1.5fr_.9fr] gap-2 sm:max-w-xl sm:gap-3">
-        <Select label="Култура" value={series.id} onChange={setCropId} options={dataset.crops.map((c) => [c.id, c.crop])} />
-        <Select label="Показател" value={dataset.indicator} options={[[dataset.indicator, dataset.indicator]]} />
+        <Select label="Култура" value={crop.id} onChange={setCropId} options={dataset.crops.map((c) => [c.id, c.crop])} />
+        <Select label="Показател" value={indicator.id} onChange={setIndicatorId} options={dataset.indicators.map((i) => [i.id, i.name])} />
         <Select label="Година" value={String(dataset.year)} options={[[String(dataset.year), String(dataset.year)]]} />
       </div>
 
@@ -50,7 +52,7 @@ export function StatisticsMap({ dataset, regions, map }: Props) {
             viewBox={`0 0 ${map.width} ${map.height}`}
             className="block w-full select-none"
             role="img"
-            aria-label={`Карта на шестте статистически района: ${series.crop}, ${dataset.indicator.toLowerCase()}, ${dataset.year} г. Числата са в таблицата.`}
+            aria-label={`Карта на шестте статистически района: ${crop.crop}, ${indicator.name.toLowerCase()}, ${dataset.year} г. Числата са в таблицата.`}
           >
             {map.shapes.map((shape) => {
               const r = rows.find((x) => x.code === shape.code);
@@ -97,7 +99,8 @@ export function StatisticsMap({ dataset, regions, map }: Props) {
             </g>
           </svg>
 
-          <ul aria-label="Легенда" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:flex sm:flex-wrap">
+          <p className="mt-3 text-sm font-medium">{indicator.unitName}</p>
+          <ul aria-label="Легенда" className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:flex sm:flex-wrap">
             {labels.map((label, i) => (
               <Swatch key={label} fill={FILLS[i]} label={label} />
             ))}
@@ -107,8 +110,11 @@ export function StatisticsMap({ dataset, regions, map }: Props) {
           <div aria-live="polite" className="mt-4 border-l-8 border-agri-yellow bg-agri-surface px-4 py-3">
             <h2 className="font-medium">{row.name} район</h2>
             <p className="mt-0.5 text-2xl font-bold">{formatValue(row.value, unit)}</p>
-            {row.share !== null && <p>{formatShare(row.share)} от производството в България</p>}
-            <p className="mt-1.5 text-sm text-agri-muted">Общо за областите {region?.provinceNames.join(", ")}.</p>
+            {isTotal && row.share !== null && (
+              <p>{formatShare(row.share)} от {indicator.id === "area" ? "площта" : "производството"} в България</p>
+            )}
+            {!isTotal && country !== null && <p>Средно за България: {formatValue(country, unit)}</p>}
+            <p className="mt-1.5 text-sm text-agri-muted">{isTotal ? "Общо" : "Средно"} за областите {region?.provinceNames.join(", ")}.</p>
           </div>
         </section>
 
@@ -118,8 +124,8 @@ export function StatisticsMap({ dataset, regions, map }: Props) {
             <thead>
               <tr className="border-b-2 border-agri-ink text-sm">
                 <th scope="col" className="py-2 pl-2 text-left font-medium">Район</th>
-                <th scope="col" className="py-2 text-right font-medium">Тонове</th>
-                <th scope="col" className="py-2 pr-2 text-right font-medium">Дял</th>
+                <th scope="col" className="py-2 text-right font-medium last:pr-2">{indicator.unitName}</th>
+                {isTotal && <th scope="col" className="py-2 pr-2 text-right font-medium">Дял</th>}
               </tr>
             </thead>
             <tbody>
@@ -138,23 +144,23 @@ export function StatisticsMap({ dataset, regions, map }: Props) {
                       </button>
                     </th>
                     {r.value === null ? (
-                      <td colSpan={2} className="pr-2 text-right text-sm text-agri-muted">{NO_DATA}</td>
+                      <td colSpan={isTotal ? 2 : 1} className="pr-2 text-right text-sm text-agri-muted">{NO_DATA}</td>
                     ) : (
                       <>
-                        <td className="text-right tabular-nums">{formatNumber(r.value)}</td>
-                        <td className="pr-2 text-right tabular-nums">{formatShare(r.share)}</td>
+                        <td className="text-right tabular-nums last:pr-2">{formatNumber(r.value)}</td>
+                        {isTotal && <td className="pr-2 text-right tabular-nums">{formatShare(r.share)}</td>}
                       </>
                     )}
                   </tr>
                 );
               })}
             </tbody>
-            {series.publishedTotal !== null && (
+            {country !== null && (
               <tfoot>
                 <tr className="font-bold">
-                  <th scope="row" className="py-3 pl-2 text-left">България</th>
-                  <td className="text-right tabular-nums">{formatNumber(series.publishedTotal)}</td>
-                  <td className="pr-2 text-right tabular-nums">100%</td>
+                  <th scope="row" className="py-3 pl-2 text-left">{isTotal ? "България" : "Средно за България"}</th>
+                  <td className="text-right tabular-nums last:pr-2">{formatNumber(country)}</td>
+                  {isTotal && <td className="pr-2 text-right tabular-nums">100%</td>}
                 </tr>
               </tfoot>
             )}
@@ -168,7 +174,9 @@ export function StatisticsMap({ dataset, regions, map }: Props) {
               </a>
               , публикуван на {source.publishedAt.split("-").reverse().join(".")} г.
             </p>
-            <p className="text-agri-muted">{series.scope} {STATUS[dataset.status]}</p>
+            <p className="text-agri-muted">{indicator.id === "production" ? crop.productionScope : "Само открити площи, без оранжериите."}{" "}
+              {indicator.unit !== indicator.sourceUnit && `Преизчислено от ${indicator.sourceUnit}. `}
+              {STATUS[dataset.status]}</p>
             <p className="text-agri-muted">
               Районите са шестте статистически района (NUTS 2), в сила до 31.12.2026 г. Границите са опростени, по geoBoundaries.
             </p>
