@@ -21,7 +21,7 @@ export default function AgriDataHome() {
 
   return (
     <>
-      <Intro map={map} />
+      <Intro />
       <main>
         <div className="bg-agri-forest text-white">
           <HomeMap dataset={data} regions={regions} map={map} />
