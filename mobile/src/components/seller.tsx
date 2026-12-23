@@ -1,6 +1,6 @@
 // The Добави tab: sign in, then "Започни да продаваш" creates a farm the person owns.
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import { Pressable } from './touch';
 import { LocateFixed } from './icons';
@@ -8,6 +8,9 @@ import { AccountPanel } from './account';
 import { anchors } from '../data/anchors';
 import { provinces, regions } from '../data/regions';
 import { authMessage } from '../lib/auth';
+import { money } from '../lib/catalogue';
+import { availabilityNames, emptyListing, type Availability } from '../lib/listing';
+import { ListingEditor, type EditableListing } from './listing-editor';
 import { emptyFarm, ewkt, farmProblem, provinceAt, publicPoint, type FarmForm, type Sales } from '../lib/seller';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/use-session';
@@ -49,11 +52,105 @@ export function SellerTab() {
   if (!farms.length) return <FarmSetup created={reload}/>;
   return <View style={s.gap}>
     <Text style={s.heading}>Моите продажби</Text>
-    {farms.map((f) => <View key={f.id} style={s.farm}>
-      <Text style={s.name}>{f.name}</Text>
-      <Text style={s.muted}>{f.settlement} · {f.role === 'owner' ? 'собственик' : 'член'}</Text>
-    </View>)}
-    <Text style={s.body}>Пускането на обяви идва в следващата стъпка.</Text>
+    {farms.map((f) => <FarmListings key={f.id} farm={f}/>)}
+  </View>;
+}
+
+type Row = {
+  id: string; title: string; description: string; price_cents: number; unit: string; min_quantity: number;
+  wholesale: boolean; availability: Availability; offers_delivery: boolean; confirmed_at: string;
+  category: { name_bg: string } | null; listing_photos: { storage_path: string; sort: number }[];
+};
+const DAY = 86400000;
+const photoUrl = (path: string) => supabase!.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
+
+function FarmListings({ farm }: { farm: MyFarm }) {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [version, setVersion] = useState(0);
+  const [editing, setEditing] = useState<EditableListing | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  useEffect(() => {
+    let cancelled = false;
+    supabase!.from('listings')
+      .select('id,title,description,price_cents,unit,min_quantity,wholesale,availability,offers_delivery,confirmed_at,category:categories(name_bg),listing_photos(storage_path,sort)')
+      .eq('farm_id', farm.id).order('created_at', { ascending: false })
+      .then(({ data, error: failed }) => {
+        if (cancelled) return;
+        if (failed) setError(authMessage(failed));
+        setRows((data ?? []) as unknown as Row[]);
+        setNow(Date.now());
+      });
+    return () => { cancelled = true; };
+  }, [farm.id, version]);
+
+  async function change(id: string, patch: Partial<Row>) {
+    setError('');
+    const { error: failed } = await supabase!.from('listings').update(patch).eq('id', id);
+    if (failed) setError(authMessage(failed));
+    reload();
+  }
+  async function remove(row: Row) {
+    setDeleting(null); setError('');
+    const paths = row.listing_photos.map((p) => p.storage_path);
+    const { error: failed } = await supabase!.from('listings').delete().eq('id', row.id);
+    if (failed) { setError(authMessage(failed)); return; }
+    if (paths.length) await supabase!.storage.from('listing-photos').remove(paths);
+    reload();
+  }
+  const edit = (r: Row) => setEditing({
+    id: r.id,
+    form: {
+      title: r.title, category: r.category?.name_bg ?? emptyListing.category, description: r.description,
+      price: (r.price_cents / 100).toFixed(2).replace('.', ','), unit: r.unit, minimum: String(r.min_quantity).replace('.', ','),
+      wholesale: r.wholesale, availability: r.availability, delivery: r.offers_delivery,
+    },
+    photos: [...r.listing_photos].sort((a, b) => a.sort - b.sort)
+      .map((p) => ({ uri: photoUrl(p.storage_path), path: p.storage_path, mime: 'image/jpeg' })),
+  });
+
+  return <View style={s.gap}>
+    <View style={s.farm}>
+      <Text style={s.name}>{farm.name}</Text>
+      <Text style={s.muted}>{farm.settlement} · {farm.role === 'owner' ? 'собственик' : 'член'}</Text>
+    </View>
+    <Pressable accessibilityRole="button" style={s.primary} onPress={() => setEditing('new')}>
+      <Text style={s.primaryText}>+ Нова обява</Text>
+    </Pressable>
+    {!!error && <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text>}
+    {!rows ? <ActivityIndicator color={c.green}/> : !rows.length
+      ? <Text style={s.body}>Още нямаш обяви. Добави първата си продукция.</Text>
+      : rows.map((r) => {
+        const days = Math.floor((now - Date.parse(r.confirmed_at)) / DAY);
+        const stale = days >= 30;
+        const first = [...r.listing_photos].sort((a, b) => a.sort - b.sort)[0];
+        return <View key={r.id} style={s.listing}>
+          <View style={s.listingTop}>
+            {first ? <Image source={{ uri: photoUrl(first.storage_path) }} style={s.thumb}/> : <View style={[s.thumb, s.noPhoto]}/>}
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={s.name}>{r.title}</Text>
+              <Text style={s.body}>{money(r.price_cents)}/{r.unit}{r.wholesale ? ' · на едро' : ''}</Text>
+              <Text style={[s.muted, (stale || r.availability === 'paused') && s.warn]}>
+                {availabilityNames[r.availability]} · {stale ? 'скрита: потвърди я' : days === 0 ? 'потвърдена днес' : `потвърдена преди ${days} дни`}
+              </Text>
+            </View>
+          </View>
+          <View style={s.actions}>
+            <Pressable accessibilityRole="button" style={s.action} onPress={() => edit(r)}><Text style={s.link}>Редактирай</Text></Pressable>
+            <Pressable accessibilityRole="button" style={s.action} onPress={() => change(r.id, { availability: r.availability })}><Text style={s.link}>Потвърди</Text></Pressable>
+            <Pressable accessibilityRole="button" style={s.action}
+              onPress={() => change(r.id, { availability: r.availability === 'paused' ? 'available' : 'paused' })}>
+              <Text style={s.link}>{r.availability === 'paused' ? 'Пусни' : 'Пауза'}</Text></Pressable>
+            {deleting === r.id
+              ? <Pressable accessibilityRole="button" style={s.action} onPress={() => remove(r)}><Text style={s.danger}>Изтрий завинаги</Text></Pressable>
+              : <Pressable accessibilityRole="button" style={s.action} onPress={() => setDeleting(r.id)}><Text style={s.danger}>Изтрий</Text></Pressable>}
+          </View>
+        </View>;
+      })}
+    {editing && <ListingEditor farmId={farm.id} listing={editing === 'new' ? undefined : editing}
+      close={() => setEditing(null)} saved={reload}/>}
   </View>;
 }
 
@@ -188,6 +285,14 @@ const s = StyleSheet.create({
   input: { minHeight: 50, borderWidth: 1, borderColor: c.border, borderRadius: 8, backgroundColor: c.white, paddingHorizontal: 12, fontSize: 16, fontFamily: font.regular, color: c.ink },
   multiline: { minHeight: 90, paddingTop: 12, textAlignVertical: 'top' },
   farm: { paddingVertical: 10, borderBottomWidth: 1, borderColor: c.border, gap: 2 },
+  listing: { padding: 12, borderRadius: 8, backgroundColor: c.white, borderWidth: 1, borderColor: c.border, gap: 6 },
+  listingTop: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  thumb: { width: 64, height: 64, borderRadius: 6 },
+  noPhoto: { backgroundColor: c.sage },
+  warn: { color: '#A33A2B' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
+  action: { minHeight: 44, justifyContent: 'center' },
+  danger: { fontSize: 16, color: '#A33A2B', fontFamily: font.bold },
   gps: { minHeight: 50, borderRadius: 8, backgroundColor: c.green, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   gpsText: { color: c.white, fontFamily: font.bold, fontSize: 16 },
   note: { fontSize: 15, lineHeight: 21, color: c.ink, fontFamily: font.regular, backgroundColor: c.sage, padding: 10, borderRadius: 8 },

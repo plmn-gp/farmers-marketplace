@@ -29,7 +29,8 @@ export async function fetchMarket(): Promise<MarketData> {
   ]);
   if (farms.error) throw farms.error;
   if (offers.error) throw offers.error;
-  const live = toMarket(farms.data as FarmRow[], offers.data as unknown as ListingRow[]);
+  const photoBase = supabase.storage.from('listing-photos').getPublicUrl('').data.publicUrl.replace(/\/?$/, '/');
+  const live = toMarket(farms.data as FarmRow[], offers.data as unknown as ListingRow[], photoBase);
   return { farmers: live.farmers, offersFor: (mode, sellers) => offersFor(live, mode, sellers) };
 }
 

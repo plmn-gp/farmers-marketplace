@@ -27,12 +27,11 @@ export function pointFromEwkb(hex: string): [number, number] {
 }
 
 // "fixtures/Tomato.jpg" points at a bundled photo; uploaded photos come later with Storage.
-const photoKey = (rows: ListingRow['listing_photos']) => {
-  const first = [...rows].sort((a, b) => a.sort - b.sort)[0]?.storage_path ?? '';
-  return first.startsWith('fixtures/') ? first.slice(9).replace(/\.jpg$/, '') : 'Honey';
-};
+const firstPhoto = (rows: ListingRow['listing_photos']) => [...rows].sort((a, b) => a.sort - b.sort)[0]?.storage_path ?? '';
+const photoKey = (path: string) => (path.startsWith('fixtures/') ? path.slice(9).replace(/\.jpg$/, '') : 'Honey');
 
-export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[]): Market {
+// photoBase is the public URL of the listing-photos bucket, e.g. <project>/storage/v1/object/public/listing-photos/
+export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBase = ''): Market {
   const farmers = new Map<string, Farmer>();
   for (const f of farmRows) {
     farmers.set(f.id, {
@@ -47,10 +46,13 @@ export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[]): Market
     const category = (l.category?.name_bg ?? 'Плодове и зеленчуци') as Exclude<Category, 'Всички'>;
     if (!seller.products.includes(l.title)) seller.products.push(l.title);
     if (!seller.categories.includes(category)) seller.categories.push(category);
+    const path = firstPhoto(l.listing_photos);
+    const uploaded = !!path && !path.startsWith('fixtures/');
     offers.push({
-      seller, name: l.title, id: l.id, photo: photoKey(l.listing_photos), category, unit: l.unit,
+      seller, name: l.title, id: l.id, photo: photoKey(path), category, unit: l.unit,
       wholesale: l.wholesale, minimum: Number(l.min_quantity), cents: l.price_cents,
       updated: Date.parse(l.confirmed_at), available: l.availability === 'available', delivery: l.offers_delivery,
+      photoUrl: uploaded ? photoBase + path : undefined, sample: !uploaded && path.startsWith('fixtures/'),
     });
   }
   // Farms without public listings stay off the map, like inactive fixture producers.

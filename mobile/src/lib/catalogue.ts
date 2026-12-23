@@ -26,7 +26,9 @@ export function listings(sellers:Farmer[],mode:Mode){
     return {seller,name,id:seller.id+'-'+name,photo,category,unit,wholesale,
       minimum:wholesale?(unit==='бр.'?90:10):1,
       cents:Math.round(base*(1+seed%5/20)*(wholesale?0.8:1)),
-      updated:Date.UTC(2026,11,17-seed%14),available:seed%17!==0,delivery:seed%2===0};
+      updated:Date.UTC(2026,11,17-seed%14),available:seed%17!==0,delivery:seed%2===0,
+      // Uploaded photos come from Storage; example listings use the bundled, credited photos.
+      photoUrl:undefined as string|undefined,sample:true};
   }));
 }
 export type Listing=ReturnType<typeof listings>[number];
