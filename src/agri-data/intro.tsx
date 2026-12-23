@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import logo from "./agri-bg-logo.svg";
+import mark from "./agri-bg-mark.svg";
 
 /** Plays on a full page load. A tap skips it, and reduced motion hides it in CSS. */
 export function Intro() {
@@ -17,7 +17,10 @@ export function Intro() {
         if (e.target === e.currentTarget) setDone(true);
       }}
     >
-      <Image src={logo} alt="" preload unoptimized className="w-64 sm:w-96" />
+      <div className="text-center">
+        <Image src={mark} alt="" preload unoptimized className="mx-auto w-32 sm:w-44" />
+        <p className="mt-4 text-5xl font-bold text-agri-forest sm:text-6xl">Agri Data</p>
+      </div>
     </div>
   );
 }

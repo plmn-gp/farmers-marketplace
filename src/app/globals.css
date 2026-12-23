@@ -15,7 +15,7 @@
 .agri-intro {
   animation: agri-intro-out 500ms ease-in 2150ms forwards;
 }
-.agri-intro img {
+.agri-intro > div {
   opacity: 0;
   animation: agri-intro-in 600ms ease-out 150ms forwards, agri-intro-out 400ms ease-in 1750ms forwards;
 }
