@@ -44,7 +44,15 @@
           "motionUsagePermission": false
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Местен пазар използва снимките ти, за да добавиш снимки към обявите си.",
+          "cameraPermission": "Местен пазар използва камерата, за да снимаш продукцията си за обява."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

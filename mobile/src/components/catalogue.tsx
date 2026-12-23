@@ -72,7 +72,7 @@ export function Catalogue({items,scope,open,reset,sort,select,favorites,...actio
     </View>}
     renderItem={({item:p})=><View style={{flex:1,maxWidth:'50%',marginBottom:20}}>
       <Pressable accessibilityRole="button" style={{gap:4}} onPress={()=>open(p)}>
-        <View style={s.photo}><Image source={photos[p.photo]} style={s.picture}/></View>
+        <View style={s.photo}><Image source={p.photoUrl?{uri:p.photoUrl}:photos[p.photo]} style={s.picture}/></View>
         <Text style={s.name}>{p.name}</Text>
         <Text style={s.amount}>{price(p)}</Text>
         <Text style={s.info}>{p.seller.location}{scope.kind==='near'?' · '+distance(scope.center,p.seller.coordinates).toLocaleString('bg',{maximumFractionDigits:1})+' км':''}</Text>
@@ -91,10 +91,10 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
       <View style={{width:'100%',maxWidth:620,alignSelf:'center',flex:1,paddingHorizontal:16}}>
         <View style={s.row}>
           <Pressable accessibilityLabel="Затвори" accessibilityRole="button" style={s.icon} onPress={close}><X color={c.ink}/></Pressable>
-          <Text style={s.info}>Примерна обява</Text><Favorite item={p} {...actions}/>
+          <Text style={s.info}>{p.sample?'Примерна обява':''}</Text><Favorite item={p} {...actions}/>
         </View>
         <ScrollView contentContainerStyle={{gap:12,paddingVertical:14}}>
-          <View style={s.photo}><Image style={s.picture} source={photos[p.photo]} resizeMode="contain"/></View>
+          <View style={s.photo}><Image style={s.picture} source={p.photoUrl?{uri:p.photoUrl}:photos[p.photo]} resizeMode="contain"/></View>
           <Text style={s.amount}>{p.name} · {price(p)}</Text>
           <Text style={s.info}>{p.available?'В наличност':'Изчерпано'} · {new Date(p.updated).toLocaleDateString('bg-BG')}</Text>
           <Pressable style={s.line} accessibilityRole="button" onPress={seller}>
@@ -109,9 +109,11 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
             <Text style={[s.amount,{flexShrink:1}]}>{money(p.cents*count)}</Text>
           </View>}
           <Text style={s.info}>Демонстрационни данни. Поръчки не се приемат.</Text>
-          <Text style={s.info}>Снимка · {credit.author}</Text>
-          <Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.source)}>Wikimedia Commons · {credit.lic}</Text>
-          {'licenseUrl' in credit&&<Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.licenseUrl)}>Лиценз</Text>}
+          {!p.photoUrl&&<>
+            <Text style={s.info}>Снимка · {credit.author}</Text>
+            <Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.source)}>Wikimedia Commons · {credit.lic}</Text>
+            {'licenseUrl' in credit&&<Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.licenseUrl)}>Лиценз</Text>}
+          </>}
         </ScrollView>
       </View>
     </SafeAreaView>

@@ -8,10 +8,13 @@ import MapView from '../components/map-panel';
 import { scopeName } from '../components/map-shared';
 import { ResultsSheet, collapsed } from '../components/results-sheet';
 import { Places } from '../components/places';
-import { categories, farmers, type Category, type Farmer } from '../data/farmers';
+import { categories, type Category, type Farmer } from '../data/farmers';
 import { regions } from '../data/regions';
 import { Catalogue, ProductDetails } from '../components/catalogue';
-import { listings, sorted, price, type Listing, type Sort } from '../lib/catalogue';
+import { sorted, price, type Listing, type Sort } from '../lib/catalogue';
+import { useMarket } from '../lib/use-market';
+import { AccountPanel } from '../components/account';
+import { SellerTab } from '../components/seller';
 import { filterFarmers } from '../lib/search';
 import { sellerCount, countsByRegion, distance, inScope, type Scope } from '../lib/discovery';
 import {color as c,font} from '../theme';
@@ -49,10 +52,11 @@ export default function HomeScreen(){
   const [sort,setSort]=useState<Sort>('default');
   const [available,setAvailable]=useState(false);
   const [delivery,setDelivery]=useState(false);
-  const offers=useMemo(()=>listings(farmers,mode).filter(p=>
+  const {market}=useMarket();
+  const offers=useMemo(()=>market.offersFor(mode).filter(p=>
     (!available||p.available)&&(!delivery||p.delivery)&&
     filterFarmers([{...p.seller,products:[p.name],categories:[p.category]}],searchTerm,category,null,mode,regionNames).length>0
-  ),[available,delivery,mode,searchTerm,category]);
+  ),[market,available,delivery,mode,searchTerm,category]);
   const matches=useMemo(()=>Array.from(new Set(offers.map(p=>p.seller))),[offers]);
   const counts=useMemo(()=>countsByRegion(matches),[matches]);
   const results=useMemo(()=>inScope(matches,scope),[matches,scope]);
@@ -169,7 +173,7 @@ export default function HomeScreen(){
       </View>}
       {heading}
     </>:undefined}
-    key={tab+'-'+(active?.id??'')} data={tab==='Профил'?farmers.filter(f=>saved.includes(f.id)):rows}
+    key={tab+'-'+(active?.id??'')} data={tab==='Профил'?market.farmers.filter(f=>saved.includes(f.id)):rows}
     style={{flex:1,minHeight:0}} keyExtractor={f=>f.id} keyboardShouldPersistTaps="handled"
     ListEmptyComponent={<View style={s.empty}>
       {tab==='Профил'?<Text style={s.body}>Натисни сърцето до производител, за да го запазиш тук.</Text>:<>
@@ -236,6 +240,7 @@ export default function HomeScreen(){
           title={scopeName(scope)}>{list}</ResultsSheet>
       </>}
     </View>:<View style={s.page}>
+      {tab==='Профил'&&<AccountPanel/>}
       {tab==='Профил'&&<View style={s.location}>
         {['Производители','Продукти'].map((name,i)=><Pressable key={name} accessibilityRole="tab"
           accessibilityState={{selected:showProducts===!!i}} onPress={()=>setShowProducts(!!i)}
@@ -246,7 +251,7 @@ export default function HomeScreen(){
           {...actions} favorites={tab==='Профил'} items={tab==='Профил'?liked:sorted(items,effectiveSort,searchTerm)}
           sort={effectiveSort} scope={scope} open={setProduct} reset={clear}
           select={key=>{if(key==='nearest'&&scope.kind!=='near')setPlaces('nearby');setSort(key)}}/>
-        :tab==='Профил'?list:<><Text style={s.heading}>{tab}</Text><Text style={s.body}>{tab==='Добави'?'Публикуването на обяви':'Управлението на поръчки'} ще бъде достъпно в следваща версия.</Text></>}
+        :tab==='Профил'?list:tab==='Добави'?<SellerTab/>:<><Text style={s.heading}>{tab}</Text><Text style={s.body}>Управлението на поръчки ще бъде достъпно в следваща версия.</Text></>}
     </View>}
     <View style={s.nav}>
       {tabs.map((t,i)=>{
@@ -258,7 +263,7 @@ export default function HomeScreen(){
         </Pressable>
       })}
     </View>
-    {places&&<Places nearby={places==='nearby'} scope={scope} counts={counts} close={()=>setPlaces(null)} choose={choose}/>}
+    {places&&<Places nearby={places==='nearby'} farmers={market.farmers} scope={scope} counts={counts} close={()=>setPlaces(null)} choose={choose}/>}
     {product&&<ProductDetails item={product} {...actions} close={()=>setProduct(undefined)}
       seller={()=>{setProfile(product.seller);setProduct(undefined)}}/>}
     {!!profile&&<Modal transparent animationType="fade" onRequestClose={()=>setProfile(undefined)}>
@@ -273,7 +278,7 @@ export default function HomeScreen(){
             <Text style={s.body}>{profile.location} · {profile.sales==='wholesale'?'На едро':profile.sales==='both'?'На дребно и на едро':'На дребно'}</Text>
             <Text style={s.body}>{profile.description}</Text>
             <Text style={s.name}>Обяви</Text>
-            {listings([profile],profile.sales==='wholesale'?'wholesale':profile.sales==='both'?mode:'retail').map(p=>
+            {market.offersFor(profile.sales==='wholesale'?'wholesale':profile.sales==='both'?mode:'retail',[profile]).map(p=>
               <Pressable key={p.id} accessibilityRole="button" style={s.productRow} onPress={()=>{setProfile(undefined);setProduct(p)}}>
                 <Text style={[s.body,{flex:1}]}>{p.name}</Text><Text style={s.green}>{p.available?price(p):'Изчерпано'}</Text>
               </Pressable>)}
