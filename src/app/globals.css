@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Colours read from agri.bg for the Agri Data pages. */
+@theme {
+  --color-agri-green: #149700;
+  --color-agri-forest: #0c5c00;
+  --color-agri-yellow: #ffd333;
+  --color-agri-ink: #25261f;
+  --color-agri-muted: #595959;
+  --color-agri-line: #c7c8c9;
+  --color-agri-surface: #f6f6f6;
+}
