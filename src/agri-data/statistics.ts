@@ -115,5 +115,5 @@ export function formatShare(share: number | null) {
 export function legendLabels(breaks: number[]) {
   if (!breaks.length) return [];
   const n = breaks.map(formatNumber);
-  return [`под ${n[0]}`, ...n.slice(1).map((upper, i) => `${n[i]} – под ${upper}`), `${n.at(-1)} и повече`];
+  return [`под ${n[0]}`, ...breaks.slice(1).map((next) => formatNumber(next - 1)).map((upper, i) => `${n[i]} – ${upper}`), `${n.at(-1)} и повече`];
 }

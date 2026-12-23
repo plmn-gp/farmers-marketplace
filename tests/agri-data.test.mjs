@@ -47,6 +47,7 @@ test("missing values are labelled, never shown as zero, and sorted last", () => 
 test("colour classes are rounded, ascending and all used", () => {
   assert.deepEqual(naturalBreaks([3714, 4601, 3517, 12786, 23459, 57158]), [10000, 20000, 50000]);
   assert.deepEqual([9999, 10000, 20000, 50000].map((v) => classOf(v, [10000, 20000, 50000])), [0, 1, 2, 3]);
+  assert.deepEqual(legendLabels([10000, 20000, 50000]).map((l) => l.replaceAll("\u00a0", " ")), ["под 10 000", "10 000 – 19 999", "20 000 – 49 999", "50 000 и повече"]);
   assert.deepEqual(naturalBreaks([7, 7]), []);
   for (const crop of vegetables.crops) {
     for (const indicator of vegetables.indicators) {
