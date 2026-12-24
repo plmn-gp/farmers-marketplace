@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+/* Colours read from agri.bg for the Agri Data pages. */
+@theme {
+  --color-agri-green: #149700;
+  --color-agri-forest: #0c5c00;
+  --color-agri-yellow: #ffd333;
+  --color-agri-ink: #25261f;
+  --color-agri-muted: #595959;
+  --color-agri-line: #c7c8c9;
+  --color-agri-surface: #f6f6f6;
+}
+
+/* Agri Data intro: the logo appears, holds and fades, then the page shows. Fading it first keeps it off the map. */
+.agri-intro {
+  animation: agri-intro-out 500ms ease-in 2150ms forwards;
+}
+.agri-intro > div {
+  opacity: 0;
+  animation: agri-intro-in 600ms ease-out 150ms forwards, agri-intro-out 400ms ease-in 1750ms forwards;
+}
+@keyframes agri-intro-in {
+  to { opacity: 1; }
+}
+@keyframes agri-intro-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agri-intro { display: none; }
+}

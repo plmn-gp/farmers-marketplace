@@ -1,0 +1,54 @@
+{
+  "year": 2025,
+  "geoLevel": "NUTS 2",
+  "boundaryVersion": "BG NUTS 2, шест района (до 31.12.2026)",
+  "sector": "Зеленчуци",
+  "status": "unstated",
+  "source": {
+    "name": "МЗХ, бюлетин № 468, таблица 3, стр. 3",
+    "url": "https://www.mzh.government.bg/media/filer_public/2026/03/31/ra468_publicationvegetables2025.pdf",
+    "file": "sources/mzh-468-vegetables-2025.pdf",
+    "publishedAt": "2026-03-31",
+    "importedAt": "2026-12-23"
+  },
+  "indicators": [
+    {
+      "id": "production",
+      "name": "Производство",
+      "unit": "т",
+      "unitName": "Тонове",
+      "kind": "total",
+      "sourceUnit": "т",
+      "factor": 1
+    },
+    {
+      "id": "area",
+      "name": "Площ",
+      "unit": "дка",
+      "unitName": "Декари",
+      "kind": "total",
+      "sourceUnit": "ха",
+      "factor": 10
+    },
+    {
+      "id": "yield",
+      "name": "Среден добив",
+      "unit": "кг/дка",
+      "unitName": "Килограми от декар",
+      "kind": "average",
+      "sourceUnit": "кг/ха",
+      "factor": 0.1
+    }
+  ],
+  "crops": [
+    {"id": "tomatoes", "crop": "Домати", "productionScope": "Включва открити площи и оранжерии.", "production": {"country": 105235, "values": {"BG31": 3714, "BG32": 4601, "BG33": 3517, "BG34": 12786, "BG41": 23459, "BG42": 57158}}, "area": {"country": 2312, "values": {"BG31": 141, "BG32": 152, "BG33": 122, "BG34": 284, "BG41": 144, "BG42": 1469}}, "yield": {"country": 25611, "values": {"BG31": 17624, "BG32": 11993, "BG33": 20926, "BG34": 32799, "BG41": 19194, "BG42": 27435}}},
+    {"id": "peppers", "crop": "Пипер", "productionScope": "Включва лют пипер, открити площи и оранжерии.", "production": {"country": 49800, "values": {"BG31": 2263, "BG32": 774, "BG33": 7743, "BG34": 4320, "BG41": 2296, "BG42": 32404}}, "area": {"country": 2412, "values": {"BG31": 152, "BG32": 50, "BG33": 386, "BG34": 187, "BG41": 108, "BG42": 1529}}, "yield": {"country": 18728, "values": {"BG31": 14288, "BG32": 11140, "BG33": 19453, "BG34": 20524, "BG41": 14407, "BG42": 19312}}},
+    {"id": "cucumbers", "crop": "Краставици и корнишони", "productionScope": "Включва открити площи и оранжерии.", "production": {"country": 54632, "values": {"BG31": 2776, "BG32": 5547, "BG33": 2646, "BG34": 12153, "BG41": 15920, "BG42": 15590}}, "area": {"country": 755, "values": {"BG31": 6, "BG32": 234, "BG33": 26, "BG34": 360, "BG41": 32, "BG42": 97}}, "yield": {"country": 18903, "values": {"BG31": 16500, "BG32": 13231, "BG33": 16577, "BG34": 21628, "BG41": 30375, "BG42": 19255}}},
+    {"id": "aubergines", "crop": "Патладжани", "productionScope": "Включва открити площи и оранжерии.", "production": {"country": 8240, "values": {"BG31": 593, "BG32": 18, "BG33": 199, "BG34": 298, "BG41": 823, "BG42": 6309}}, "area": {"country": 323, "values": {"BG31": 16, "BG32": 1, "BG33": 12, "BG34": 12, "BG41": 45, "BG42": 237}}, "yield": {"country": 25502, "values": {"BG31": 37063, "BG32": 18000, "BG33": 16500, "BG34": 24833, "BG41": 18244, "BG42": 26729}}},
+    {"id": "melons", "crop": "Дини и пъпеши", "productionScope": "Производството на пъпеши е само от открити площи.", "production": {"country": 128897, "values": {"BG31": 7757, "BG32": 12105, "BG33": 36943, "BG34": 12349, "BG41": 4678, "BG42": 55065}}, "area": {"country": 8669, "values": {"BG31": 502, "BG32": 934, "BG33": 2193, "BG34": 628, "BG41": 320, "BG42": 4092}}, "yield": {"country": 14869, "values": {"BG31": 15452, "BG32": 12960, "BG33": 16846, "BG34": 19633, "BG41": 14619, "BG42": 13453}}},
+    {"id": "potatoes", "crop": "Картофи", "productionScope": "Включва открити площи и оранжерии.", "production": {"country": 94029, "values": {"BG31": 3319, "BG32": 1924, "BG33": 2050, "BG34": 3806, "BG41": 56150, "BG42": 26780}}, "area": {"country": 6796, "values": {"BG31": 301, "BG32": 166, "BG33": 171, "BG34": 238, "BG41": 4056, "BG42": 1864}}, "yield": {"country": 13833, "values": {"BG31": 11017, "BG32": 11590, "BG33": 11977, "BG34": 15983, "BG41": 13846, "BG42": 14364}}},
+    {"id": "cabbage", "crop": "Главесто зеле", "productionScope": "Включва открити площи и оранжерии.", "production": {"country": 46176, "values": {"BG31": 2349, "BG32": 3705, "BG33": 1947, "BG34": 3644, "BG41": 6304, "BG42": 28227}}, "area": {"country": 2110, "values": {"BG31": 108, "BG32": 161, "BG33": 123, "BG34": 180, "BG41": 293, "BG42": 1245}}, "yield": {"country": 21827, "values": {"BG31": 21750, "BG32": 23012, "BG33": 15829, "BG34": 20144, "BG41": 21167, "BG42": 22672}}},
+    {"id": "onions", "crop": "Зрял кромид лук", "productionScope": "Само от открити площи.", "production": {"country": 34348, "values": {"BG31": 3920, "BG32": 2934, "BG33": 2046, "BG34": 16032, "BG41": 1548, "BG42": 7868}}, "area": {"country": 2965, "values": {"BG31": 447, "BG32": 137, "BG33": 171, "BG34": 1425, "BG41": 139, "BG42": 645}}, "yield": {"country": 11584, "values": {"BG31": 8770, "BG32": 21416, "BG33": 11965, "BG34": 11250, "BG41": 11137, "BG42": 12198}}},
+    {"id": "strawberries", "crop": "Ягоди", "productionScope": "Включва открити площи и оранжерии.", "production": {"country": 4209, "values": {"BG31": 352, "BG32": 661, "BG33": 582, "BG34": 166, "BG41": 290, "BG42": 2158}}, "area": {"country": 618, "values": {"BG31": 48, "BG32": 117, "BG33": 107, "BG34": 26, "BG41": 35, "BG42": 285}}, "yield": {"country": 5649, "values": {"BG31": 7292, "BG32": 5453, "BG33": 4907, "BG34": 6154, "BG41": 5000, "BG42": 5765}}}
+  ]
+}
