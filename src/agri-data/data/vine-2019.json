@@ -1,0 +1,127 @@
+{
+  "year": 2019,
+  "geoLevel": "NUTS 2",
+  "boundaryVersion": "BG NUTS 2, шест района (до 31.12.2026)",
+  "sector": "Лозарство",
+  "status": "unstated",
+  "itemLabel": "Култура",
+  "source": {
+    "name": "МЗХ, Агростатистически справочник, Table5.4",
+    "file": "sources/vine-history.xls",
+    "url": "https://www.mzh.government.bg/media/filer_public/2026/04/21/05-agrostatistical_referencebook2000-2025_-_vine.xls",
+    "publishedAt": "2026-04-21",
+    "importedAt": "2026-12-24"
+  },
+  "indicators": [
+    {
+      "id": "production",
+      "name": "Производство",
+      "unit": "т",
+      "unitName": "т",
+      "kind": "total",
+      "sourceUnit": "т",
+      "factor": 1,
+      "shareLabel": "производството в България"
+    },
+    {
+      "id": "area",
+      "name": "Реколтирана площ",
+      "unit": "дка",
+      "unitName": "дка",
+      "kind": "total",
+      "sourceUnit": "ха",
+      "factor": 10,
+      "shareLabel": "реколтираната площ в България"
+    },
+    {
+      "id": "yield",
+      "name": "Среден добив",
+      "unit": "кг/дка",
+      "unitName": "кг/дка",
+      "kind": "average",
+      "sourceUnit": "кг/ха",
+      "factor": 0.1
+    }
+  ],
+  "crops": [
+    {
+      "id": "wine-grapes",
+      "crop": "Винени сортове — общо",
+      "productionScope": "Производство на грозде. Количества вино не са включени.",
+      "area": {
+        "country": 28041.0,
+        "values": {
+          "BG31": 2207.0,
+          "BG32": 1410.0,
+          "BG33": 2424.0,
+          "BG34": 10031.0,
+          "BG41": 2111.0,
+          "BG42": 9858.0
+        }
+      },
+      "production": {
+        "country": 164878.0,
+        "values": {
+          "BG31": 8705.0,
+          "BG32": 4886.0,
+          "BG33": 13879.0,
+          "BG34": 67772.0,
+          "BG41": 11307.0,
+          "BG42": 58329.0
+        }
+      },
+      "yield": {
+        "country": 5880.0,
+        "values": {
+          "BG31": 3944.0,
+          "BG32": 3465.0,
+          "BG33": 5726.0,
+          "BG34": 6756.0,
+          "BG41": 5356.0,
+          "BG42": 5917.0
+        }
+      }
+    },
+    {
+      "id": "table-grapes",
+      "crop": "Десертни сортове",
+      "productionScope": "Производство на грозде. Количества вино не са включени.",
+      "area": {
+        "country": 2010.0,
+        "values": {
+          "BG31": 24.0,
+          "BG32": 52.0,
+          "BG33": 91.0,
+          "BG34": 512.0,
+          "BG41": 255.0,
+          "BG42": 1076.0
+        }
+      },
+      "production": {
+        "country": 12843.0,
+        "values": {
+          "BG31": 81.0,
+          "BG32": 248.0,
+          "BG33": 368.0,
+          "BG34": 3502.0,
+          "BG41": 1196.0,
+          "BG42": 7448.0
+        }
+      },
+      "yield": {
+        "country": 6390.0,
+        "values": {
+          "BG31": 3375.0,
+          "BG32": 4769.0,
+          "BG33": 4044.0,
+          "BG34": 6840.0,
+          "BG41": 4690.0,
+          "BG42": 6922.0
+        }
+      }
+    }
+  ],
+  "methodology": "Грозде от винени и десертни сортове. Винени сортове не означава произведено вино. За отделните червени и бели сортове справочникът не дава всички показатели, затова са представени общо.",
+  "areaScope": "Реколтирани лозови площи.",
+  "qualityNotes": []
+}

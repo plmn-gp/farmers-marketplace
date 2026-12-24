@@ -1,6 +1,6 @@
-# Farmers Marketplace — mobile prototype
+# Agri Map mobile prototype
 
-An independent mobile frontend for the Младите лидери project with Agri BG. The application name is provisional. No real businesses or transactions are represented.
+This is the existing Expo marketplace prototype for the later [producer directory](ROADMAP.md). The [Agri Data website](../README.md) is the current priority. Run the website from the repository root. The instructions below are for the mobile app only.
 
 ## Android development build (recommended, no Android Studio)
 
@@ -63,7 +63,9 @@ Subsequent development sessions:
 npx expo start --dev-client
 ```
 
-MapLibre contains native libraries, so the standard Expo Go app cannot run the map. iOS requires a macOS/Xcode environment or a configured Expo cloud development build. No native binary has been built or tested in this workspace.
+MapLibre contains native libraries, so the standard Expo Go app cannot run the map. iOS requires a macOS/Xcode environment or a configured Expo cloud development build. Earlier Android emulator checks used an older binary. Rebuild after adding `expo-image-picker` and `expo-sqlite`.
+
+On Windows, if Ninja reports a 260-character path error, try a short checkout and a short native build directory. The working Pixel emulator build used a machine-local Gradle override shortening CMake staging paths and setting `CMAKE_OBJECT_PATH_MAX=245` for the app. Keep that override and generated files out of commits.
 
 ## Browser smoke test
 
@@ -71,30 +73,27 @@ MapLibre contains native libraries, so the standard Expo Go app cannot run the m
 npm run web
 ```
 
-This uses MapLibre GL JS for a convenient browser preview; it is not the eventual Next.js website. Both native and web maps read the same province geometry and mock fixtures.
+This previews the Expo app using MapLibre GL JS. Native and web previews share province boundaries and the same marketplace data source. The Next.js statistical atlas runs separately.
 
 ## What works in the prototype
 
 - 28 selectable Bulgarian provinces with locally bundled geographical boundaries.
 - Click a province or choose it from the selector to filter listings; tap it again to clear.
 - Product search, category filters and matching map markers.
-- Tap a listing or marker to open a fictional farmer profile.
+- Open product details and farmer profiles from the catalogue and map.
 - Clear filters, show all of Bulgaria, empty-result states.
 
 The initial map is a boundary-only local style, not a road/navigation basemap. No external API key, account or paid map service is needed. If desired, copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_MAP_STYLE_URL` to a licensed and compatible map style URL. Public Expo environment variables are visible to clients; never use server credentials there. Configure attribution and production billing before launch.
 
 ## Data and APIs
 
-- `src/data/farmers.ts`: fictional sample listings; approximate settlement coordinates, no personal contacts. Replace with a real data service when ready.
+- `src/data/farmers.ts` supplies fictional fixtures. `src/lib/use-market.ts` reads farms and listings from Supabase when configured, falling back to fixtures offline. Use `mobile/.env.example` for the public settings in `mobile/.env.local`. See the [backend notes](../supabase/README.md).
 - `src/data/bulgaria-provinces.json`: simplified geoBoundaries/Wikimedia ADM1 boundaries, representing 2019, 28 provinces. The saved source metadata identifies the dataset licence as Public Domain. Names have been localised; polygon geometry was not edited. Source API: https://www.geoboundaries.org/api/current/gbOpen/BGR/ADM1/ . Full metadata is bundled in `src/data/geoboundaries-metadata.json`. Verify recency and data rights for production.
 - `src/lib/search.ts`: deterministic filtering logic, separate from the renderer. `map-panel.native.tsx` uses MapLibre Native, `map-panel.web.tsx` uses MapLibre GL JS.
 
-## Next steps after prototype
+## Before public use
 
-1. Verify on physical Android and iOS devices and configure production bundle identifiers and icons.
-2. Connect an Agri BG-owned Supabase/PostgreSQL project; add RLS and proper user authentication before introducing real producers. A development project with fixtures is deliberately not a public marketplace.
-3. Evaluate approved ArcGIS feature layers/REST services. Expose data as GeoJSON or normalise it server-side; add routing only as needed. Do not make school credentials the production service owner.
-4. Decide on a production map provider and configure attribution and request budgets.
+The [Agri Map roadmap](ROADMAP.md) covers producer confirmation, editorial approval, reporting, public contact permissions and device testing. The development database currently exposes farm profiles immediately. Keep this prototype separate from any public directory until the publication rules are in place.
 
 ## Git collaboration
 

@@ -1,8 +1,10 @@
-# Agri.BG farmers marketplace — Product, feature & UI/UX design plan
+# Marketplace product and design plan v0.3 (archived)
+
+> **Historical reference for Agri Map.** The [Agri Data product plan](AGRI_DATA_PLAN.md) now sets project priorities. Stage 1 is the statistical atlas. The [stage 2 roadmap](../mobile/ROADMAP.md) covers the future producer directory and editorial approval. The priorities, instructions and design specifications below belong to the original marketplace proposal. They do not govern the atlas or authorise transactions.
 
 **Project:** Mladite Lideri (Young Leaders), Veliko Tarnovo · **Version:** 0.3 · **Date:** 17 December 2026
 
-**Status: Consolidated project reference. The UI/UX design baseline is finalized for development; monetization, legal eligibility, commercial operating arrangements and payment implementation remain unresolved.**
+**Status at the time of writing. Consolidated marketplace reference. The UI/UX design baseline is finalized for development; monetization, legal eligibility, commercial operating arrangements and payment implementation remain unresolved.**
 
 ## 1. Product direction and scope
 

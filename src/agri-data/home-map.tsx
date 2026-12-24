@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { LIGHT } from "./palette";
+import { legendLabels } from "./statistics";
 import { RegionMap } from "./region-map";
 import type { MapGeometry } from "./region-map";
 import { formatShare, formatValue, NO_DATA, toView } from "./statistics";
@@ -13,7 +15,7 @@ export function HomeMap({ dataset, regions, map }: { dataset: Dataset; regions: 
   const [picked, setPicked] = useState<string | null>(null);
   const crop = dataset.crops.find((c) => c.id === cropId) ?? dataset.crops[0];
   const indicator = dataset.indicators[0];
-  const { rows } = toView(crop, indicator, regions);
+  const { rows, breaks } = toView(crop, indicator, regions);
   const row = rows.find((r) => r.code === picked) ?? rows[0];
   // Keeps the arrow beside the last word, and "и" with the word after it.
   const words = crop.crop.toLowerCase().replace(" и ", " и\u00a0").split(" ");
@@ -77,8 +79,17 @@ export function HomeMap({ dataset, regions, map }: { dataset: Dataset; regions: 
           onSelect={setPicked}
           label={`Карта: ${crop.crop.toLowerCase()}, производство по райони в тонове, ${dataset.year} г. Числата са в таблицата на страницата „Зеленчуци“.`}
         />
+        <ul aria-label="Легенда в тонове" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          {legendLabels(breaks).map((label, index) => (
+            <li key={label} className="flex items-center gap-2">
+              <span aria-hidden="true" className="size-4 border border-white" style={{ background: LIGHT.fills[index] }} />
+              {label}
+            </li>
+          ))}
+          {rows.some((item) => item.value === null) && <li>{NO_DATA}</li>}
+        </ul>
         <figcaption className="mt-3 text-base text-[#D3EACD]">
-          Тонове по райони. Натисни район, за да видиш дела му. Данни: {dataset.source.name}.
+          Тонове по райони. По-тъмно зелено означава повече тонове. Избери район, за да видиш дела му. Данни: {dataset.source.name}.
         </figcaption>
       </figure>
     </div>

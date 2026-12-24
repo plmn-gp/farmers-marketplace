@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import boundaries from "@/agri-data/data/nuts2-boundaries.json";
-import regions from "@/agri-data/data/regions.json";
-import vegetables from "@/agri-data/data/vegetables-2025.json";
-import { toShapes } from "@/agri-data/projection";
+import { vegetablesDatasets } from "@/agri-data/datasets";
+import { geographies } from "@/agri-data/geography";
 import { LinkedStatisticsMap, StatisticsMap } from "@/agri-data/statistics-map";
-import type { Dataset } from "@/agri-data/statistics";
-
 export const metadata: Metadata = {
-  title: "Зеленчуци по райони, 2025 г. | Agri Data",
-  description: "Карта и таблица с производството, площите и средните добиви на зеленчуци в шестте статистически района на България по данни на МЗХ.",
+  title: "Зеленчуци по райони | Agri Data",
+  description: "Официални земеделски данни от 2019 до 2025 г. с карта, таблица и източници.",
 };
-
-export default function VegetablesPage() {
-  const props = { dataset: vegetables as Dataset, regions, map: toShapes(boundaries) };
-  return (
-    <Suspense fallback={<StatisticsMap {...props} />}>
-      <LinkedStatisticsMap {...props} />
-    </Suspense>
-  );
+export default function ThemePage() {
+  const datasets = vegetablesDatasets;
+  const props = { dataset: datasets[0], datasets, ...geographies["NUTS 2"], geographies };
+  return <Suspense fallback={<StatisticsMap {...props} />}><LinkedStatisticsMap {...props} /></Suspense>;
 }
