@@ -1,0 +1,36 @@
+# Remaining release work
+
+The atlas has seven initial themes. Six annual themes cover 2019–2025. Farm structure covers 2020 and 2023. The optional province view covers planted orchard area in 2023. The default is six NUTS 2 regions.
+
+## Mobile testing and integration required
+
+- Test on physical Android Chrome and iOS Safari. Cover border taps, scrolling, dropdowns, text scaling, orientation, slow connections, downloads, link copying, back navigation and saved links. Record device, OS, browser and results.
+- Test keyboard navigation and screen readers. Selection must match the details and table. Every value must be available without relying on colour.
+- Integrate Agri Data with the mobile experience. The atlas currently runs in Next.js. The Expo app still contains the separate producer prototype. Choose and implement the entry point, rendering approach, navigation and shared data or links. Verify the integration on Android and iOS.
+- Rebuild Expo development clients when native dependencies change. Check the emulator and physical devices. Keep official statistics separate from producer records.
+- Exercise the existing mobile farm creation, listing editor and photo uploads with an authorised signed-in test account. Those flows still need end-to-end verification.
+
+## Data and comparisons
+
+- Review imports and source discrepancy notes with Agri.bg. Validate the simplified boundaries against the matching official NSI edition.
+- Build year-over-year comparisons and trends only after checking geography, population, units and methods. Selecting historical years works. Calculated changes and trend charts are not implemented.
+- Expand coverage where useful. Poultry, organic agriculture, farm specialisation and size classes remain outside the initial data pages.
+- Add smaller geographic levels only when an official source publishes matching figures. Review the later final 2023 orchard release before replacing the current preliminary province survey.
+- Define source ownership, update schedules and a corrections process. Current imports are bundled snapshots.
+
+## Public website and partner integration
+
+- Agree on hosting ownership, the public address and deployment. Publishing to GitHub does not deploy the site.
+- Integrate the atlas with Agri.bg navigation or embedding, confirm branding and attribution, and test deployed links.
+- Check production performance, accessibility and metadata. Investigate the development compilation delay if it recurs.
+- Extend automated browser coverage for filters, saved links, map and table synchronisation, CSV downloads and mobile layouts.
+
+## Agri Map later stage
+
+Follow [the mobile roadmap](../mobile/ROADMAP.md). Producer confirmation, editorial approval, moderation and stale-profile reports are required before a public directory. The current development policy makes farm rows public immediately. SMTP, Google and Apple sign-in, push delivery and signed-in mobile verification remain open. Orders, payments and fees require separate prioritisation.
+
+## Verified for this publication
+
+All 18 root tests, web lint, TypeScript and the production build passed. Browser checks exercised all seven themes, six-region defaults, optional provinces, historical years, keyboard selection, decimal yields, CSV download and link sharing. Physical Android and iOS atlas tests and mobile integration remain open.
+
+[DATA_SOURCES.md](DATA_SOURCES.md) records retained source files, import scripts, coverage and known edition differences.

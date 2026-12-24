@@ -16,6 +16,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+## Project priorities
+
+Use the [Agri Data plan](docs/AGRI_DATA_PLAN.md) for product priorities. The current product is the statistical atlas in `src/app/agri-data/` and `src/agri-data/`. The Expo producer directory is stage 2. Scope the v0.3 marketplace plan and the repository's mobile design, map, marketplace and review skills to that work. Preserve source, year, geography version, units and missing values when working on the atlas.
+
 ## Git handoff for all agents
 
 Read the updated repository-root PROJECT_CONTEXT.md after pulling. Before pushing, update it with the outgoing changes, decisions, checks, limitations and next steps, and include the update in the same push. Apply this rule only at pull and push time, including when assisting someone using GitHub Desktop. Skip routine context reads and updates for individual tasks, edits and local commits.

@@ -1,6 +1,6 @@
 export type Region = { code: string; name: string; provinces: string[]; provinceNames: string[] };
 
-export type IndicatorId = "production" | "area" | "yield";
+export type IndicatorId = "production" | "area" | "yield" | "planted-area" | "animals" | "holdings" | "colonies" | "uaa" | "average-uaa";
 
 export type Indicator = {
   id: IndicatorId;
@@ -13,6 +13,9 @@ export type Indicator = {
   /** Values are stored exactly as published, then multiplied by factor for display. */
   sourceUnit: string;
   factor: number;
+  shareLabel?: string;
+  note?: string;
+  precision?: number;
 };
 
 export type Figures = {
@@ -22,16 +25,20 @@ export type Figures = {
   values: Record<string, number | null>;
 };
 
-export type Crop = { id: string; crop: string; productionScope: string } & Record<IndicatorId, Figures>;
+export type Crop = { id: string; crop: string; productionScope: string } & Partial<Record<IndicatorId, Figures>>;
 
 export type Dataset = {
   year: number;
   geoLevel: string;
   boundaryVersion: string;
   sector: string;
+  itemLabel?: string;
   /** "unstated" when the source does not say whether its figures are final. */
   status: "final" | "preliminary" | "unstated";
   source: { name: string; url: string; file: string; publishedAt: string; importedAt: string };
+  areaScope?: string;
+  methodology?: string;
+  qualityNotes?: string[];
   indicators: Indicator[];
   crops: Crop[];
 };
@@ -53,19 +60,29 @@ export function classOf(value: number | null, breaks: number[]) {
 export function naturalBreaks(values: number[]): number[] {
   const sorted = [...new Set(values)].sort((a, b) => a - b);
   const count = Math.min(CLASS_COUNT, sorted.length);
+  if (count < 2) return [];
+  const sums = [0], squares = [0];
+  for (const value of sorted) {
+    sums.push(sums.at(-1)! + value);
+    squares.push(squares.at(-1)! + value * value);
+  }
   const spread = (from: number, to: number) => {
-    const part = sorted.slice(from, to);
-    const mean = part.reduce((a, b) => a + b, 0) / part.length;
-    return part.reduce((t, v) => t + (v - mean) ** 2, 0);
+    const sum = sums[to] - sums[from];
+    return Math.max(0, squares[to] - squares[from] - sum * sum / (to - from));
   };
+  const memo = new Map<string, { cost: number; cuts: number[] }>();
   const best = (from: number, groups: number): { cost: number; cuts: number[] } => {
     if (groups === 1) return { cost: spread(from, sorted.length), cuts: [] };
+    const key = from + ":" + groups;
+    const cached = memo.get(key);
+    if (cached) return cached;
     let found = { cost: Infinity, cuts: [] as number[] };
     for (let cut = from + 1; cut <= sorted.length - groups + 1; cut++) {
       const rest = best(cut, groups - 1);
       const cost = spread(from, cut) + rest.cost;
       if (cost < found.cost) found = { cost, cuts: [cut, ...rest.cuts] };
     }
+    memo.set(key, found);
     return found;
   };
   return best(0, count).cuts.map((cut) => roundestBetween(sorted[cut - 1], sorted[cut]));
@@ -86,7 +103,9 @@ function roundestBetween(low: number, high: number) {
 
 /** Everything a map and table need for one crop and indicator, ordered from the highest value down. */
 export function toView(crop: Crop, indicator: Indicator, regions: Region[]) {
-  const { country, values } = crop[indicator.id];
+  const figures = crop[indicator.id];
+  if (!figures) throw new Error("Indicator unavailable for crop");
+  const { country, values } = figures;
   const shown = (value: number | null | undefined) => (value == null ? null : value * indicator.factor);
   const known = regions.map((r) => shown(values[r.code])).filter((v) => v !== null);
   const breaks = known.length ? naturalBreaks(known) : [];
@@ -100,12 +119,12 @@ export function toView(crop: Crop, indicator: Indicator, regions: Region[]) {
   return { rows, breaks, country: shown(country) };
 }
 
-export function formatNumber(value: number) {
-  return Math.round(value).toString().replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+export function formatNumber(value: number, precision = 1) {
+  return new Intl.NumberFormat("bg-BG", { maximumFractionDigits: precision, useGrouping: "always" }).format(value);
 }
 
-export function formatValue(value: number | null, unit: string) {
-  return value === null ? NO_DATA : `${formatNumber(value)}\u00a0${unit}`;
+export function formatValue(value: number | null, unit: string, precision = 1) {
+  return value === null ? NO_DATA : `${formatNumber(value, precision)}\u00a0${unit}`;
 }
 
 export function formatShare(share: number | null) {
@@ -114,6 +133,6 @@ export function formatShare(share: number | null) {
 
 export function legendLabels(breaks: number[]) {
   if (!breaks.length) return [];
-  const n = breaks.map(formatNumber);
-  return [`под ${n[0]}`, ...breaks.slice(1).map((next) => formatNumber(next - 1)).map((upper, i) => `${n[i]} – ${upper}`), `${n.at(-1)} и повече`];
+  const n = breaks.map((value) => formatNumber(value));
+  return ["под " + n[0], ...breaks.slice(1).map((_, i) => n[i] + " – под " + n[i + 1]), n.at(-1) + " и повече"];
 }

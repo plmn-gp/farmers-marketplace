@@ -1,6 +1,6 @@
-# Supabase backend
+# Agri Map development backend
 
-Database schema, access rules and demo data for the backend described in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). The mobile app does not use it yet.
+The [Expo prototype](../mobile/README.md) uses Supabase for accounts, farms, listings and photos when configured. The [Agri Data atlas](../docs/AGRI_DATA_PLAN.md) reads published statistics separately. See [architecture](../docs/ARCHITECTURE.md) for the existing access rules and the editorial approval work needed before a public directory.
 
 | Path | What it is |
 | --- | --- |
@@ -13,11 +13,11 @@ Database schema, access rules and demo data for the backend described in [docs/A
 | `seed.sql` | The 35 fictional producers from `mobile/src/data/farmers.ts` and their listings. Regenerate with `node supabase/scripts/build-seed.mjs` from the repository root after changing fixtures. |
 | `tests/` | `stub-supabase.sql` fakes Supabase's `auth` schema and roles; `rls-checks.sql` checks search, privacy and request rules. |
 
-## Apply to a Supabase project
+## Development project
 
-The project is linked with the Supabase CLI (installed at the repository root). After `npx supabase login`, preview with `npx supabase db push --dry-run` and apply with `npx supabase db push`. The hosted project `mestni-pazar` already has the first two migrations and the seed (21 December 2026).
+The previous handoff reports that `mestni-pazar` in Ireland has the six migrations above and the development seed. Confirm the linked project and migration history before any database changes. Use `npx supabase db push --dry-run` from the repository root to preview pending migrations. Keep the fixture seed confined to development.
 
-Create the project in the Central EU (Frankfurt) region. In the dashboard SQL editor, run the two migrations in order, then `seed.sql`. Never commit the database password or the `service_role` key; the app only needs the project URL and the public anon key, kept in `mobile/.env.local` (ignored by Git).
+For the mobile client, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `mobile/.env.local` following [the example](../mobile/.env.example). Keep database passwords and privileged keys out of Git and client code.
 
 ## Check the rules
 

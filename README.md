@@ -1,49 +1,44 @@
-# Farmers Marketplace
+# Agri Data
 
-Farmers Marketplace aims to connect Bulgarian farmers with local consumers.
-The current app is a landing page. Our first goals are to help people discover
-local producers and see what they offer.
+**Code to grow · Agri.bg** builds an interactive atlas of Bulgarian agriculture. The first release helps readers compare official regional figures, see each region's share and open the original source.
 
-## Map prototype
+Start with the [product plan and acceptance example](docs/AGRI_DATA_PLAN.md). See the [architecture and import rules](docs/ARCHITECTURE.md) for technical details and [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for team handoffs.
 
-The Expo app is in [mobile](mobile/README.md). The root Next.js app is a separate landing page.
-After installing dependencies in both directories with npm ci and npm --prefix mobile ci,
-run `npm run check` at the repository root to lint and type-check both apps and run the mobile tests.
+| Stage | What to open | Purpose |
+| --- | --- | --- |
+| 1 · Agri Data | [Atlas home](http://localhost:3000/agri-data) and [vegetables](http://localhost:3000/agri-data/zelenchuci?kultura=tomatoes&pokazatel=production) | Next.js website with the 2025 vegetables prototype. The original landing page remains at `/`. |
+| 2 · Agri Map | [Future directory plan](mobile/ROADMAP.md) and [Expo prototype](mobile/README.md) | Find participating farms and places to buy. The mobile app and its [Supabase backend](supabase/README.md) are separate from the atlas. |
 
-## Run locally
+## Run the atlas
 
-Install Git and Node.js with npm. Next.js requires Node.js 20.9 or newer.
-Use a supported LTS release. You need repository access to clone a private copy.
+Use Git, npm and a current Node.js LTS with built-in TypeScript support for the tests. In a checkout containing the [Agri Data changes](https://github.com/plmn-gp/farmers-marketplace/pull/3), run these commands at the repository root.
 
 ```sh
-git clone https://github.com/plmn-gp/farmers-marketplace.git
-cd farmers-marketplace
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Edit `src/app/page.tsx` to change
-the home page. Stop the server with Ctrl+C. No database or environment file
-is required for this version.
+Open [localhost:3000/agri-data](http://localhost:3000/agri-data). Select **Домати → Производство → 2025**. The leading region should be Южен централен with **57 158 т** and **54,3%**. The atlas needs no Expo client, database login or environment file. If `src/app/agri-data/` is absent, check the branch before debugging routing.
 
-## Stack and checks
+If the development server stalls during compilation, stop it and try `npm run build` followed by `npm start`. Use the same atlas URL.
 
-The app uses Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4.
-ESLint checks the code. Run these commands from the project directory.
+## Check the website
 
-| Command | Purpose |
+The root application uses Next.js 16 App Router, React 19, TypeScript and Tailwind CSS 4.
+
+| Command from the repository root | Coverage |
 | --- | --- |
-| `npm run dev` | Start the development server with live updates |
-| `npm run lint` | Check code with ESLint |
-| `npx tsc --noEmit` | Check types without compiling JavaScript |
-| `npm run build` | Create the optimized production build |
-| `npm start` | Serve the last successful production build locally |
+| `npm test` | Atlas statistics, formatting and boundaries |
+| `npm run lint -- src tests` | Website and atlas tests |
+| `npm run typecheck` | Generate route types and run TypeScript |
+| `npm run build` | Production build |
 
-For a production preview, stop the development server, run `npm run build`,
-then `npm start` and visit the same address.
+For work spanning both applications, install dependencies in both directories and run `npm run check` **and** `npm test`. The combined check runs mobile tests and omits the root atlas tests.
+
+## Remaining work
+
+Physical Android and iOS testing and mobile integration are required. The atlas is a Next.js website and the Expo application remains separate. See [the release checklist](docs/REMAINING_WORK.md) for data, comparisons, accessibility, hosting and Agri.bg integration work.
 
 ## Work together
 
-Start each task from an updated `main`, push a short-lived feature branch
-and open a pull request for your teammate to review. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the commands and conflict examples.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for cloning, feature branches and review. Read the updated handoff after pulling and update it before pushing. Keep changes to the two products separate where possible.

@@ -1,0 +1,92 @@
+{
+  "year": 2021,
+  "geoLevel": "NUTS 2",
+  "boundaryVersion": "BG NUTS 2, шест района (до 31.12.2026)",
+  "sector": "Пчеларство",
+  "status": "unstated",
+  "itemLabel": "Тема",
+  "source": {
+    "name": "МЗХ, Агростатистически справочник, Table11.2",
+    "file": "sources/beekeeping-history.xls",
+    "url": "https://www.mzh.government.bg/media/filer_public/2026/06/10/11-agrostatistical_referencebook2006-2025_-_beekeeping_and_honey_production.xls",
+    "publishedAt": "2026-06-10",
+    "importedAt": "2026-12-24"
+  },
+  "indicators": [
+    {
+      "id": "production",
+      "name": "Добит мед",
+      "unit": "т",
+      "unitName": "т",
+      "kind": "total",
+      "sourceUnit": "т",
+      "factor": 1,
+      "shareLabel": "добития мед в България",
+      "note": "Официални данни от анкетата „Пчеларство“ за избрания показател."
+    },
+    {
+      "id": "colonies",
+      "name": "Пчелни семейства",
+      "unit": "бр.",
+      "unitName": "бр.",
+      "kind": "total",
+      "sourceUnit": "бр.",
+      "factor": 1,
+      "shareLabel": "пчелните семейства в България",
+      "note": "Официални данни от анкетата „Пчеларство“ за избрания показател."
+    },
+    {
+      "id": "holdings",
+      "name": "Стопанства",
+      "unit": "бр.",
+      "unitName": "бр.",
+      "kind": "total",
+      "sourceUnit": "бр.",
+      "factor": 1,
+      "shareLabel": "пчеларските стопанства в България",
+      "note": "Официални данни от анкетата „Пчеларство“ за избрания показател."
+    }
+  ],
+  "crops": [
+    {
+      "id": "beekeeping",
+      "crop": "Пчеларство",
+      "productionScope": "Добит пчелен мед през 2021 г.",
+      "holdings": {
+        "country": 10801.0,
+        "values": {
+          "BG31": 1825.0,
+          "BG32": 2223.0,
+          "BG33": 2109.0,
+          "BG34": 1990.0,
+          "BG41": 877.0,
+          "BG42": 1777.0
+        }
+      },
+      "colonies": {
+        "country": 837955.0,
+        "values": {
+          "BG31": 142806.0,
+          "BG32": 192068.0,
+          "BG33": 188499.0,
+          "BG34": 178496.0,
+          "BG41": 41274.0,
+          "BG42": 94812.0
+        }
+      },
+      "production": {
+        "country": 11638.0,
+        "values": {
+          "BG31": 2087.0,
+          "BG32": 3137.0,
+          "BG33": 3107.0,
+          "BG34": 2115.0,
+          "BG41": 402.0,
+          "BG42": 790.0
+        }
+      }
+    }
+  ],
+  "methodology": "Брой стопанства, пчелни семейства и добит мед са отделни показатели. За меда се показва годишният добив; броят стопанства и семейства следва референтния момент на анкетата.",
+  "qualityNotes": []
+}

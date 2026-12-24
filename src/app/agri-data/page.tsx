@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { themes } from "@/agri-data/themes";
 import boundaries from "@/agri-data/data/nuts2-boundaries.json";
 import regions from "@/agri-data/data/regions.json";
 import vegetables from "@/agri-data/data/vegetables-2025.json";
@@ -13,7 +14,6 @@ export const metadata: Metadata = {
   description: "Къде и какво се произвежда в България, на карти по официални данни.",
 };
 
-const UPCOMING = ["Полски култури", "Овощарство", "Лозарство", "Животновъдство", "Пчеларство", "Структура на стопанствата"];
 
 export default function AgriDataHome() {
   const data = vegetables as Dataset;
@@ -34,24 +34,19 @@ export default function AgriDataHome() {
             </p>
           </div>
           <div>
-            <Link
-              href="/agri-data/zelenchuci"
-              className="flex min-h-24 items-center justify-between gap-4 rounded bg-agri-yellow px-5 py-4 hover:bg-agri-forest hover:text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-agri-forest"
-            >
-              <span>
-                <span className="block text-2xl font-bold">Зеленчуци</span>
-                <span className="mt-0.5 block text-lg">Производство, площ и среден добив за {data.year} г.</span>
-              </span>
-              <svg aria-hidden viewBox="0 0 7 11" className="w-3 shrink-0">
-                <path d="M1 1l4.5 4.5L1 10" fill="none" stroke="currentColor" strokeWidth={1.8} />
-              </svg>
-            </Link>
-            <h3 className="mt-7 text-lg font-medium">Предстоят</h3>
-            <ul className="mt-2 grid gap-x-8 gap-y-1 text-lg text-agri-muted sm:grid-cols-2">
-              {UPCOMING.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
+            <div className="divide-y divide-agri-line">
+              {themes.map((theme) => <Link
+                key={theme.slug}
+                href={"/agri-data/" + theme.slug + "?nivo=NUTS%202"}
+                className="flex min-h-24 items-center justify-between gap-4 py-5 text-agri-forest hover:bg-agri-surface focus-visible:outline-3 focus-visible:outline-agri-forest"
+              >
+                <span>
+                  <span className="block text-2xl font-bold">{theme.title}</span>
+                  <span className="mt-1 block text-base text-agri-muted">{theme.description}</span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-2xl">→</span>
+              </Link>)}
+            </div>
           </div>
         </section>
       </main>

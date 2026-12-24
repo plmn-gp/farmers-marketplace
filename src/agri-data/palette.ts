@@ -12,12 +12,6 @@ export const LIGHT: Theme = {
   textOn: (level) => (level !== null && level > 1 ? "#FFFFFF" : INK),
 };
 
-/** More is lighter on dark green, so the leading regions still stand out. */
-export const DARK: Theme = {
-  fills: ["#26701B", "#3A862D", "#8CCB7F", "#C9EBC1"],
-  noData: "#4D6B47",
-  stroke: FOREST,
-  textOn: (level) => (level !== null && level > 1 ? INK : "#FFFFFF"),
-};
-
+/** Keep the scale consistent across both page backgrounds. */
+export const DARK: Theme = { ...LIGHT };
 export const fillOf = (theme: Theme, level: number | null) => (level === null ? theme.noData : theme.fills[level]);
