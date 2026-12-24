@@ -8,7 +8,7 @@ The Agri.bg assignment *Agri_Data_Zadanie - code to grow.docx* sets the goals. T
 
 ## Where to start
 
-1. Check git status and preserve local work. This publication is on docs/agri-data-plan, based on feature/agri-data at 6e4c9ed. The original [PR #3](https://github.com/plmn-gp/farmers-marketplace/pull/3) remains open. Merge that base before the follow-up, or retarget the follow-up after the base merges. The latest fetched main is 02f3599.
+1. Check git status and preserve local work. This publication is on feature/agri-data-website-expansion, based on feature/agri-data at 6e4c9ed. The original [PR #3](https://github.com/plmn-gp/farmers-marketplace/pull/3) remains open. Merge that base before the follow-up, or retarget the follow-up after the base merges. The latest fetched main is 02f3599.
 2. Run `npm ci` and `npm run dev` at the root with a current Node.js LTS. Open [the atlas](http://localhost:3000/agri-data). The older marketplace landing page is still at `/`. The atlas needs no Expo, Supabase or GPS access. If development compilation stalls, try `npm run build` and `npm start`. The original cause on one teammate's machine is unresolved.
 3. **Next task.** Complete physical Android and iOS testing and mobile integration. The atlas currently runs as a Next.js website and is not integrated into Expo. See [remaining work](docs/REMAINING_WORK.md).
 4. Prioritise comparable historical changes, trends, source review, official boundary validation and production integration with Agri.bg. Hosting and the update schedule remain open. All seven themes have initial datasets.
@@ -37,6 +37,10 @@ The [mobile roadmap](mobile/ROADMAP.md) covers search, profiles, producer confir
 - **Prototype.** `mobile/` is an Expo SDK 58 React Native app with MapLibre and Expo Router. `mobile/src/app/index.tsx` owns tabs and shared filters. The map scrolls away with results, expands on tap and closes on the map. Retain the compact count, dark green divider and warm white rows. Keep Inter, independent touch targets and integer euro cents for this app. The catalogue has retail and wholesale, session favourites and photo credits. Local fixtures include 35 fictional producers and 59 listings.
 - **Backend.** `mobile/src/lib/use-market.ts` loads Supabase data with fixture fallback. `account.tsx`, `seller.tsx` and `listing-editor.tsx` in `mobile/src/components/` cover email accounts, farm creation, listing edits and up to four uploaded photos. The [development backend](supabase/README.md) includes PostGIS, membership, access policies, requests, messages and reminders. The app takes no payments.
 - **Limitations.** Follow [mobile setup](mobile/README.md). Rebuild native clients for `expo-image-picker` and `expo-sqlite`. Signed-in farm creation and photo uploads still need end-to-end testing. Keep `EXPO_PUBLIC_EMAIL_CODES=false` until custom SMTP and code templates are enabled. The team reports confirmation links and team-only email delivery in development. Password reset is hidden. Google, Apple and push delivery remain pending.
+
+## Publication follow-up
+
+The branch was renamed to describe the implemented website expansion. The follow-up PR covers seven themes, historical statistics, map interactions, comparison, exports and sharing. Mobile testing and integration remain required as listed above. This publication follow-up changes the branch name and handoff only. The recorded application checks remain the evidence from the website implementation.
 
 ## Checks and collaboration
 
