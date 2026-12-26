@@ -9,11 +9,13 @@ import json
 import re
 import xlrd
 from pypdf import PdfReader
+from source_quality import apply_reconciliation_notes
 
 base = Path("src/agri-data")
 def read(name):
     return json.loads((base / "data" / name).read_text(encoding="utf-8"))
 def save(name, value):
+    apply_reconciliation_notes(name, value)
     (base / "data" / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 regions = read("regions.json")
 codes = {r["name"]: r["code"] for r in regions}

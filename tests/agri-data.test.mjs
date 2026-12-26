@@ -262,3 +262,114 @@ test("the larger statistical regions remain default even if province data comes 
   assert.equal(selectDataset([provincial,regional], null, null), regional);
   assert.equal(selectDataset([provincial,regional], "ADM1", "2023"), provincial);
 });
+
+test("the original 2019 beekeeping bulletin resolves regional totals", () => {
+  const data = read("beekeeping-2019");
+  const crop = data.crops[0];
+  assert.equal(crop.colonies.values.BG34, 168601);
+  assert.equal(crop.holdings.values.BG32, 3029);
+  assert.equal(crop.production.values.BG32, 2845);
+  for (const key of ["colonies", "holdings", "production"]) {
+    assert.equal(Object.values(crop[key].values).reduce((a,b) => a+b, 0), crop[key].country);
+  }
+  assert.equal(data.source.file, "sources/beekeeping-2019.pdf");
+});
+
+test("all 22 source differences have explicit dispositions and reader qualifications", () => {
+  const audit = JSON.parse(readFileSync(new URL("../src/agri-data/audits/crop-reconciliation-2026-12-26.json", import.meta.url), "utf8"));
+  assert.equal(audit.decisions.length, 22);
+  const counts = {};
+  const seen = new Set();
+  for (const decision of audit.decisions) {
+    const key = decision.file + decision.crop;
+    assert.ok(!seen.has(key)); seen.add(key);
+    counts[decision.disposition] = (counts[decision.disposition] ?? 0) + 1;
+    const dataset = read(decision.file.replace(".json", ""));
+    assert.equal(dataset.crops.find((c) => c.id === decision.crop).production.country, decision.atlas);
+    assert.ok(existsSync(new URL("../src/agri-data/" + decision.evidenceFile, import.meta.url)));
+    assert.ok(audit.notesByDataset[decision.file].every((note) => dataset.qualityNotes.includes(note)));
+    if (decision.disposition === "retain_later_ministry_edition") {
+      assert.ok(Math.abs(decision.preliminaryMinistry - decision.eurostat) <= audit.roundingTolerance);
+    } else if (decision.disposition === "retain_vineyard_scope") {
+      const vineyardTotal = dataset.crops.reduce((sum,c) => sum + c.production.country, 0);
+      assert.equal(vineyardTotal + decision.pergola, decision.ministryAllGrapes);
+      assert.ok(Math.abs(decision.eurostatAllGrapes - decision.ministryAllGrapes) <= audit.roundingTolerance);
+    }
+  }
+  assert.deepEqual(counts, {retain_later_ministry_edition: 8, publisher_clarification_required: 2, retain_vineyard_scope: 12});
+});
+
+test("historical tomato changes preserve direction, missing data and zero baselines", async () => {
+  const { historicalChange } = await import("../src/agri-data/statistics.ts");
+  const before = read("vegetables-2024").crops.find((c) => c.id === "tomatoes").production;
+  const after = read("vegetables-2025").crops.find((c) => c.id === "tomatoes").production;
+  const change = historicalChange(before.country, after.country);
+  assert.equal(change.absolute, -22909);
+  assert.ok(Math.abs(change.percent - (-17.8775432343)) < 0.0001);
+  assert.deepEqual(historicalChange(null, 5), {absolute:null,percent:null});
+  assert.deepEqual(historicalChange(5, null), {absolute:null,percent:null});
+  assert.deepEqual(historicalChange(0, 5), {absolute:5,percent:null});
+  assert.deepEqual(historicalChange(5, 0), {absolute:-5,percent:-100});
+  assert.deepEqual(historicalChange(10, 15), {absolute:5,percent:50});
+  assert.deepEqual(historicalChange(10, 10), {absolute:0,percent:0});
+});
+
+test("focused map bounds contain the projected outline and preserve coordinate scale", async () => {
+  const { toShapes } = await import("../src/agri-data/projection.ts");
+  const map = toShapes(boundaries);
+  for (const shape of map.shapes) {
+    const [left,top,right,bottom] = shape.bounds;
+    assert.ok(right > left && bottom > top);
+    const numbers = shape.path.match(/-?[\d.]+/g).map(Number);
+    for (let i=0;i<numbers.length;i+=2) {
+      assert.ok(numbers[i] >= left-0.1 && numbers[i] <= right+0.1);
+      assert.ok(numbers[i+1] >= top-0.1 && numbers[i+1] <= bottom+0.1);
+    }
+  }
+});
+
+test("multi-metric comparisons convert units, preserve missing data and exclude incompatible series", async () => {
+  const { compareIndicators } = await import("../src/agri-data/statistics.ts");
+  const a=read("vegetables-2024"), b=read("vegetables-2025");
+  const metrics=compareIndicators(a,b,"tomatoes","BG42","BG42");
+  assert.equal(metrics.length,3);
+  const area=metrics.find((m)=>m.indicator.id==="area");
+  assert.equal(area.valueB,14690);
+  const yieldMetric=metrics.find((m)=>m.indicator.id==="yield");
+  assert.equal(yieldMetric.valueB,2743.5);
+  assert.equal(yieldMetric.shareB,null);
+  const regions=compareIndicators(b,b,"tomatoes","BG42","BG41");
+  const production=regions.find((m)=>m.indicator.id==="production");
+  assert.equal(production.absolute,23459-57158);
+  assert.equal(production.shareB,23459/105235);
+  const missing=structuredClone(a); missing.crops.find((c)=>c.id==="tomatoes").area.values.BG42=null;
+  assert.equal(compareIndicators(missing,b,"tomatoes","BG42","BG42").find((m)=>m.indicator.id==="area").absolute,null);
+  const zero=structuredClone(a);zero.crops.find((c)=>c.id==="tomatoes").production.values.BG42=0;
+  assert.equal(compareIndicators(zero,b,"tomatoes","BG42","BG42")[0].percent,null);
+  assert.deepEqual(compareIndicators({...a,geoLevel:"ADM1"},b,"tomatoes","BG42","BG42"),[]);
+  assert.deepEqual(compareIndicators({...a,boundaryVersion:"different"},b,"tomatoes","BG42","BG42"),[]);
+});
+
+test("regional ranks share ties and never rank missing observations", async () => {
+  const { regionalRank } = await import("../src/agri-data/statistics.ts");
+  const values={a:10,b:10,c:5,d:0,e:null};
+  assert.deepEqual(regionalRank(values,"a"),{rank:1,count:4});
+  assert.deepEqual(regionalRank(values,"c"),{rank:3,count:4});
+  assert.deepEqual(regionalRank(values,"d"),{rank:4,count:4});
+  assert.deepEqual(regionalRank(values,"e"),{rank:null,count:4});
+});
+
+test("every theme has compatible annual comparisons while definition breaks remain blocked", async () => {
+  const { comparableIndicator, compareIndicators } = await import("../src/agri-data/statistics.ts");
+  for (const [family,a,b] of [["vegetables",2024,2025],["fruits",2024,2025],["field-crops",2024,2025],["vine",2024,2025],["livestock",2024,2025],["beekeeping",2024,2025],["farm-structure",2020,2023]]) {
+    const first=read(family+"-"+a), second=read(family+"-"+b);
+    assert.ok(comparableIndicator(first,second,second.crops[0].id,second.indicators[0].id),family);
+    assert.ok(compareIndicators(first,second,second.crops[0].id,"BG42","BG42").length,family);
+  }
+  const cattle=compareIndicators(read("livestock-2024"),read("livestock-2025"),"cattle","BG42","BG42")[0];
+  assert.equal(cattle.valueB,176045);
+  assert.equal(cattle.valueA,read("livestock-2024").crops[0].animals.values.BG42*1000);
+  assert.equal(comparableIndicator(read("field-crops-2024"),read("field-crops-2025"),"silage-maize","production"),false);
+  assert.equal(comparableIndicator(read("vegetables-2024"),read("vegetables-2025"),"melons","production"),false);
+  assert.equal(comparableIndicator(read("fruits-2023"),read("orchard-provinces-2023"),"apples","area"),false);
+});

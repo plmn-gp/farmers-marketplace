@@ -1,5 +1,5 @@
 export type Boundaries = { features: { properties: { code: string }; geometry: { coordinates: number[][][][] } }[] };
-export type Shape = { code: string; path: string; label: [number, number] };
+export type Shape = { code: string; path: string; label: [number, number]; bounds: [number, number, number, number] };
 
 const WIDTH = 360;
 const PAD = 6;
@@ -27,7 +27,9 @@ export function toShapes(boundaries: Boundaries) {
     const path = placed.map((ring) => `M${ring.slice(0, -1).map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}Z`).join("");
     const [x, y] = centroid(placed[0]);
     const [dx, dy] = LABEL_SHIFT[code] ?? [0, 0];
-    return { code, path, label: [x + dx, y + dy] };
+    const points = placed.flat();
+    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    return { code, path, label: [x + dx, y + dy], bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
   });
   return { shapes, width: WIDTH, height: Math.ceil((maxY - minY) * scale + 2 * PAD) };
 }

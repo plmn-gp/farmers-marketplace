@@ -1,6 +1,6 @@
 "use client";
 
-import { DARK, fillOf, INK, LIGHT, YELLOW } from "./palette";
+import { DARK, fillOf, LIGHT, YELLOW } from "./palette";
 import type { Shape } from "./projection";
 import { formatNumber, formatValue } from "./statistics";
 import type { Row } from "./statistics";
@@ -56,7 +56,7 @@ export function RegionMap({ map, rows, unit, precision, label, tone, selected, o
       ))}
       <g pointerEvents="none" aria-hidden="true">
         {outline && (
-          <path d={outline} fill="none" stroke={tone === "dark" ? YELLOW : INK} strokeWidth={2} strokeLinejoin="round" />
+          <path d={outline} fill="none" stroke={YELLOW} strokeWidth={2} strokeLinejoin="round" />
         )}
         {items.length <= 6 && items.map(({ shape, row }) => {
           const halo = row.level !== null && row.level > 1;

@@ -28,3 +28,11 @@
 @media (prefers-reduced-motion: reduce) {
   .agri-intro { display: none; }
 }
+
+/* Move the original region paths from the country map into comparison positions. */
+.agri-region-flight {
+  transition: transform 850ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agri-region-flight { transition: none; }
+}

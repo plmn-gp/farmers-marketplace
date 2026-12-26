@@ -4,10 +4,10 @@ import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { fillOf, LIGHT } from "./palette";
 import { selectDataset } from "./selection";
+import { ComparisonMap } from "./history-comparison";
 import { DataActions } from "./data-actions";
-import { RegionMap } from "./region-map";
 import type { MapGeometry } from "./region-map";
-import { formatNumber, formatShare, formatValue, legendLabels, NO_DATA, toView } from "./statistics";
+import { regionalRank, formatNumber, formatShare, formatValue, legendLabels, NO_DATA, toView } from "./statistics";
 import type { Dataset, Region } from "./statistics";
 
 const STATUS = {
@@ -59,18 +59,16 @@ export function StatisticsMap({ dataset, regions, map, datasets, cropId, indicat
   // null follows the leading region until the reader picks one.
   const [picked, setPicked] = useState<string | null>(null);
   const row = rows.find((r) => r.code === (regionCode ?? picked)) ?? rows[0];
-  const [compared, setCompared] = useState("");
-  const other = rows.find((r) => r.code === compared);
   const selectRegion = (code: string) => {
     setPicked(code);
     onChoose?.({ regionCode: code });
   };
+  const rank = regionalRank(crop[indicator.id]?.values ?? {}, row.code);
   const region = regions.find((r) => r.code === row.code);
   const { source } = dataset;
   const { unit } = indicator;
   const isTotal = indicator.kind === "total";
   const isProvince = dataset.geoLevel === "ADM1";
-  const areaLabel = isProvince ? "област" : "район";
   const geographicLevels = [...new Set((datasets ?? [dataset]).map((item) => item.geoLevel))];
 
   return (
@@ -106,22 +104,15 @@ export function StatisticsMap({ dataset, regions, map, datasets, cropId, indicat
               {regions.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
             </select>
           </div>}
-          <RegionMap
-            map={map}
-            rows={rows}
-            unit={unit}
-            precision={indicator.precision}
-            tone="light"
-            selected={row.code}
-            onSelect={selectRegion}
-            label={"Карта по " + (isProvince ? "области" : "статистически райони") + ": " + crop.crop + ", " + indicator.name + ", " + dataset.year + " г. Числата са в таблицата."}
-          />
+          <ComparisonMap dataset={dataset} datasets={datasets ?? [dataset]} crop={crop} indicator={indicator} row={row} rows={rows} map={map} onSelect={selectRegion} onYear={(year)=>onChoose?.({year})} onIndicator={(indicatorId)=>onChoose?.({indicatorId})} />
 
-          <div aria-live="polite" className="mt-3 rounded border-2 border-agri-yellow bg-agri-yellow/20 px-4 py-3">
+          <div aria-live="polite" className="mt-3 rounded-xl border-2 border-agri-yellow bg-agri-yellow/15 px-4 py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="text-lg font-medium">{row.name}{!isProvince && " район"}</h2>
               <p className={row.value === null ? "text-lg" : "text-3xl font-bold"}>{formatValue(row.value, unit, indicator.precision)}</p>
             </div>
+            <p className="mt-1 text-sm font-medium text-agri-forest">{rank.rank === null ? "Без класиране — няма публични данни." : `Място ${rank.rank} от ${rank.count} ${isProvince ? "области" : "района"} с публикувани данни · ${indicator.name.toLowerCase()}`}</p>
+            <p className="text-xs text-agri-muted">По-високата стойност е по-напред. Равните стойности делят място.</p>
             {isTotal && row.share !== null && (
               <p className="text-lg">{formatShare(row.share)} от {indicator.shareLabel ?? (indicator.id === "area" || indicator.id === "planted-area" ? "площта в България" : "производството в България")}</p>
             )}
@@ -129,20 +120,6 @@ export function StatisticsMap({ dataset, regions, map, datasets, cropId, indicat
             {!isProvince && <p className="mt-1">{isTotal ? "Общо" : "Средно"} за областите {region?.provinceNames.join(", ")}.</p>}
           </div>
 
-          <div className="mt-5 border-t border-agri-line pt-4">
-            <label htmlFor="compare-region" className="block font-medium">{isProvince ? "Сравни с друга област" : "Сравни с друг район"}</label>
-            <select id="compare-region" value={compared === row.code ? "" : compared} onChange={(event) => setCompared(event.target.value)} className="mt-2 min-h-12 w-full rounded border border-agri-line bg-white px-3">
-              <option value="">Избери {areaLabel}</option>
-              {regions.filter((item) => item.code !== row.code).map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-            </select>
-            {other && other.code !== row.code && <div aria-live="polite" className="mt-3 grid grid-cols-2 gap-3">
-              {[row, other].map((item) => <div key={item.code}>
-                <p className="text-sm">{item.name}</p>
-                <p className="text-lg font-bold">{formatValue(item.value, unit, indicator.precision)}</p>
-                {isTotal && <p className="text-sm">{item.share === null ? NO_DATA : formatShare(item.share) + " от страната"}</p>}
-              </div>)}
-            </div>}
-          </div>
           <h2 className="mt-5 font-medium">{indicator.unitName}</h2>
           <ul aria-label="Легенда" className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:flex sm:flex-wrap">
             {legendLabels(breaks).map((label, i) => (

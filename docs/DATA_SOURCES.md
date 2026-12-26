@@ -1,6 +1,6 @@
 # Historical and province data
 
-The two annual themes cover 2019–2025 at NUTS 2 level. The optional province view in the fruit theme is a separate 2023 survey of planted orchard area. It has twelve groups and preliminary status. Annual fruit data has nine groups before 2024 and ten from 2024 onwards. Filters expose the crops and measures actually present in each edition.
+The vegetables and fruit themes cover 2019–2025 at NUTS 2 level. The optional province view in the fruit theme is a separate 2023 survey of planted orchard area. It has twelve groups and preliminary status. Annual fruit data has nine groups before 2024 and ten from 2024 onwards. Filters expose the crops and measures actually present in each edition.
 
 ## Retained sources
 
@@ -26,10 +26,20 @@ The map reuses the bundled simplified geoBoundaries province geometry and record
 - **Field crops** cover twelve groups in 2019–2025, including wheat, barley, grain maize, rye, oats, sunflower, rapeseed, coriander, triticale, silage maize, alfalfa and hay meadows. The retained field-crop workbook supplies 2020–2024. The original 2019 annual report supplies that year's table 2.3 on PDF pages 9–10 because some workbook areas are displaced. Bulletin [476](https://www.mzh.government.bg/media/filer_public/2026/07/02/ra476_publicationcrops2025.pdf), tables 5–6, supplies 2025. The 2025 silage-maize definition explicitly includes energy use.
 - **Vineyards** cover wine-grape totals and table grapes for 2019–2025. The retained vineyard workbook supplies 2019–2024. Bulletin [470](https://www.mzh.government.bg/media/filer_public/2026/03/31/ra470-vinewine2025.pdf), tables 2–4, supplies 2025. The later workbook's 2025 wine-grape columns contain totals including table grapes. The bulletin correctly separates 24,128 ha and 105,361 tonnes of wine grapes from 2,103 ha and 10,434 tonnes of table grapes.
 - **Livestock** covers cattle, dairy cows, buffaloes, pigs, sheep and goats in 2019–2025 from the livestock workbook, sheet Animals_2017_2025_NUTS2. The reference date is 1 November. Values for 2019–2024 are in thousands of heads and use a display factor of 1,000. The 2025 block is already in heads. Dairy cows are a subset of cattle. Poultry is outside this initial livestock page.
-- **Beekeeping** covers 2019–2025 from Table11.2 of the beekeeping workbook. Holdings, bee colonies and annual honey production are independent measures. In the 2019 workbook the regional colony figures total 857,561 while the national figure is 867,561. The source note flags the discrepancy and preserves the published values.
+- **Beekeeping** covers 2019–2025 from Table11.2 of the beekeeping workbook. Holdings, bee colonies and annual honey production are independent measures. For 2019, original bulletin 368 table 1 supersedes a typo in the later workbook: BG34 has 168,601 colonies, not 158,601. Regional totals reconcile with 867,561. The original PDF is retained and the importer reproduces the correction.
 - **Farm structure** covers 2020 and 2023 from [IFS2023 general characteristics](https://www.mzh.government.bg/media/filer_public/2025/12/11/bg_ifs2023_table_1_general_characteristics_bg_en.xlsx), table 1.2. It shows holdings, UAA including common grazing land and the published mean UAA across all holdings. The survey estimates can be fractional. Holdings are displayed with two decimal places. They represent the survey population above the IFS thresholds.
 
 Retained files are under `src/agri-data/sources/`. Run `python src/agri-data/scripts/import-sectors.py` from the repository root in an environment containing `xlrd==2.0.2`, `openpyxl` and `pypdf` to reproduce these five themes. The script checks coverage, retains publication metadata and flags differences between regional sums and published totals. It then uses the original annual reports for the cases described above.
 
 The home page links explicitly open NUTS 2. Dataset selection also prefers NUTS 2 when no geography is requested, even if an array lists a province dataset first. An explicit shared province link still opens the requested 2023 orchard survey. Map shapes suppress the browser's rectangular focus outline and retain a visible geographic contour for keyboard users.
 
+
+## Cross-source audit
+
+See [the 26 December 2026 audit](DATA_AUDIT_2026-12-26.md) for the Eurostat comparison, confirmed correction and unresolved edition differences.
+
+### Decisions after the cross-source audit
+
+The eight 2025 field-crop differences match the earlier preliminary bulletin 467 in Eurostat. Retain later bulletin 476 and its matching regional tables. Grape maps cover vineyards only; combined Ministry totals including pergola vines reconcile with Eurostat all-grape totals in every 2019–2025 year. Individual Eurostat wine/table allocations are not established by this aggregate check. Original fruit bulletin 438 confirms the two 2023 Ministry observations; the unexplained Eurostat alternatives remain disclosed rather than silently substituted.
+
+The [source decision manifest](../src/agri-data/audits/crop-reconciliation-2026-12-26.json) stores all 22 dispositions and reader notes. The retained API snapshot uses national humidity and thousand tonnes; conversion to tonnes occurs only in the audit. `scripts/source_quality.py` preserves these notes during either import. Source qualifications are separate from calculated regional-sum warnings.
