@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { fillOf, LIGHT, YELLOW } from "./palette";
 import type { MapGeometry } from "./region-map";
-import { comparableIndicator, regionalRank, compareIndicators, formatNumber, formatShare, formatValue } from "./statistics";
+import { comparableIndicator, formatRegionalRank, regionalRank, compareIndicators, formatNumber, formatShare, formatValue } from "./statistics";
 import type { Crop, Dataset, Indicator, Row } from "./statistics";
 
 export function ComparisonMap({ dataset, datasets, crop, indicator, row, rows, map, onSelect, onYear, onIndicator }: {
@@ -24,6 +24,7 @@ export function ComparisonMap({ dataset, datasets, crop, indicator, row, rows, m
   const raw = oldCrop?.[indicator.id]?.values[row.code];
   const oldValue = raw == null || !oldIndicator ? null : raw * oldIndicator.factor;
   const pair = [row,other].filter((r):r is Row => !!r);
+  const selectedShape = map.shapes.find((shape)=>shape.code===row.code);
   const shapes = pair.map((r) => map.shapes.find((s) => s.code === r.code));
   const scale = Math.min(map.width * .4 / Math.max(...shapes.map((s) => s ? s.bounds[2]-s.bounds[0] : 0),1), map.height * .6 / Math.max(...shapes.map((s) => s ? s.bounds[3]-s.bounds[1] : 0),1));
   const maximum = Math.max(oldValue ?? 0,row.value ?? 0,1);
@@ -34,7 +35,7 @@ export function ComparisonMap({ dataset, datasets, crop, indicator, row, rows, m
   const signed = (value:number, precision=1) => (value>0 ? "+":"")+formatNumber(value,precision);
   const rankLabel = (values:Record<string,number|null> | undefined, code:string) => {
     const result = regionalRank(values ?? {},code);
-    return result.rank===null ? "Без класиране" : `Място ${result.rank} от ${result.count} с данни`;
+    return formatRegionalRank(result.rank,indicator.name);
   };
   const unavailableYears = datasets.some((d)=>d.year!==dataset.year && d.geoLevel===dataset.geoLevel && !comparableIndicator(dataset,d,crop.id,indicator.id));
   const yearEntries = [{year:before?.year,value:oldValue,rank:rankLabel(oldCrop?.[indicator.id]?.values,row.code)},{year:dataset.year,value:row.value,rank:rankLabel(crop[indicator.id]?.values,row.code)}];
@@ -78,6 +79,14 @@ export function ComparisonMap({ dataset, datasets, crop, indicator, row, rows, m
               className="outline-none focus-visible:stroke-agri-yellow focus-visible:[stroke-width:4]" />
           </g>;
         })}
+        {selectedShape && <path
+          data-selected-outline="true"
+          d={selectedShape.path}
+          fill="none" stroke={YELLOW} strokeWidth={2.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round"
+          pointerEvents="none" aria-hidden="true"
+          style={{opacity:active === "single" ? 1:0}}
+          className="transition-opacity duration-200 motion-reduce:transition-none"
+        />}
         <g aria-hidden="true" pointerEvents="none" style={{opacity:active === "single" ? 1:0}} className="transition-opacity duration-200 motion-reduce:transition-none">
           {map.shapes.length<=6 && map.shapes.map((shape)=>{const r=rows.find((r)=>r.code===shape.code);return r && <text key={shape.code} x={shape.label[0]} y={shape.label[1]} textAnchor="middle" dominantBaseline="central" fontWeight={700} fontSize={12} fill={LIGHT.textOn(r.level)}>{r.value===null ? "–":formatNumber(r.value,indicator.precision)}</text>;})}
         </g>

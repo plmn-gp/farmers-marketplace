@@ -373,3 +373,15 @@ test("every theme has compatible annual comparisons while definition breaks rema
   assert.equal(comparableIndicator(read("vegetables-2024"),read("vegetables-2025"),"melons","production"),false);
   assert.equal(comparableIndicator(read("fruits-2023"),read("orchard-provinces-2023"),"apples","area"),false);
 });
+
+test("rank labels use natural Bulgarian wording for regions and provinces", async () => {
+  const { formatRegionalRank } = await import("../src/agri-data/statistics.ts");
+  assert.equal(formatRegionalRank(2,"Производство"),"Производство · 2-ро място");
+  assert.equal(formatRegionalRank(1,"Площ"),"Площ · 1-во място");
+  assert.equal(formatRegionalRank(6,"Среден добив"),"Среден добив · 6-то място");
+  assert.equal(formatRegionalRank(20,"Площ"),"Площ · 20-то място");
+  assert.equal(formatRegionalRank(28,"Площ"),"Площ · 28-мо място");
+  assert.equal(formatRegionalRank(12,"Площ"),"Площ · 12-то място");
+  assert.equal(formatRegionalRank(21,"Площ"),"Площ · 21-во място");
+  assert.equal(formatRegionalRank(null,"Площ"),"");
+});

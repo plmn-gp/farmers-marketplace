@@ -7,7 +7,7 @@ import { selectDataset } from "./selection";
 import { ComparisonMap } from "./history-comparison";
 import { DataActions } from "./data-actions";
 import type { MapGeometry } from "./region-map";
-import { regionalRank, formatNumber, formatShare, formatValue, legendLabels, NO_DATA, toView } from "./statistics";
+import { formatRegionalRank, regionalRank, formatNumber, formatShare, formatValue, legendLabels, NO_DATA, toView } from "./statistics";
 import type { Dataset, Region } from "./statistics";
 
 const STATUS = {
@@ -111,8 +111,7 @@ export function StatisticsMap({ dataset, regions, map, datasets, cropId, indicat
               <h2 className="text-lg font-medium">{row.name}{!isProvince && " район"}</h2>
               <p className={row.value === null ? "text-lg" : "text-3xl font-bold"}>{formatValue(row.value, unit, indicator.precision)}</p>
             </div>
-            <p className="mt-1 text-sm font-medium text-agri-forest">{rank.rank === null ? "Без класиране — няма публични данни." : `Място ${rank.rank} от ${rank.count} ${isProvince ? "области" : "района"} с публикувани данни · ${indicator.name.toLowerCase()}`}</p>
-            <p className="text-xs text-agri-muted">По-високата стойност е по-напред. Равните стойности делят място.</p>
+            {rank.rank !== null && <p className="mt-2 inline-flex rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-agri-forest" title="По-високите стойности са по-напред. Равните стойности делят позиция; липсващите не участват.">{formatRegionalRank(rank.rank,indicator.name)}</p>}
             {isTotal && row.share !== null && (
               <p className="text-lg">{formatShare(row.share)} от {indicator.shareLabel ?? (indicator.id === "area" || indicator.id === "planted-area" ? "площта в България" : "производството в България")}</p>
             )}

@@ -8,7 +8,7 @@ The Agri.bg assignment *Agri_Data_Zadanie - code to grow.docx* sets the goals. T
 
 ## Where to start
 
-1. Check git status and preserve local work. PRs #3 and #4 were merged into main (c60ed33). The current follow-up is feature/atlas-comparisons-data-audit, based on that main, for the cross-source audit, regional ranks and animated comparisons. Do not reuse the old expansion PR for this work.
+1. Check git status and preserve local work. PRs #3, #4 and #5 are merged into main (e40eb0f). The current follow-up is fix/ranking-labels-map-outlines, covering compact ranking labels and complete yellow selection outlines.
 2. Run `npm ci` and `npm run dev` at the root with a current Node.js LTS. Open [the atlas](http://localhost:3000/agri-data). The older marketplace landing page is still at `/`. The atlas needs no Expo, Supabase or GPS access. If development compilation stalls, try `npm run build` and `npm start`. The original cause on one teammate's machine is unresolved.
 3. **Next task.** Complete physical Android and iOS testing and mobile integration. The atlas currently runs as a Next.js website and is not integrated into Expo. See [remaining work](docs/REMAINING_WORK.md).
 4. Prioritise longer-term trend charts, remaining publisher questions, official boundary validation and production integration with Agri.bg. Hosting and the update schedule remain open. All seven themes have initial datasets.
@@ -37,6 +37,12 @@ The [mobile roadmap](mobile/ROADMAP.md) covers search, profiles, producer confir
 - **Prototype.** `mobile/` is an Expo SDK 58 React Native app with MapLibre and Expo Router. `mobile/src/app/index.tsx` owns tabs and shared filters. The map scrolls away with results, expands on tap and closes on the map. Retain the compact count, dark green divider and warm white rows. Keep Inter, independent touch targets and integer euro cents for this app. The catalogue has retail and wholesale, session favourites and photo credits. Local fixtures include 35 fictional producers and 59 listings.
 - **Backend.** `mobile/src/lib/use-market.ts` loads Supabase data with fixture fallback. `account.tsx`, `seller.tsx` and `listing-editor.tsx` in `mobile/src/components/` cover email accounts, farm creation, listing edits and up to four uploaded photos. The [development backend](supabase/README.md) includes PostGIS, membership, access policies, requests, messages and reminders. The app takes no payments.
 - **Limitations.** Follow [mobile setup](mobile/README.md). Rebuild native clients for `expo-image-picker` and `expo-sqlite`. Signed-in farm creation and photo uploads still need end-to-end testing. Keep `EXPO_PUBLIC_EMAIL_CODES=false` until custom SMTP and code templates are enabled. The team reports confirmation links and team-only email delivery in development. Password reset is hidden. Google, Apple and push delivery remain pending.
+
+## Latest refinement — ranking labels and map outlines
+
+- Ranking labels use compact metric-first wording, such as **Производство · 2-ро място**, throughout summaries and both comparison modes. Removed the visible “with published data” phrasing and denominator; ranking calculations and handling of ties/missing values are unchanged. Bulgarian ordinal endings are covered by regression tests.
+- The large map draws a separate yellow selected outline after all region fills. Neighbouring shapes no longer paint over shared selected borders. The overlay ignores pointer events and is hidden during comparison animations. Browser checks confirmed North-West and North-Central selections.
+- Validation: 26 tests, web lint, typecheck and production build pass. No dataset or dependency changes in this refinement. Physical-phone testing and Expo integration remain required.
 
 ## Latest implementation — 26 December 2026
 
