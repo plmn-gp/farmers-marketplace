@@ -12,8 +12,8 @@ The atlas has seven initial themes. Six annual themes cover 2019–2025. Farm st
 
 ## Data and comparisons
 
-- Review imports and source discrepancy notes with Agri.bg. Validate the simplified boundaries against the matching official NSI edition.
-- Build year-over-year comparisons and trends only after checking geography, population, units and methods. Selecting historical years works. Calculated changes and trend charts are not implemented.
+- Review imports and source discrepancy notes with Agri.bg. The 26 December audit traced eight field-crop comparisons to earlier estimates and qualified twelve grape comparisons by coverage. Two 2023 fruit differences and the Eurostat wine/table allocation still need publisher clarification; see DATA_AUDIT_2026-12-26.md. Validate the simplified boundaries against the matching official NSI edition.
+- Build year-over-year comparisons and trends only after checking geography, population, units and methods. Year and region comparisons now cover all seven themes, with all available metrics, changes, shares and regional ranks. Known 2025 silage-maize and melon-production scope breaks are excluded. Province data still has only one year. Longer trend charts and further source comparability review remain open.
 - Expand coverage where useful. Poultry, organic agriculture, farm specialisation and size classes remain outside the initial data pages.
 - Add smaller geographic levels only when an official source publishes matching figures. Review the later final 2023 orchard release before replacing the current preliminary province survey.
 - Define source ownership, update schedules and a corrections process. Current imports are bundled snapshots.

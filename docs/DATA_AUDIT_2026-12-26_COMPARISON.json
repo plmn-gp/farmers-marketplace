@@ -1,0 +1,1269 @@
+[
+  {
+    "file": "field-crops-2019.json",
+    "crop": "wheat",
+    "atlas": 6161997,
+    "eurostat": 6162000,
+    "delta": -3
+  },
+  {
+    "file": "field-crops-2019.json",
+    "crop": "barley",
+    "atlas": 547244,
+    "eurostat": 547240,
+    "delta": 4
+  },
+  {
+    "file": "field-crops-2019.json",
+    "crop": "grain-maize",
+    "atlas": 3990190,
+    "eurostat": 3990190,
+    "delta": 0
+  },
+  {
+    "file": "field-crops-2019.json",
+    "crop": "rye",
+    "atlas": 11793,
+    "eurostat": 11790,
+    "delta": 3
+  },
+  {
+    "file": "field-crops-2019.json",
+    "crop": "oats",
+    "atlas": 30518,
+    "eurostat": 30520,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2019.json",
+    "crop": "sunflower",
+    "atlas": 1914072,
+    "eurostat": 1914070,
+    "delta": 2
+  },
+  {
+    "file": "field-crops-2019.json",
+    "crop": "rapeseed",
+    "atlas": 428256,
+    "eurostat": 428260,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2019.json",
+    "crop": "triticale",
+    "atlas": 43173,
+    "eurostat": 43170,
+    "delta": 3
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "wheat",
+    "atlas": 4710993,
+    "eurostat": 4710990,
+    "delta": 3
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "barley",
+    "atlas": 549079,
+    "eurostat": 549080,
+    "delta": -1
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "grain-maize",
+    "atlas": 2969210,
+    "eurostat": 2969210,
+    "delta": 0
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "rye",
+    "atlas": 9823,
+    "eurostat": 9820,
+    "delta": 3
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "oats",
+    "atlas": 30426,
+    "eurostat": 30430,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "sunflower",
+    "atlas": 1720299,
+    "eurostat": 1720300,
+    "delta": -1
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "rapeseed",
+    "atlas": 276846,
+    "eurostat": 276850,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2020.json",
+    "crop": "triticale",
+    "atlas": 40049,
+    "eurostat": 40050,
+    "delta": -1
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "wheat",
+    "atlas": 7119474,
+    "eurostat": 7119470,
+    "delta": 4
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "barley",
+    "atlas": 683406,
+    "eurostat": 683410,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "grain-maize",
+    "atlas": 3376278,
+    "eurostat": 3376280,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "rye",
+    "atlas": 16567,
+    "eurostat": 16570,
+    "delta": -3
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "oats",
+    "atlas": 23579,
+    "eurostat": 23580,
+    "delta": -1
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "sunflower",
+    "atlas": 1989068,
+    "eurostat": 1989070,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "rapeseed",
+    "atlas": 372116,
+    "eurostat": 372120,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2021.json",
+    "crop": "triticale",
+    "atlas": 52206,
+    "eurostat": 52210,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "wheat",
+    "atlas": 6230431,
+    "eurostat": 6230430,
+    "delta": 1
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "barley",
+    "atlas": 603546,
+    "eurostat": 603550,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "grain-maize",
+    "atlas": 2496318,
+    "eurostat": 2496320,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "rye",
+    "atlas": 16345,
+    "eurostat": 16350.000000000002,
+    "delta": -5
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "oats",
+    "atlas": 24931,
+    "eurostat": 24930,
+    "delta": 1
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "sunflower",
+    "atlas": 2117319,
+    "eurostat": 2117320,
+    "delta": -1
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "rapeseed",
+    "atlas": 296169,
+    "eurostat": 296170,
+    "delta": -1
+  },
+  {
+    "file": "field-crops-2022.json",
+    "crop": "triticale",
+    "atlas": 41974,
+    "eurostat": 41970,
+    "delta": 4
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "wheat",
+    "atlas": 6623700,
+    "eurostat": 6623700,
+    "delta": 0
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "barley",
+    "atlas": 770347,
+    "eurostat": 770350,
+    "delta": -3
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "grain-maize",
+    "atlas": 2393122,
+    "eurostat": 2393120,
+    "delta": 2
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "rye",
+    "atlas": 13858,
+    "eurostat": 13860,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "oats",
+    "atlas": 29318,
+    "eurostat": 29320,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "sunflower",
+    "atlas": 1764594,
+    "eurostat": 1764590,
+    "delta": 4
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "rapeseed",
+    "atlas": 204788,
+    "eurostat": 204790,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2023.json",
+    "crop": "triticale",
+    "atlas": 112993,
+    "eurostat": 112990,
+    "delta": 3
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "wheat",
+    "atlas": 6846316,
+    "eurostat": 6846320,
+    "delta": -4
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "barley",
+    "atlas": 1052483,
+    "eurostat": 1052480,
+    "delta": 3
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "grain-maize",
+    "atlas": 1597935,
+    "eurostat": 1597940,
+    "delta": -5
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "rye",
+    "atlas": 12800,
+    "eurostat": 12800,
+    "delta": 0
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "oats",
+    "atlas": 53348,
+    "eurostat": 53350,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "sunflower",
+    "atlas": 1609367,
+    "eurostat": 1609370,
+    "delta": -3
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "rapeseed",
+    "atlas": 158134,
+    "eurostat": 158130,
+    "delta": 4
+  },
+  {
+    "file": "field-crops-2024.json",
+    "crop": "triticale",
+    "atlas": 63728,
+    "eurostat": 63730,
+    "delta": -2
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "wheat",
+    "atlas": 7353016,
+    "eurostat": 7332130,
+    "delta": 20886
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "barley",
+    "atlas": 1063825,
+    "eurostat": 1060020,
+    "delta": 3805
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "grain-maize",
+    "atlas": 992974,
+    "eurostat": 974330,
+    "delta": 18644
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "rye",
+    "atlas": 11069,
+    "eurostat": 11050,
+    "delta": 19
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "oats",
+    "atlas": 49776,
+    "eurostat": 49470,
+    "delta": 306
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "sunflower",
+    "atlas": 1571267,
+    "eurostat": 1566360,
+    "delta": 4907
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "rapeseed",
+    "atlas": 319081,
+    "eurostat": 318990,
+    "delta": 91
+  },
+  {
+    "file": "field-crops-2025.json",
+    "crop": "triticale",
+    "atlas": 64214,
+    "eurostat": 64120.00000000001,
+    "delta": 94
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "apples",
+    "atlas": 43622,
+    "eurostat": 43620,
+    "delta": 2
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "pears",
+    "atlas": 5425,
+    "eurostat": 5430,
+    "delta": -5
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "apricots",
+    "atlas": 20244,
+    "eurostat": 20240,
+    "delta": 4
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "peaches",
+    "atlas": 33878,
+    "eurostat": 33880,
+    "delta": -2
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "plums",
+    "atlas": 56192,
+    "eurostat": 56190,
+    "delta": 2
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "cherries",
+    "atlas": 54960,
+    "eurostat": 54960,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "sour-cherries",
+    "atlas": 5146,
+    "eurostat": 5150,
+    "delta": -4
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "walnuts",
+    "atlas": 4838,
+    "eurostat": 4840,
+    "delta": -2
+  },
+  {
+    "file": "fruits-2019.json",
+    "crop": "raspberries",
+    "atlas": 7131,
+    "eurostat": 7130,
+    "delta": 1
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "apples",
+    "atlas": 37874,
+    "eurostat": 37870,
+    "delta": 4
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "pears",
+    "atlas": 2830,
+    "eurostat": 2830,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "apricots",
+    "atlas": 9516,
+    "eurostat": 9520,
+    "delta": -4
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "peaches",
+    "atlas": 20740,
+    "eurostat": 20740,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "plums",
+    "atlas": 60024,
+    "eurostat": 60020,
+    "delta": 4
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "cherries",
+    "atlas": 52326,
+    "eurostat": 52330,
+    "delta": -4
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "sour-cherries",
+    "atlas": 4809,
+    "eurostat": 4810,
+    "delta": -1
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "walnuts",
+    "atlas": 4750,
+    "eurostat": 4750,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2020.json",
+    "crop": "raspberries",
+    "atlas": 6167,
+    "eurostat": 6170,
+    "delta": -3
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "apples",
+    "atlas": 44030,
+    "eurostat": 44030,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "pears",
+    "atlas": 3038,
+    "eurostat": 3040,
+    "delta": -2
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "apricots",
+    "atlas": 20701,
+    "eurostat": 20700,
+    "delta": 1
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "peaches",
+    "atlas": 21698,
+    "eurostat": 21700,
+    "delta": -2
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "plums",
+    "atlas": 65123,
+    "eurostat": 65120.00000000001,
+    "delta": 3
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "cherries",
+    "atlas": 52615,
+    "eurostat": 52620,
+    "delta": -5
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "sour-cherries",
+    "atlas": 4414,
+    "eurostat": 4410,
+    "delta": 4
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "walnuts",
+    "atlas": 4731,
+    "eurostat": 4730,
+    "delta": 1
+  },
+  {
+    "file": "fruits-2021.json",
+    "crop": "raspberries",
+    "atlas": 5563,
+    "eurostat": 5560,
+    "delta": 3
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "apples",
+    "atlas": 46403,
+    "eurostat": 46400,
+    "delta": 3
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "pears",
+    "atlas": 3100,
+    "eurostat": 3100,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "apricots",
+    "atlas": 19040,
+    "eurostat": 19040,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "peaches",
+    "atlas": 24182,
+    "eurostat": 24180,
+    "delta": 2
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "plums",
+    "atlas": 56650,
+    "eurostat": 56650,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "cherries",
+    "atlas": 53920,
+    "eurostat": 53920,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "sour-cherries",
+    "atlas": 4260,
+    "eurostat": 4260,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "walnuts",
+    "atlas": 4035,
+    "eurostat": 4040,
+    "delta": -5
+  },
+  {
+    "file": "fruits-2022.json",
+    "crop": "raspberries",
+    "atlas": 5691,
+    "eurostat": 5690,
+    "delta": 1
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "apples",
+    "atlas": 34933,
+    "eurostat": 34930,
+    "delta": 3
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "pears",
+    "atlas": 2511,
+    "eurostat": 2510,
+    "delta": 1
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "apricots",
+    "atlas": 10855,
+    "eurostat": 10840,
+    "delta": 15
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "peaches",
+    "atlas": 10799,
+    "eurostat": 10800,
+    "delta": -1
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "plums",
+    "atlas": 57737,
+    "eurostat": 57740,
+    "delta": -3
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "cherries",
+    "atlas": 46222,
+    "eurostat": 46230,
+    "delta": -8
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "sour-cherries",
+    "atlas": 3274,
+    "eurostat": 3270,
+    "delta": 4
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "walnuts",
+    "atlas": 3450,
+    "eurostat": 3450,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2023.json",
+    "crop": "raspberries",
+    "atlas": 5656,
+    "eurostat": 5660,
+    "delta": -4
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "apples",
+    "atlas": 36830,
+    "eurostat": 36830,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "pears",
+    "atlas": 2915,
+    "eurostat": 2920,
+    "delta": -5
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "peaches",
+    "atlas": 17540,
+    "eurostat": 17540,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "apricots",
+    "atlas": 18649,
+    "eurostat": 18650,
+    "delta": -1
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "plums",
+    "atlas": 60796,
+    "eurostat": 60800,
+    "delta": -4
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "cherries",
+    "atlas": 50435,
+    "eurostat": 50440,
+    "delta": -5
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "sour-cherries",
+    "atlas": 3356,
+    "eurostat": 3360,
+    "delta": -4
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "walnuts",
+    "atlas": 4235,
+    "eurostat": 4240,
+    "delta": -5
+  },
+  {
+    "file": "fruits-2024.json",
+    "crop": "raspberries",
+    "atlas": 5121,
+    "eurostat": 5120,
+    "delta": 1
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "apples",
+    "atlas": 20482,
+    "eurostat": 20480,
+    "delta": 2
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "pears",
+    "atlas": 1376,
+    "eurostat": 1380,
+    "delta": -4
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "apricots",
+    "atlas": 1043,
+    "eurostat": 1040,
+    "delta": 3
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "plums",
+    "atlas": 15359,
+    "eurostat": 15360,
+    "delta": -1
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "cherries",
+    "atlas": 9490,
+    "eurostat": 9490,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "sour-cherries",
+    "atlas": 1070,
+    "eurostat": 1070,
+    "delta": 0
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "walnuts",
+    "atlas": 2097,
+    "eurostat": 2100,
+    "delta": -3
+  },
+  {
+    "file": "fruits-2025.json",
+    "crop": "raspberries",
+    "atlas": 4847,
+    "eurostat": 4850,
+    "delta": -3
+  },
+  {
+    "file": "vegetables-2019.json",
+    "crop": "tomatoes",
+    "atlas": 145011,
+    "eurostat": 145010,
+    "delta": 1
+  },
+  {
+    "file": "vegetables-2019.json",
+    "crop": "peppers",
+    "atlas": 63982,
+    "eurostat": 63980,
+    "delta": 2
+  },
+  {
+    "file": "vegetables-2019.json",
+    "crop": "aubergines",
+    "atlas": 11178,
+    "eurostat": 11180,
+    "delta": -2
+  },
+  {
+    "file": "vegetables-2019.json",
+    "crop": "potatoes",
+    "atlas": 197410,
+    "eurostat": 197410,
+    "delta": 0
+  },
+  {
+    "file": "vegetables-2019.json",
+    "crop": "cabbage",
+    "atlas": 46563,
+    "eurostat": 46560,
+    "delta": 3
+  },
+  {
+    "file": "vegetables-2019.json",
+    "crop": "onions",
+    "atlas": 31376,
+    "eurostat": 31380,
+    "delta": -4
+  },
+  {
+    "file": "vegetables-2019.json",
+    "crop": "strawberries",
+    "atlas": 4565,
+    "eurostat": 4570,
+    "delta": -5
+  },
+  {
+    "file": "vegetables-2020.json",
+    "crop": "tomatoes",
+    "atlas": 115790,
+    "eurostat": 115790,
+    "delta": 0
+  },
+  {
+    "file": "vegetables-2020.json",
+    "crop": "peppers",
+    "atlas": 50992,
+    "eurostat": 50990,
+    "delta": 2
+  },
+  {
+    "file": "vegetables-2020.json",
+    "crop": "aubergines",
+    "atlas": 9921,
+    "eurostat": 9920,
+    "delta": 1
+  },
+  {
+    "file": "vegetables-2020.json",
+    "crop": "potatoes",
+    "atlas": 192331,
+    "eurostat": 192330,
+    "delta": 1
+  },
+  {
+    "file": "vegetables-2020.json",
+    "crop": "cabbage",
+    "atlas": 32066,
+    "eurostat": 32070,
+    "delta": -4
+  },
+  {
+    "file": "vegetables-2020.json",
+    "crop": "onions",
+    "atlas": 28443,
+    "eurostat": 28440,
+    "delta": 3
+  },
+  {
+    "file": "vegetables-2020.json",
+    "crop": "strawberries",
+    "atlas": 4272,
+    "eurostat": 4270,
+    "delta": 2
+  },
+  {
+    "file": "vegetables-2021.json",
+    "crop": "tomatoes",
+    "atlas": 116418,
+    "eurostat": 116420,
+    "delta": -2
+  },
+  {
+    "file": "vegetables-2021.json",
+    "crop": "peppers",
+    "atlas": 61576,
+    "eurostat": 61580,
+    "delta": -4
+  },
+  {
+    "file": "vegetables-2021.json",
+    "crop": "aubergines",
+    "atlas": 7804,
+    "eurostat": 7800,
+    "delta": 4
+  },
+  {
+    "file": "vegetables-2021.json",
+    "crop": "potatoes",
+    "atlas": 195639,
+    "eurostat": 195640,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2021.json",
+    "crop": "cabbage",
+    "atlas": 31818,
+    "eurostat": 31820,
+    "delta": -2
+  },
+  {
+    "file": "vegetables-2021.json",
+    "crop": "onions",
+    "atlas": 29874,
+    "eurostat": 29870,
+    "delta": 4
+  },
+  {
+    "file": "vegetables-2021.json",
+    "crop": "strawberries",
+    "atlas": 6280,
+    "eurostat": 6280,
+    "delta": 0
+  },
+  {
+    "file": "vegetables-2022.json",
+    "crop": "tomatoes",
+    "atlas": 126455,
+    "eurostat": 126460,
+    "delta": -5
+  },
+  {
+    "file": "vegetables-2022.json",
+    "crop": "peppers",
+    "atlas": 46793,
+    "eurostat": 46790,
+    "delta": 3
+  },
+  {
+    "file": "vegetables-2022.json",
+    "crop": "aubergines",
+    "atlas": 9689,
+    "eurostat": 9690,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2022.json",
+    "crop": "potatoes",
+    "atlas": 172209,
+    "eurostat": 172210,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2022.json",
+    "crop": "cabbage",
+    "atlas": 39590,
+    "eurostat": 39590,
+    "delta": 0
+  },
+  {
+    "file": "vegetables-2022.json",
+    "crop": "onions",
+    "atlas": 27459,
+    "eurostat": 27460,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2022.json",
+    "crop": "strawberries",
+    "atlas": 5129,
+    "eurostat": 5130,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2023.json",
+    "crop": "tomatoes",
+    "atlas": 115650,
+    "eurostat": 115650,
+    "delta": 0
+  },
+  {
+    "file": "vegetables-2023.json",
+    "crop": "peppers",
+    "atlas": 52005,
+    "eurostat": 52010,
+    "delta": -5
+  },
+  {
+    "file": "vegetables-2023.json",
+    "crop": "aubergines",
+    "atlas": 10238,
+    "eurostat": 10240,
+    "delta": -2
+  },
+  {
+    "file": "vegetables-2023.json",
+    "crop": "potatoes",
+    "atlas": 119239,
+    "eurostat": 119240,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2023.json",
+    "crop": "cabbage",
+    "atlas": 44963,
+    "eurostat": 44960,
+    "delta": 3
+  },
+  {
+    "file": "vegetables-2023.json",
+    "crop": "onions",
+    "atlas": 38956,
+    "eurostat": 38960,
+    "delta": -4
+  },
+  {
+    "file": "vegetables-2023.json",
+    "crop": "strawberries",
+    "atlas": 5206,
+    "eurostat": 5210,
+    "delta": -4
+  },
+  {
+    "file": "vegetables-2024.json",
+    "crop": "tomatoes",
+    "atlas": 128144,
+    "eurostat": 128139.99999999999,
+    "delta": 4
+  },
+  {
+    "file": "vegetables-2024.json",
+    "crop": "peppers",
+    "atlas": 57169,
+    "eurostat": 57170,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2024.json",
+    "crop": "aubergines",
+    "atlas": 14599,
+    "eurostat": 14600,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2024.json",
+    "crop": "potatoes",
+    "atlas": 113935,
+    "eurostat": 113940,
+    "delta": -5
+  },
+  {
+    "file": "vegetables-2024.json",
+    "crop": "cabbage",
+    "atlas": 32522,
+    "eurostat": 32520.000000000004,
+    "delta": 2
+  },
+  {
+    "file": "vegetables-2024.json",
+    "crop": "onions",
+    "atlas": 35816,
+    "eurostat": 35820,
+    "delta": -4
+  },
+  {
+    "file": "vegetables-2024.json",
+    "crop": "strawberries",
+    "atlas": 4727,
+    "eurostat": 4730,
+    "delta": -3
+  },
+  {
+    "file": "vegetables-2025.json",
+    "crop": "tomatoes",
+    "atlas": 105235,
+    "eurostat": 105240,
+    "delta": -5
+  },
+  {
+    "file": "vegetables-2025.json",
+    "crop": "peppers",
+    "atlas": 49800,
+    "eurostat": 49800,
+    "delta": 0
+  },
+  {
+    "file": "vegetables-2025.json",
+    "crop": "cucumbers",
+    "atlas": 54632,
+    "eurostat": 54630,
+    "delta": 2
+  },
+  {
+    "file": "vegetables-2025.json",
+    "crop": "aubergines",
+    "atlas": 8240,
+    "eurostat": 8240,
+    "delta": 0
+  },
+  {
+    "file": "vegetables-2025.json",
+    "crop": "potatoes",
+    "atlas": 94029,
+    "eurostat": 94030,
+    "delta": -1
+  },
+  {
+    "file": "vegetables-2025.json",
+    "crop": "cabbage",
+    "atlas": 46176,
+    "eurostat": 46180,
+    "delta": -4
+  },
+  {
+    "file": "vegetables-2025.json",
+    "crop": "strawberries",
+    "atlas": 4209,
+    "eurostat": 4210,
+    "delta": -1
+  },
+  {
+    "file": "vine-2019.json",
+    "crop": "wine-grapes",
+    "atlas": 164878,
+    "eurostat": 164880,
+    "delta": -2
+  },
+  {
+    "file": "vine-2019.json",
+    "crop": "table-grapes",
+    "atlas": 12843,
+    "eurostat": 13660,
+    "delta": -817
+  },
+  {
+    "file": "vine-2020.json",
+    "crop": "wine-grapes",
+    "atlas": 146221,
+    "eurostat": 146310,
+    "delta": -89
+  },
+  {
+    "file": "vine-2020.json",
+    "crop": "table-grapes",
+    "atlas": 12515,
+    "eurostat": 12790,
+    "delta": -275
+  },
+  {
+    "file": "vine-2021.json",
+    "crop": "wine-grapes",
+    "atlas": 164784,
+    "eurostat": 164910,
+    "delta": -126
+  },
+  {
+    "file": "vine-2021.json",
+    "crop": "table-grapes",
+    "atlas": 13314,
+    "eurostat": 13390,
+    "delta": -76
+  },
+  {
+    "file": "vine-2022.json",
+    "crop": "wine-grapes",
+    "atlas": 147948,
+    "eurostat": 148030,
+    "delta": -82
+  },
+  {
+    "file": "vine-2022.json",
+    "crop": "table-grapes",
+    "atlas": 13643,
+    "eurostat": 13690,
+    "delta": -47
+  },
+  {
+    "file": "vine-2023.json",
+    "crop": "wine-grapes",
+    "atlas": 135409,
+    "eurostat": 135480,
+    "delta": -71
+  },
+  {
+    "file": "vine-2023.json",
+    "crop": "table-grapes",
+    "atlas": 12298,
+    "eurostat": 12320,
+    "delta": -22
+  },
+  {
+    "file": "vine-2024.json",
+    "crop": "wine-grapes",
+    "atlas": 124161,
+    "eurostat": 124250,
+    "delta": -89
+  },
+  {
+    "file": "vine-2024.json",
+    "crop": "table-grapes",
+    "atlas": 10473,
+    "eurostat": 10490,
+    "delta": -17
+  },
+  {
+    "file": "vine-2025.json",
+    "crop": "wine-grapes",
+    "atlas": 105361,
+    "eurostat": 105480,
+    "delta": -119
+  },
+  {
+    "file": "vine-2025.json",
+    "crop": "table-grapes",
+    "atlas": 10434,
+    "eurostat": 10430,
+    "delta": 4
+  }
+]

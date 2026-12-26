@@ -1,0 +1,302 @@
+{
+  "reviewedAt": "2026-12-26",
+  "unit": "tonnes",
+  "roundingTolerance": 5,
+  "eurostatSnapshot": "audits/eurostat-national-production-2026-12-17.json",
+  "eurostatURL": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_cpnh1?lang=EN&geo=BG&sinceTimePeriod=2019&untilTimePeriod=2025&strucpro=HPRD_THS_T&freq=A",
+  "notesByDataset": {
+    "field-crops-2025.json": [
+      "Сравнение с Евростат: за осем зърнени и маслодайни култури стойностите в провереното издание на Евростат съвпадат с предварителния бюлетин № 467 (март 2026 г.) след закръгляване. Тази карта използва по-късния бюлетин № 476 (юни 2026 г.), включително неговите райони и национални общи стойности."
+    ],
+    "fruits-2023.json": [
+      "Разлика между официални източници: за 2023 г. бюлетин № 438 и справочникът на МЗХ посочват 10 855 т кайсии и зарзали и 46 222 т череши; провереното издание на Евростат посочва съответно 10 840 т и 46 230 т. Причината не е потвърдена. Запазени са стойностите и районите от МЗХ; разликата не е обяснена само със закръгляване."
+    ],
+    "vine-2019.json": [
+      "Обхват на гроздето: картата включва само грозде от лозя. За 2019 г. МЗХ публикува отделно 813 т грозде от асми, които не са разпределени по райони в тази карта. Общото грозде, включително асмите, съвпада с общата серия на Евростат след закръгляване. Националните категории за винено и десертно грозде в Евростат не се заменят директно с регионалните категории от това изследване; разпределението на допълнителните количества между категориите не е потвърдено."
+    ],
+    "vine-2020.json": [
+      "Обхват на гроздето: картата включва само грозде от лозя. За 2020 г. МЗХ публикува отделно 361 т грозде от асми, които не са разпределени по райони в тази карта. Общото грозде, включително асмите, съвпада с общата серия на Евростат след закръгляване. Националните категории за винено и десертно грозде в Евростат не се заменят директно с регионалните категории от това изследване; разпределението на допълнителните количества между категориите не е потвърдено."
+    ],
+    "vine-2021.json": [
+      "Обхват на гроздето: картата включва само грозде от лозя. За 2021 г. МЗХ публикува отделно 204 т грозде от асми, които не са разпределени по райони в тази карта. Общото грозде, включително асмите, съвпада с общата серия на Евростат след закръгляване. Националните категории за винено и десертно грозде в Евростат не се заменят директно с регионалните категории от това изследване; разпределението на допълнителните количества между категориите не е потвърдено."
+    ],
+    "vine-2022.json": [
+      "Обхват на гроздето: картата включва само грозде от лозя. За 2022 г. МЗХ публикува отделно 129 т грозде от асми, които не са разпределени по райони в тази карта. Общото грозде, включително асмите, съвпада с общата серия на Евростат след закръгляване. Националните категории за винено и десертно грозде в Евростат не се заменят директно с регионалните категории от това изследване; разпределението на допълнителните количества между категориите не е потвърдено."
+    ],
+    "vine-2023.json": [
+      "Обхват на гроздето: картата включва само грозде от лозя. За 2023 г. МЗХ публикува отделно 97 т грозде от асми, които не са разпределени по райони в тази карта. Общото грозде, включително асмите, съвпада с общата серия на Евростат след закръгляване. Националните категории за винено и десертно грозде в Евростат не се заменят директно с регионалните категории от това изследване; разпределението на допълнителните количества между категориите не е потвърдено."
+    ],
+    "vine-2024.json": [
+      "Обхват на гроздето: картата включва само грозде от лозя. За 2024 г. МЗХ публикува отделно 115 т грозде от асми, които не са разпределени по райони в тази карта. Общото грозде, включително асмите, съвпада с общата серия на Евростат след закръгляване. Националните категории за винено и десертно грозде в Евростат не се заменят директно с регионалните категории от това изследване; разпределението на допълнителните количества между категориите не е потвърдено."
+    ],
+    "vine-2025.json": [
+      "Обхват на гроздето: картата включва само грозде от лозя. За 2025 г. МЗХ публикува отделно 114 т грозде от асми, които не са разпределени по райони в тази карта. Общото грозде, включително асмите, съвпада с общата серия на Евростат след закръгляване. Националните категории за винено и десертно грозде в Евростат не се заменят директно с регионалните категории от това изследване; разпределението на допълнителните количества между категориите не е потвърдено."
+    ]
+  },
+  "decisions": [
+    {
+      "file": "field-crops-2025.json",
+      "crop": "wheat",
+      "atlas": 7353016,
+      "eurostat": 7332130,
+      "delta": 20886,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 7332131,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "field-crops-2025.json",
+      "crop": "barley",
+      "atlas": 1063825,
+      "eurostat": 1060020,
+      "delta": 3805,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 1060024,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "field-crops-2025.json",
+      "crop": "grain-maize",
+      "atlas": 992974,
+      "eurostat": 974330,
+      "delta": 18644,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 974334,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "field-crops-2025.json",
+      "crop": "rye",
+      "atlas": 11069,
+      "eurostat": 11050,
+      "delta": 19,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 11046,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "field-crops-2025.json",
+      "crop": "oats",
+      "atlas": 49776,
+      "eurostat": 49470,
+      "delta": 306,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 49471,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "field-crops-2025.json",
+      "crop": "sunflower",
+      "atlas": 1571267,
+      "eurostat": 1566360,
+      "delta": 4907,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 1566358,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "field-crops-2025.json",
+      "crop": "rapeseed",
+      "atlas": 319081,
+      "eurostat": 318990,
+      "delta": 91,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 318992,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "field-crops-2025.json",
+      "crop": "triticale",
+      "atlas": 64214,
+      "eurostat": 64120.00000000001,
+      "delta": 94,
+      "disposition": "retain_later_ministry_edition",
+      "preliminaryMinistry": 64122,
+      "evidenceFile": "sources/field-crops-2025-preliminary.pdf",
+      "explanation": "Eurostat matches bulletin 467 within rounding; retain later bulletin 476 with its matching regions."
+    },
+    {
+      "file": "fruits-2023.json",
+      "crop": "apricots",
+      "atlas": 10855,
+      "eurostat": 10840,
+      "delta": 15,
+      "disposition": "publisher_clarification_required",
+      "evidenceFile": "sources/fruits-2023.pdf",
+      "explanation": "Original bulletin 438 confirms Ministry figures. Eurostat difference remains unexplained; retain source-consistent regional dataset with visible qualification."
+    },
+    {
+      "file": "fruits-2023.json",
+      "crop": "cherries",
+      "atlas": 46222,
+      "eurostat": 46230,
+      "delta": -8,
+      "disposition": "publisher_clarification_required",
+      "evidenceFile": "sources/fruits-2023.pdf",
+      "explanation": "Original bulletin 438 confirms Ministry figures. Eurostat difference remains unexplained; retain source-consistent regional dataset with visible qualification."
+    },
+    {
+      "file": "vine-2019.json",
+      "crop": "table-grapes",
+      "atlas": 12843,
+      "eurostat": 13660,
+      "delta": -817,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 178530.0,
+      "ministryAllGrapes": 178534.0,
+      "pergola": 813.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2020.json",
+      "crop": "wine-grapes",
+      "atlas": 146221,
+      "eurostat": 146310,
+      "delta": -89,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 159100.0,
+      "ministryAllGrapes": 159097.0,
+      "pergola": 361.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2020.json",
+      "crop": "table-grapes",
+      "atlas": 12515,
+      "eurostat": 12790,
+      "delta": -275,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 159100.0,
+      "ministryAllGrapes": 159097.0,
+      "pergola": 361.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2021.json",
+      "crop": "wine-grapes",
+      "atlas": 164784,
+      "eurostat": 164910,
+      "delta": -126,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 178300.0,
+      "ministryAllGrapes": 178302.0,
+      "pergola": 204.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2021.json",
+      "crop": "table-grapes",
+      "atlas": 13314,
+      "eurostat": 13390,
+      "delta": -76,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 178300.0,
+      "ministryAllGrapes": 178302.0,
+      "pergola": 204.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2022.json",
+      "crop": "wine-grapes",
+      "atlas": 147948,
+      "eurostat": 148030,
+      "delta": -82,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 161720.0,
+      "ministryAllGrapes": 161720.0,
+      "pergola": 129.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2022.json",
+      "crop": "table-grapes",
+      "atlas": 13643,
+      "eurostat": 13690,
+      "delta": -47,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 161720.0,
+      "ministryAllGrapes": 161720.0,
+      "pergola": 129.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2023.json",
+      "crop": "wine-grapes",
+      "atlas": 135409,
+      "eurostat": 135480,
+      "delta": -71,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 147800.0,
+      "ministryAllGrapes": 147804.0,
+      "pergola": 97.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2023.json",
+      "crop": "table-grapes",
+      "atlas": 12298,
+      "eurostat": 12320,
+      "delta": -22,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 147800.0,
+      "ministryAllGrapes": 147804.0,
+      "pergola": 97.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2024.json",
+      "crop": "wine-grapes",
+      "atlas": 124161,
+      "eurostat": 124250,
+      "delta": -89,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 134750.0,
+      "ministryAllGrapes": 134749.0,
+      "pergola": 115.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2024.json",
+      "crop": "table-grapes",
+      "atlas": 10473,
+      "eurostat": 10490,
+      "delta": -17,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 134750.0,
+      "ministryAllGrapes": 134749.0,
+      "pergola": 115.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    },
+    {
+      "file": "vine-2025.json",
+      "crop": "wine-grapes",
+      "atlas": 105361,
+      "eurostat": 105480,
+      "delta": -119,
+      "disposition": "retain_vineyard_scope",
+      "evidenceFile": "sources/vine-history.xls",
+      "eurostatAllGrapes": 115910.0,
+      "ministryAllGrapes": 115909.0,
+      "pergola": 114.0,
+      "explanation": "Aggregate reconciles including pergola vines. Retain vineyard-only wine/table categories; additional category allocation is not confirmed."
+    }
+  ]
+}

@@ -4,6 +4,7 @@ Requires xlrd==2.0.2 and openpyxl. Run from repository root.
 from pathlib import Path
 import copy,datetime,json
 import xlrd,openpyxl
+from source_quality import apply_reconciliation_notes
 
 base=Path("src/agri-data")
 regions=json.loads((base/"data/regions.json").read_text(encoding="utf-8"))
@@ -54,6 +55,7 @@ def audit(data):
                 if delta>tol:
                     notes.append(crop["crop"]+" · "+ind["name"]+": сборът по райони се различава от публикуваното общо. Запазени са стойностите от източника.")
     data["qualityNotes"]=notes
+    apply_reconciliation_notes(data["_file"]+".json", data)
     (base/"data"/(data.pop("_file")+".json")).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 # Field crops: four crop columns per panel, three panels for each year.
@@ -235,4 +237,20 @@ d["source"]=source("МЗХ, бюлетин № 470, таблици 2–4, стр
 d["_file"]="vine-2025";audit(d)
 print("Original report cross-checks and latest 2025 bulletins imported")
 
-
+# Audit correction: the original bulletin resolves the 2019 workbook typo.
+d=json.loads((base/"data/beekeeping-2019.json").read_text(encoding="utf-8"))
+text=PdfReader(base/"sources/beekeeping-2019.pdf").pages[0].extract_text(extraction_mode="layout").replace("\u00a0"," ").split("Таблица 2")[0]
+rows={}
+for line in text.splitlines():
+    cols=re.split(r"\s{2,}",line.strip())
+    if len(cols)>1 and cols[0] not in pdf_codes and cols[1] in pdf_codes:cols=cols[1:]
+    if cols[0] in pdf_codes and len(cols)>=7:
+        rows[pdf_codes[cols[0]]]=[int(cols[i].replace(" ","")) for i in (1,2,5)]
+assert set(rows)==set(pdf_codes.values()),rows
+for i,key in enumerate(("holdings","colonies","production")):
+    d["crops"][0][key]=dict(country=rows["country"][i],values={c:v[i] for c,v in rows.items() if c!="country"})
+d["source"]=source("МЗХ, бюлетин № 368, таблица 1, стр. 1","beekeeping-2019.pdf",
+    "https://www.mzh.government.bg/media/filer_public/2020/05/29/ra368-publication-beeshoney2019.pdf","2020-05-29")
+d["_file"]="beekeeping-2019";audit(d)
+d["qualityNotes"].append("За 2019 г. е използван оригиналният бюлетин № 368: Югоизточен район има 168 601 пчелни семейства. По-късният справочник посочва 158 601. Датата на източника е датата на качване; бюлетинът е от февруари 2020 г.")
+(base/"data/beekeeping-2019.json").write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

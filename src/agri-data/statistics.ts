@@ -136,3 +136,46 @@ export function legendLabels(breaks: number[]) {
   const n = breaks.map((value) => formatNumber(value));
   return ["под " + n[0], ...breaks.slice(1).map((_, i) => n[i] + " – под " + n[i + 1]), n.at(-1) + " и повече"];
 }
+
+/** Change from a reference observation; zero has no percentage baseline. */
+export function historicalChange(before: number | null, after: number | null) {
+  if (before === null || after === null) return { absolute: null, percent: null };
+  return { absolute: after - before, percent: before === 0 ? null : (after - before) / before * 100 };
+}
+
+/** Compare published indicators after converting each edition to its display units. */
+export function compareIndicators(a: Dataset, b: Dataset, cropId: string, regionA: string, regionB: string) {
+  if (a.sector !== b.sector || a.geoLevel !== b.geoLevel || a.boundaryVersion !== b.boundaryVersion) return [];
+  const first = a.crops.find((c) => c.id === cropId);
+  const second = b.crops.find((c) => c.id === cropId);
+  return b.indicators.flatMap((indicator) => {
+    const previous = a.indicators.find((i) => i.id === indicator.id && i.unit === indicator.unit && i.kind === indicator.kind);
+    const left = first?.[indicator.id], right = second?.[indicator.id];
+    if (!previous || !left || !right || !comparableIndicator(a,b,cropId,indicator.id)) return [];
+    const rawA = left.values[regionA], rawB = right.values[regionB];
+    const valueA = rawA == null ? null : rawA * previous.factor;
+    const valueB = rawB == null ? null : rawB * indicator.factor;
+    const shareA = indicator.kind === "total" && rawA != null && left.country ? rawA / left.country : null;
+    const shareB = indicator.kind === "total" && rawB != null && right.country ? rawB / right.country : null;
+    return [{indicator,valueA,valueB,shareA,shareB,...historicalChange(valueA,valueB)}];
+  });
+}
+
+/** Shared competition ranks: ties are 1,1,3; missing observations are unranked. */
+export function regionalRank(values: Record<string, number | null>, code: string) {
+  const known = Object.values(values).filter((v): v is number => v !== null && Number.isFinite(v));
+  const value = values[code];
+  return { rank: value == null ? null : 1 + known.filter((v) => v > value).length, count: known.length };
+}
+
+export function comparableIndicator(a: Dataset, b: Dataset, cropId: string, id: IndicatorId) {
+  if (a.sector !== b.sector || a.geoLevel !== b.geoLevel || a.boundaryVersion !== b.boundaryVersion) return false;
+  const first = a.indicators.find((i) => i.id === id), second = b.indicators.find((i) => i.id === id);
+  if (!first || !second || first.unit !== second.unit || first.kind !== second.kind) return false;
+  if (!a.crops.find((c) => c.id === cropId)?.[id] || !b.crops.find((c) => c.id === cropId)?.[id]) return false;
+  const crosses2025 = (a.year >= 2025) !== (b.year >= 2025);
+  if (crosses2025 && a.sector === "Полски култури" && cropId === "silage-maize") return false;
+  if (crosses2025 && a.sector === "Зеленчуци" && cropId === "melons" && id === "production") return false;
+  // Source units may differ (e.g. thousand heads versus heads); factors normalise them.
+  return true;
+}
