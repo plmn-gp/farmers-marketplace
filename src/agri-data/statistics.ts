@@ -179,3 +179,10 @@ export function comparableIndicator(a: Dataset, b: Dataset, cropId: string, id: 
   // Source units may differ (e.g. thousand heads versus heads); factors normalise them.
   return true;
 }
+
+export function formatRegionalRank(rank: number | null, metric: string) {
+  if (rank === null) return "";
+  const suffix = rank % 100 >= 10 && rank % 100 <= 20 ? "то"
+    : ({1:"во",2:"ро",7:"мо",8:"мо"} as Record<number,string>)[rank % 10] ?? "то";
+  return `${metric} · ${rank}-${suffix} място`;
+}
