@@ -1,4 +1,4 @@
-# Agri Map producer directory
+# Farmers Marketplace producer directory
 
 **Stage 2 · Deferred until the [Agri Data atlas](../docs/AGRI_DATA_PLAN.md) works.** The current Expo marketplace is a prototype we can reuse. It does not determine the scope of the first release.
 
@@ -29,4 +29,4 @@ A future atlas link may open participating farms in the selected area. Keep that
 - **Visual design.** Keep Inter Cyrillic, forest green `#245C3B`, cream `#FBF7EE`, sage `#DDE9D8` and restrained orange `#E98B32`. Use warm white `#FFFEFA` for farm rows. The team rejected a pale green list background. Keep 48-unit tap targets and the compatible native raster icons.
 - **Device checks.** Revisit border taps, scrolling, expanded map controls, text scaling and screen readers on physical phones. The old emulator checks predate the new native modules.
 
-The [v0.3 marketplace plan](../docs/AgriBG_Product_Plan_v0.3.md) preserves the earlier visual specifications and ideas. Persistent favourites, ordering, messaging, checkout, payments, commissions and wholesale negotiation require separate prioritisation. They are outside the current atlas and the core directory brief.
+The [v0.3 marketplace plan](../docs/FARMERS_MARKETPLACE_PLAN_v0.3.md) preserves the earlier visual specifications and ideas. Persistent favourites, ordering, messaging, checkout, payments, commissions and wholesale negotiation require separate prioritisation. They are outside the current atlas and the core directory brief.

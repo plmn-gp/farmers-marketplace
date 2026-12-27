@@ -1,4 +1,4 @@
-# Agri Map mobile prototype
+# Farmers Marketplace mobile prototype
 
 This is the existing Expo marketplace prototype for the later [producer directory](ROADMAP.md). The [Agri Data website](../README.md) is the current priority. Run the website from the repository root. The instructions below are for the mobile app only.
 
@@ -93,7 +93,7 @@ The initial map is a boundary-only local style, not a road/navigation basemap. N
 
 ## Before public use
 
-The [Agri Map roadmap](ROADMAP.md) covers producer confirmation, editorial approval, reporting, public contact permissions and device testing. The development database currently exposes farm profiles immediately. Keep this prototype separate from any public directory until the publication rules are in place.
+The [Farmers Marketplace roadmap](ROADMAP.md) covers producer confirmation, editorial approval, reporting, public contact permissions and device testing. The development database currently exposes farm profiles immediately. Keep this prototype separate from any public directory until the publication rules are in place.
 
 ## Git collaboration
 
