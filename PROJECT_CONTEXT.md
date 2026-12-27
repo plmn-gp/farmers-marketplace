@@ -16,8 +16,10 @@ This naming clarification explicitly updates this handoff at the owner's request
 
 ## Where to start
 
-1. Check git status and preserve local work. PRs #3–#6 are merged into main (9b125b1). Compact ranking labels and complete yellow selection outlines are included. Naming clarification is a local follow-up until committed and pushed.
-2. Run `npm ci` and `npm run dev` at the root with a current Node.js LTS. Open [the atlas](http://localhost:3000/agri-data). The older marketplace landing page is still at `/`. The atlas needs no Expo, Supabase or GPS access. If development compilation stalls, try `npm run build` and `npm start`. The original cause on one teammate's machine is unresolved.
+Hosting fix: the root page redirects to `/agri-data` so the Vercel domain opens the statistical atlas. Production build and TypeScript checks passed. The existing Vercel project is `code-to-grow1/agri-data`, connected to this repository's `main` branch, with repository root `.`, `npm ci` and `npm run build`. Production domain is https://agri-data-seven.vercel.app. Verify the live redirect after deployment.
+
+1. Check git status and preserve local work. PRs #3–#6 and the naming clarification are published on main. Compact ranking labels and complete yellow selection outlines are included.
+2. Run `npm ci` and `npm run dev` at the root with a current Node.js LTS. Open [the atlas](http://localhost:3000/agri-data). The main `/` address now redirects to `/agri-data`, replacing the old marketplace placeholder that appeared on the hosted website. Keep the existing atlas URLs working. The atlas needs no Expo, Supabase or GPS access. If development compilation stalls, try `npm run build` and `npm start`. The original cause on one teammate's machine is unresolved.
 3. **Next task.** Complete physical Android and iOS testing and mobile integration. The atlas currently runs as a Next.js website and is not integrated into Expo. See [remaining work](docs/REMAINING_WORK.md).
 4. Prioritise longer-term trend charts, remaining publisher questions, official boundary validation and production integration with Agri.bg. Hosting and the update schedule remain open. All seven themes have initial datasets.
 

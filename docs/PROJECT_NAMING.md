@@ -5,7 +5,7 @@ This repository contains two products. Agri Data is the Next.js website for usef
 | Location | Product and purpose |
 | --- | --- |
 | Root package.json, package-lock.json | Agri Data website, npm package agri-data-web |
-| src/app/ | Next.js routes, including /agri-data and the older marketplace landing page at / |
+| src/app/ | Next.js routes, with / redirecting to the Agri Data home at /agri-data |
 | src/agri-data/ | Atlas components, datasets, sources, audits and import scripts |
 | mobile/ | Farmers Marketplace Expo app, npm package farmers-marketplace-mobile |
 | supabase/ | Farmers Marketplace development backend |

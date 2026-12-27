@@ -6,7 +6,7 @@ Start with the [product plan and acceptance example](docs/AGRI_DATA_PLAN.md). Se
 
 | Stage | What to open | Purpose |
 | --- | --- | --- |
-| 1 · Agri Data | [Atlas home](http://localhost:3000/agri-data) and [vegetables](http://localhost:3000/agri-data/zelenchuci?kultura=tomatoes&pokazatel=production) | Next.js website with agricultural statistics across seven themes. The original landing page remains at `/`. |
+| 1 · Agri Data | [Atlas home](http://localhost:3000/agri-data) and [vegetables](http://localhost:3000/agri-data/zelenchuci?kultura=tomatoes&pokazatel=production) | Next.js website with agricultural statistics across seven themes. The main `/` address redirects to the atlas. |
 | 2 · Farmers Marketplace | [Future directory plan](mobile/ROADMAP.md) and [Expo prototype](mobile/README.md) | Find participating farms and places to buy. The mobile app and its [Supabase backend](supabase/README.md) are separate from the atlas. |
 
 See [project names and file locations](docs/PROJECT_NAMING.md) for the distinction between the two products and historical repository names.
