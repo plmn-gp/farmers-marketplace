@@ -1,4 +1,4 @@
-# Agri Map development backend
+# Farmers Marketplace development backend
 
 The [Expo prototype](../mobile/README.md) uses Supabase for accounts, farms, listings and photos when configured. The [Agri Data atlas](../docs/AGRI_DATA_PLAN.md) reads published statistics separately. See [architecture](../docs/ARCHITECTURE.md) for the existing access rules and the editorial approval work needed before a public directory.
 

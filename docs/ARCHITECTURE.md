@@ -1,11 +1,11 @@
-# Agri Data and Agri Map architecture
+# Agri Data and Farmers Marketplace architecture
 
 The [Agri Data plan](AGRI_DATA_PLAN.md) sets the delivery order. The repository has two applications with different data and audiences.
 
 | Product | Runtime | Geographic meaning | Data source |
 | --- | --- | --- | --- |
 | **Agri Data · current** | Next.js at `/agri-data` | Official observations on the reporting boundaries of each dataset | Published statistics, original files and versioned geometry |
-| **Agri Map · later** | Expo under `mobile/`, with a web preview | Participating producers, approximate locations and places to buy | A Supabase development backend and fictional fixtures |
+| **Farmers Marketplace · later** | Expo under `mobile/`, with a web preview | Participating producers, approximate locations and places to buy | A Supabase development backend and fictional fixtures |
 
 The atlas runs independently of mobile sign-in, location permission, a tile service or a database. The products can share geographic code and geometry where versions match. Never use marketplace profiles, pins, listings or sales to derive official values.
 
@@ -44,7 +44,7 @@ Use the published country total for shares of additive measures. Exclude nulls f
 
 The brief also lists [Leaflet](https://leafletjs.com/) and [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) as options if future maps need navigation. If using [OpenStreetMap](https://www.openstreetmap.org/), choose a suitable tile provider and show attribution. The current SVG needs no tiles.
 
-## Agri Map backend and retained decisions
+## Farmers Marketplace backend and retained decisions
 
 The original backend design was agreed on 21 December 2026 for the marketplace prototype. The [mobile roadmap](../mobile/ROADMAP.md) defines the smaller future directory. The schema already supports more than that scope. See the [Supabase notes](../supabase/README.md) and migrations for the authoritative definitions.
 

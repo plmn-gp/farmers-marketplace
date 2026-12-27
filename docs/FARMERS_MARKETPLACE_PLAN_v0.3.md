@@ -1,6 +1,6 @@
 # Marketplace product and design plan v0.3 (archived)
 
-> **Historical reference for Agri Map.** The [Agri Data product plan](AGRI_DATA_PLAN.md) now sets project priorities. Stage 1 is the statistical atlas. The [stage 2 roadmap](../mobile/ROADMAP.md) covers the future producer directory and editorial approval. The priorities, instructions and design specifications below belong to the original marketplace proposal. They do not govern the atlas or authorise transactions.
+> **Historical reference for Farmers Marketplace (formerly called Agri Map).** The [Agri Data product plan](AGRI_DATA_PLAN.md) now sets project priorities. Stage 1 is the statistical atlas. The [stage 2 roadmap](../mobile/ROADMAP.md) covers the future producer directory and editorial approval. The priorities, instructions and design specifications below belong to the original marketplace proposal. They do not govern the atlas or authorise transactions.
 
 **Project:** Mladite Lideri (Young Leaders), Veliko Tarnovo · **Version:** 0.3 · **Date:** 17 December 2026
 

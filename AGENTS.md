@@ -23,3 +23,7 @@ Use the [Agri Data plan](docs/AGRI_DATA_PLAN.md) for product priorities. The cur
 ## Git handoff for all agents
 
 Read the updated repository-root PROJECT_CONTEXT.md after pulling. Before pushing, update it with the outgoing changes, decisions, checks, limitations and next steps, and include the update in the same push. Apply this rule only at pull and push time, including when assisting someone using GitHub Desktop. Skip routine context reads and updates for individual tasks, edits and local commits.
+
+## Product naming
+
+Agri Data is the website at the repository root and in src/agri-data/. Farmers Marketplace is the Expo app in mobile/, with its backend in supabase/. Agri Map is a historical mobile planning name. See docs/PROJECT_NAMING.md for filenames and retained Expo/GitHub identifiers.

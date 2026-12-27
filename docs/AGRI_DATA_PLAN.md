@@ -4,7 +4,7 @@
 
 Agri Data is a Bulgarian-language web atlas of official agricultural statistics. A reader should be able to answer **“Where is this crop grown, how much does each region produce, and where did those numbers come from?”** Farmers, journalists, students, businesses and institutions should be able to compare places without piecing together spreadsheets and PDFs.
 
-This plan follows the Agri.bg brief *Agri_Data_Zadanie - code to grow.docx*, sections 01–04. It sets the current priorities for this repository. The [earlier marketplace plan](AgriBG_Product_Plan_v0.3.md) remains a reference for [Agri Map](../mobile/ROADMAP.md), the later producer directory. The proposed release order below is a team planning choice. The brief gives a first example and a range of themes without requiring them all at launch.
+This plan follows the Agri.bg brief *Agri_Data_Zadanie - code to grow.docx*, sections 01–04. It sets the current priorities for this repository. The [earlier marketplace plan](FARMERS_MARKETPLACE_PLAN_v0.3.md) remains a reference for [Farmers Marketplace](../mobile/ROADMAP.md), the later producer directory. The proposed release order below is a team planning choice. The brief gives a first example and a range of themes without requiring them all at launch.
 
 ## Current delivery status
 
@@ -79,4 +79,4 @@ Start with the Ministry of Agriculture and Food (МЗХ) tables linked in the br
 
 ## Stage 2 after Agri Data works
 
-[Agri Map](../mobile/ROADMAP.md) will help people find participating farms and places to buy directly. A region may eventually link to a clearly labelled producer directory. Official statistics and public profiles must remain separate, even when they share boundaries. Farm counts, catalogue activity and sample records cannot fill statistical gaps. Accounts, seller tools, orders, fees and payments have no role in the atlas MVP.
+[Farmers Marketplace](../mobile/ROADMAP.md) will help people find participating farms and places to buy directly. A region may eventually link to a clearly labelled producer directory. Official statistics and public profiles must remain separate, even when they share boundaries. Farm counts, catalogue activity and sample records cannot fill statistical gaps. Accounts, seller tools, orders, fees and payments have no role in the atlas MVP.

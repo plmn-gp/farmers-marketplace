@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { fillOf, LIGHT } from "./palette";
 import { selectDataset } from "./selection";
-import { ComparisonMap } from "./history-comparison";
+import { ComparisonMap } from "./comparison-map";
 import { DataActions } from "./data-actions";
 import type { MapGeometry } from "./region-map";
 import { formatRegionalRank, regionalRank, formatNumber, formatShare, formatValue, legendLabels, NO_DATA, toView } from "./statistics";

@@ -25,7 +25,7 @@ The atlas has seven initial themes. Six annual themes cover 2019–2025. Farm st
 - Check production performance, accessibility and metadata. Investigate the development compilation delay if it recurs.
 - Extend automated browser coverage for filters, saved links, map and table synchronisation, CSV downloads and mobile layouts.
 
-## Agri Map later stage
+## Farmers Marketplace later stage
 
 Follow [the mobile roadmap](../mobile/ROADMAP.md). Producer confirmation, editorial approval, moderation and stale-profile reports are required before a public directory. The current development policy makes farm rows public immediately. SMTP, Google and Apple sign-in, push delivery and signed-in mobile verification remain open. Orders, payments and fees require separate prioritisation.
 

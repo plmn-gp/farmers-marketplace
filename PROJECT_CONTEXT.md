@@ -1,14 +1,22 @@
-# Agri Data project handoff
+# Agri Data and Farmers Marketplace project handoff
 
 [plmn-gp/farmers-marketplace](https://github.com/plmn-gp/farmers-marketplace) · Agri.bg · Code to grow
 
-**Build the statistical atlas first.** Agri Data is a Bulgarian-language website where farmers, journalists, students, businesses and institutions can see where agricultural production is concentrated, compare regions and check the official source. Agri Map, a directory of participating producers and places to buy, comes later. The repository name reflects the earlier Местен пазар prototype by Младите лидери in Veliko Tarnovo.
+**Build the statistical atlas first.** Agri Data is a Bulgarian-language website where farmers, journalists, students, businesses and institutions can see where agricultural production is concentrated, compare regions and check the official source. Farmers Marketplace, a directory of participating producers and places to buy, comes later. The repository name reflects the earlier Местен пазар prototype by Младите лидери in Veliko Tarnovo.
 
-The Agri.bg assignment *Agri_Data_Zadanie - code to grow.docx* sets the goals. The [current product plan](docs/AGRI_DATA_PLAN.md) includes the example, sources and release order, so teammates can work without a local copy of the Word file. The [architecture notes](docs/ARCHITECTURE.md) describe both applications. The [v0.3 plan](docs/AgriBG_Product_Plan_v0.3.md) is archived marketplace guidance.
+The Agri.bg assignment *Agri_Data_Zadanie - code to grow.docx* sets the goals. The [current product plan](docs/AGRI_DATA_PLAN.md) includes the example, sources and release order, so teammates can work without a local copy of the Word file. The [architecture notes](docs/ARCHITECTURE.md) describe both applications. The [v0.3 plan](docs/FARMERS_MARKETPLACE_PLAN_v0.3.md) is archived marketplace guidance.
+
+## Product names and repository layout
+
+Agri Data is the agricultural statistics website. Farmers Marketplace is the mobile farmers marketplace, also called Местен пазар in its Bulgarian UI. Agri Map is an older name for the mobile directory and is not a third product. The root npm package is agri-data-web; mobile/package.json identifies farmers-marketplace-mobile. Website routes and shared code remain in src/app/ and src/agri-data/. The mobile application remains in mobile/ and its backend in supabase/. The GitHub repository and local clone can still be named farmers-marketplace without changing which product a file belongs to.
+
+Read [the naming map](docs/PROJECT_NAMING.md) for directory ownership, retained account identifiers and optional owner-side renames. The archived marketplace proposal is now docs/FARMERS_MARKETPLACE_PLAN_v0.3.md. The shared atlas map component is now src/agri-data/comparison-map.tsx. Standard framework filenames and original data/source filenames remain descriptive within their directories. Do not infer that the root package runs the marketplace because of the historical GitHub name.
+
+This naming clarification explicitly updates this handoff at the owner's request. Continue reading context after pulls and updating it before pushes. No GitHub, Expo or local clone rename has been performed. Render deployment remains pending. Naming validation passed all 26 website tests, website lint, production build with TypeScript, and mobile lint/typecheck. The renamed comparison component preserves its contents, and both package locks match their manifests.
 
 ## Where to start
 
-1. Check git status and preserve local work. PRs #3, #4 and #5 are merged into main (e40eb0f). The current follow-up is fix/ranking-labels-map-outlines, covering compact ranking labels and complete yellow selection outlines.
+1. Check git status and preserve local work. PRs #3–#6 are merged into main (9b125b1). Compact ranking labels and complete yellow selection outlines are included. Naming clarification is a local follow-up until committed and pushed.
 2. Run `npm ci` and `npm run dev` at the root with a current Node.js LTS. Open [the atlas](http://localhost:3000/agri-data). The older marketplace landing page is still at `/`. The atlas needs no Expo, Supabase or GPS access. If development compilation stalls, try `npm run build` and `npm start`. The original cause on one teammate's machine is unresolved.
 3. **Next task.** Complete physical Android and iOS testing and mobile integration. The atlas currently runs as a Next.js website and is not integrated into Expo. See [remaining work](docs/REMAINING_WORK.md).
 4. Prioritise longer-term trend charts, remaining publisher questions, official boundary validation and production integration with Agri.bg. Hosting and the update schedule remain open. All seven themes have initial datasets.
@@ -30,7 +38,7 @@ The Agri.bg assignment *Agri_Data_Zadanie - code to grow.docx* sets the goals. T
 
 [REMAINING_WORK.md](docs/REMAINING_WORK.md) tracks the release tasks. **Mobile testing and integration are required.** Test the atlas on physical Android and iOS devices and integrate it into the mobile experience. Also finish comparable historical changes, source and boundary validation, public deployment and Agri.bg integration.
 
-## Agri Map work retained for stage 2
+## Farmers Marketplace work retained for stage 2
 
 The [mobile roadmap](mobile/ROADMAP.md) covers search, profiles, producer confirmation, editorial approval, administration and outdated-profile reports. The current Supabase policy makes farm rows public immediately. Add approval controls and protect private contacts and addresses before publishing a directory. Transactions and fees remain outside these priorities.
 
