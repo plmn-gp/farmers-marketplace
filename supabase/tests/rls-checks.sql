@@ -61,6 +61,20 @@ insert into public.farm_private (farm_id, exact_address, exact_point, phone)
   values ('44444444-4444-4444-8444-444444444444', 'ул. Тестова 1', 'SRID=4326;POINT(25.6612 43.1004)', '+359 88 000 0000');
 insert into public.farms (id, name, settlement, region_code, public_point, settlement_id)
   values ('77777777-7777-4777-8777-777777777777', 'Ферма без адрес', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)', 733643);
+-- In Plovdiv the public point is the chosen district's; a district from another city is refused
+insert into public.farms (id, name, settlement, region_code, public_point, settlement_id, district_id)
+  values ('7777aaaa-7777-4777-8777-777777777777', 'Градина в Тракия', 'x', 'BG-01', 'SRID=4326;POINT(24.8 42.13)', 728193, 'plovdiv-06');
+select pg_temp.check('a farm in a city district sits at the district and shows city and district',
+  (select settlement = 'Пловдив, р-н Тракия'
+      and extensions.st_equals(public_point::extensions.geometry, (select point::extensions.geometry from public.districts where id = 'plovdiv-06'))
+   from public.farms where id = '7777aaaa-7777-4777-8777-777777777777'));
+do $$ begin
+  update public.farms set district_id = 'varna-01' where id = '7777aaaa-7777-4777-8777-777777777777';
+  raise exception 'FAIL: a Varna district was set on a Plovdiv farm';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+delete from public.farms where id = '7777aaaa-7777-4777-8777-777777777777';
 insert into public.listings (id, farm_id, category_id, title, price_cents, unit)
   values ('55555555-5555-4555-8555-555555555555', '44444444-4444-4444-8444-444444444444', 1, 'Домати от Арбанаси', 280, 'кг');
 do $$ begin

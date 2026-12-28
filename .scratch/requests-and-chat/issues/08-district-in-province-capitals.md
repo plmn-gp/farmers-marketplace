@@ -11,3 +11,7 @@
 - [ ] The public point is in the chosen district and is set by the server.
 - [ ] Buyers see the city and district, never the address.
 - [ ] Unit tests cover a village, a small town and a province capital.
+
+## Comments
+
+- 29 December 2026: only Sofia, Plovdiv and Varna have official districts (райони); the other 24 capitals have only informal neighbourhoods. Raised with Dimitar, who chose option A ("а"): official districts only, city centre elsewhere. Built on the branch with migration `20261229120100_city_districts.sql` (not pushed): 24 Sofia districts from GeoNames ADM3 (CC BY 4.0, ЕКАТТЕ codes 68134-01…24), 6 Plovdiv and 5 Varna districts from the OpenStreetMap boundary label points via Nominatim (ODbL). The trigger takes the district's point and shows "Град, р-н Район"; a district from another city is refused. The form asks for the district only in those three cities. Unit tests cover a village, a small town and a province capital; database checks cover the district point and the refusal (not run yet; they need the push).

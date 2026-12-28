@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {farmProblem,emptyFarm,settlementLabel,provinceAt,ewkt} from '../src/lib/seller.ts';
+import {farmProblem,emptyFarm,settlementLabel,provinceAt,ewkt,hasDistricts,placeName} from '../src/lib/seller.ts';
 
 const provinces=JSON.parse(readFileSync('src/data/bulgaria-provinces.json','utf8')).features;
 
@@ -33,4 +33,18 @@ test('farm form explains the first missing piece',()=>{
   assert.match(farmProblem({...ok,phone:'088-123'}),/цифри/);
   assert.match(farmProblem({...ok,address:''}),/точния адрес/);
   assert.match(farmProblem({...ok,phone:''}),/телефон/);
+});
+
+test('districts only in Sofia, Plovdiv and Varna; buyers see city and district, never the address',()=>{
+  const village={id:733643,name:'Арбанаси',municipality:'Велико Търново',region_code:'BG-04',is_town:false};
+  const town={id:732999,name:'Дряново',municipality:'Дряново',region_code:'BG-07',is_town:true};
+  const capital={id:728193,name:'Пловдив',municipality:'Пловдив',region_code:'BG-16',is_town:true};
+  assert.equal(hasDistricts(village),false);
+  assert.equal(hasDistricts(town),false);
+  assert.equal(hasDistricts(capital),true);
+  assert.equal(placeName(village,null),'Арбанаси');
+  assert.equal(placeName(capital,{id:'plovdiv-06',name:'Тракия'}),'Пловдив, р-н Тракия');
+  const ok={...emptyFarm,name:'Ферма',settlement:capital,address:'ул. Тракия 1',phone:'0888 123 456'};
+  assert.match(farmProblem(ok),/района/);
+  assert.equal(farmProblem({...ok,district:{id:'plovdiv-06',name:'Тракия'}}),null);
 });

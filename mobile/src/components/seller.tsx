@@ -10,7 +10,7 @@ import { authMessage } from '../lib/auth';
 import { money } from '../lib/catalogue';
 import { availabilityNames, emptyListing, type Availability } from '../lib/listing';
 import { ListingEditor, type EditableListing } from './listing-editor';
-import { contactProblem, emptyFarm, ewkt, farmProblem, provinceAt, settlementLabel, type FarmForm, type Sales, type Settlement } from '../lib/seller';
+import { contactProblem, emptyFarm, ewkt, farmProblem, hasDistricts, placeName, provinceAt, settlementLabel, type District, type FarmForm, type Sales, type Settlement } from '../lib/seller';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
@@ -213,6 +213,12 @@ function FarmSetup({ created }: { created: () => void }) {
   const [locating, setLocating] = useState(false);
   const [query, setQuery] = useState('');
   const [options, setOptions] = useState<Settlement[]>([]);
+  const [districts, setDistricts] = useState<District[]>([]);
+  function choose(o: Settlement | null) {
+    setForm((f) => ({ ...f, settlement: o, district: null })); setOptions([]); setDistricts([]); setError('');
+    if (o && hasDistricts(o)) supabase!.from('districts').select('id,name').eq('settlement_id', o.id).order('name')
+      .then(({ data }) => setDistricts((data ?? []) as District[]));
+  }
   const set = <K extends keyof FarmForm>(key: K, value: FarmForm[K]) => { setForm((f) => ({ ...f, [key]: value })); setError(''); };
 
   async function locate() {
@@ -245,7 +251,8 @@ function FarmSetup({ created }: { created: () => void }) {
     // The server puts the farm at the centre of the chosen settlement.
     const place = form.settlement!;
     const { data, error: failed } = await supabase!.from('farms').insert({
-      name: form.name.trim(), settlement: place.name, settlement_id: place.id, description: form.description.trim(),
+      name: form.name.trim(), settlement: placeName(place, form.district), settlement_id: place.id, district_id: form.district?.id ?? null,
+      description: form.description.trim(),
       region_code: place.region_code, sales: form.sales,
       offers_pickup: form.offersPickup, offers_delivery: form.offersDelivery,
       delivery_radius_km: form.offersDelivery ? Number(form.deliveryKm) : null,
@@ -290,7 +297,7 @@ function FarmSetup({ created }: { created: () => void }) {
     <Text style={s.label}>Населено място</Text>
     {form.settlement ? <View style={s.row}>
       <Text style={[s.body, { flex: 1 }]}>{settlementLabel(form.settlement, regionName)}</Text>
-      <Pressable accessibilityRole="button" style={s.row} onPress={() => { set('settlement', null); setOptions([]); setQuery(''); }}>
+      <Pressable accessibilityRole="button" style={s.row} onPress={() => { choose(null); setQuery(''); }}>
         <Text style={s.link}>Смени</Text></Pressable>
     </View> : <>
       <TextInput value={query} onChangeText={search} style={s.input} placeholder="Започни да пишеш, напр. Арбанаси" placeholderTextColor={c.muted}
@@ -299,12 +306,18 @@ function FarmSetup({ created }: { created: () => void }) {
         <LocateFixed size={19} color={c.white}/><Text style={s.gpsText}>{locating ? 'Търсене…' : 'Предложи по местоположението ми'}</Text>
       </Pressable>
       {options.map((o) => <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: false }} style={s.region}
-        onPress={() => { set('settlement', o); setOptions([]); }}>
+        onPress={() => choose(o)}>
         <Text style={s.body}>{settlementLabel(o, regionName)}</Text>
       </Pressable>)}
     </>}
-    <Text style={s.muted}>На картата фермата стои в центъра на населеното място. Точният адрес не се показва на купувачите.</Text>
-    <Text style={s.muted} accessibilityRole="link" onPress={() => Linking.openURL('https://www.geonames.org')}>Списък на населените места: GeoNames, CC BY 4.0</Text>
+    {hasDistricts(form.settlement) && <>
+      <Text style={s.label}>Район</Text>
+      <View style={s.regions}>{districts.map((d) => <Pressable key={d.id} accessibilityRole="radio" accessibilityState={{ checked: form.district?.id === d.id }}
+        style={[s.region, form.district?.id === d.id && s.selected]} onPress={() => set('district', d)}>
+        <Text style={s.body}>{d.name}</Text></Pressable>)}</View>
+    </>}
+    <Text style={s.muted}>На картата фермата стои в центъра на населеното място (в София, Пловдив и Варна: на района). Точният адрес не се показва на купувачите.</Text>
+    <Text style={s.muted} accessibilityRole="link" onPress={() => Linking.openURL('https://www.geonames.org')}>Населени места: GeoNames, CC BY 4.0 · райони на Пловдив и Варна: © OpenStreetMap</Text>
 
     <Text style={s.label}>Как продаваш</Text>
     <View style={s.segments}>

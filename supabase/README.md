@@ -47,3 +47,8 @@ The storage migration needs Supabase's `storage` schema and is skipped here.
 point's position in `mobile/src/data/bulgaria-provinces.json`. Known limits of the source: some names keep GeoNames'
 capitalisation ("Ново Село" instead of "Ново село"), a few have spelling slips, and it lists more places than the
 official ЕКАТТЕ register (about 5,250). Cross-checking names against ЕКАТТЕ is a follow-up.
+
+`public.districts` (migration `20261229120100_city_districts.sql`) holds the official districts of Sofia (24, from
+GeoNames, CC BY 4.0), Plovdiv (6) and Varna (5) (label points of the OpenStreetMap district boundaries,
+© OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/)). Other province capitals have no
+official districts, so farms there sit at the city centre.

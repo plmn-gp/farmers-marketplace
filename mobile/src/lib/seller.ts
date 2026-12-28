@@ -5,20 +5,29 @@ export type Sales = 'retail' | 'wholesale' | 'both';
 // A settlement from the server's list (GeoNames). Its centre is the farm's only public point.
 export type Settlement = { id: number; name: string; municipality: string; region_code: string; is_town: boolean };
 
+export type District = { id: string; name: string };
+
+// Only Sofia, Plovdiv and Varna have official districts (GeoNames ids). Elsewhere the farm sits at the settlement centre.
+export const DISTRICT_CITIES: Record<number, string> = { 727011: 'София', 728193: 'Пловдив', 726050: 'Варна' };
+export const hasDistricts = (s: Settlement | null) => !!s && s.id in DISTRICT_CITIES;
+// What buyers see as the farm's place: never the address.
+export const placeName = (s: Settlement, d: District | null) => (d ? `${s.name}, р-н ${d.name}` : s.name);
+
 export type FarmForm = {
-  name: string; settlement: Settlement | null; description: string; sales: Sales;
+  name: string; settlement: Settlement | null; district: District | null; description: string; sales: Sales;
   offersPickup: boolean; offersDelivery: boolean; deliveryKm: string; marketNote: string;
   exactPoint: Point | null; address: string; phone: string;
 };
 
 export const emptyFarm: FarmForm = {
-  name: '', settlement: null, description: '', sales: 'retail', offersPickup: true, offersDelivery: false,
+  name: '', settlement: null, district: null, description: '', sales: 'retail', offersPickup: true, offersDelivery: false,
   deliveryKm: '10', marketNote: '', exactPoint: null, address: '', phone: '',
 };
 
 export function farmProblem(f: FarmForm): string | null {
   if (f.name.trim().length < 2) return 'Въведи име на фермата.';
   if (!f.settlement) return 'Избери населеното място от списъка.';
+  if (hasDistricts(f.settlement) && !f.district) return 'Избери района.';
   if (!f.offersPickup && !f.offersDelivery && !f.marketNote.trim()) return 'Избери поне един начин за вземане на продукцията.';
   if (f.offersDelivery && !(Number(f.deliveryKm) >= 1 && Number(f.deliveryKm) <= 200)) return 'Радиусът за доставка е от 1 до 200 км.';
   return contactProblem(f.address, f.phone);
