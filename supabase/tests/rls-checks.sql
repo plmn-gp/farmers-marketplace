@@ -198,6 +198,7 @@ select pg_temp.check('accepting applies the proposal',
 reset role;
 
 -- Nobody adds products after sending, and a proposal cannot empty the request
+set role authenticated;
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 create temp table basket2 as select public.send_request(
   '[{"listing_id":"55555555-5555-4555-8555-555555555555","quantity":1}]', 'pickup') as id;
@@ -242,6 +243,8 @@ delete from public.blocks where blocker_id = '11111111-1111-4111-8111-1111111111
 
 reset role;
 
+-- The schedule runs without a signed-in user
+set local request.jwt.claim.sub = '';
 -- Unanswered requests get a reminder after 24 hours and expire after 72; a declined change restarts the clock
 alter table public.requests disable trigger requests_guard;
 update public.requests set status = 'pending', waiting_since = now() - interval '73 hours' where id = (select id from basket);

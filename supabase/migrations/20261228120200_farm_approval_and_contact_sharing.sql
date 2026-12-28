@@ -117,6 +117,8 @@ create table public.blocks (
   check (blocker_id <> blocked_id)
 );
 alter table public.blocks enable row level security;
+revoke all on public.blocks from anon, authenticated;
+grant select, insert, delete on public.blocks to authenticated;
 create policy "own blocks" on public.blocks for all to authenticated
   using (blocker_id = (select auth.uid())) with check (blocker_id = (select auth.uid()));
 create policy "the team reads blocks" on public.blocks for select to authenticated using (private.is_team());
