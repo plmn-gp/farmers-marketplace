@@ -59,6 +59,7 @@ function FarmDetails({ farmId, saved }: { farmId: string; saved: () => void }) {
       .upsert({ farm_id: farmId, exact_address: form.address.trim(), phone: form.phone.trim() }, { onConflict: 'farm_id' });
     setBusy(false);
     if (failed) { setError(authMessage(failed)); return; }
+    supabase!.functions.invoke('check-address', { body: { farm_id: farmId } }).catch(() => {});
     setDone(true); setOpen(false); saved();
   }
   if (!open) return <View style={{ gap: 4 }}>
@@ -265,6 +266,8 @@ function FarmSetup({ created }: { created: () => void }) {
       phone: form.phone.trim() || null,
     });
     setBusy(false);
+    // The automatic address check runs on the server; if Google or the key is missing it simply stays unchecked.
+    if (!privateFailed) supabase!.functions.invoke('check-address', { body: { farm_id: data.id } }).catch(() => {});
     if (privateFailed) { setError('Фермата е създадена, но адресът не се запази. Добави го от „Адрес и телефон на фермата“.'); }
     created();
   }

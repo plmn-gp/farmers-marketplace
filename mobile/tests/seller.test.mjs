@@ -48,3 +48,12 @@ test('districts only in Sofia, Plovdiv and Varna; buyers see city and district, 
   assert.match(farmProblem(ok),/района/);
   assert.equal(farmProblem({...ok,district:{id:'plovdiv-06',name:'Тракия'}}),null);
 });
+
+test('Google verdicts become found, unclear or not found for the team',async()=>{
+  const {addressCheck}=await import('../../supabase/functions/check-address/verdict.ts');
+  assert.equal(addressCheck({validationGranularity:'PREMISE'}),'found');
+  assert.equal(addressCheck({validationGranularity:'PREMISE',hasUnconfirmedComponents:true}),'unclear');
+  assert.equal(addressCheck({validationGranularity:'ROUTE'}),'unclear');
+  assert.equal(addressCheck({validationGranularity:'OTHER'}),'not_found');
+  assert.equal(addressCheck(undefined),'not_found');
+});

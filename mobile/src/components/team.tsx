@@ -66,6 +66,11 @@ export function TeamPanel() {
     setQuery(farm.name); setFound([farm]);
   }
   if (!team) return null;
+  async function recheck(id: string) {
+    setError('');
+    const { error: failed } = await supabase!.functions.invoke('check-address', { body: { farm_id: id } });
+    if (failed) setError('Автоматичната проверка не успя. Опитай пак по-късно.'); else reload();
+  }
   async function decide(id: string, approve: boolean) {
     setError('');
     const { error: failed } = await supabase!.rpc('approve_farm', { fid: id, approve });
@@ -79,8 +84,10 @@ export function TeamPanel() {
       {!!f.approved_at && <Text style={s.muted}>Одобрена ферма смени адреса или телефона си. Видима е, докато я провериш.</Text>}
       <Text style={s.body}>{f.private?.exact_address ?? 'Без адрес'} · {f.private?.phone ?? 'без телефон'}</Text>
       <Text style={s.muted}>{f.address_check ? checkNames[f.address_check] : 'Адресът още не е проверен автоматично'}</Text>
+      <Text style={s.muted}>Проверката показва само дали адресът съществува, не че продавачът е там.</Text>
       <View style={s.row}>
         <Pressable accessibilityRole="button" style={s.approve} onPress={() => decide(f.id, true)}><Text style={s.approveText}>Одобри</Text></Pressable>
+        <Pressable accessibilityRole="button" style={s.hide} onPress={() => recheck(f.id)}><Text style={s.link}>Провери адреса отново</Text></Pressable>
         {!!f.approved_at && <Pressable accessibilityRole="button" style={s.hide} onPress={() => decide(f.id, false)}><Text style={s.error}>Скрий</Text></Pressable>}
       </View>
     </View>)}
@@ -117,6 +124,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: c.white, borderWidth: 1, borderColor: c.border, borderRadius: 8, padding: 12, gap: 4 },
   row: { flexDirection: 'row', gap: 8, marginTop: 4 },
   approve: { minHeight: 48, paddingHorizontal: 18, borderRadius: 8, backgroundColor: c.orange, justifyContent: 'center' },
+  link: { fontSize: 15, fontFamily: font.bold, color: c.green },
   hide: { minHeight: 48, paddingHorizontal: 12, justifyContent: 'center' },
   approveText: { fontSize: 15, fontFamily: font.bold, color: c.ink },
   error: { fontSize: 15, color: '#A33A2B', fontFamily: font.medium },
