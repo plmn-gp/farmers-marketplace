@@ -113,3 +113,8 @@ export async function shareContact(requestId: string, what: 'address' | 'phone')
 export async function report(targetType: 'request' | 'farm' | 'message' | 'profile', targetId: string, reporterId: string, reason: string) {
   return supabase!.from('reports').insert({ target_type: targetType, target_id: targetId, reporter_id: reporterId, reason: reason.trim() });
 }
+
+// Blocks the other side of this request: no new requests or chat messages between them.
+export async function blockParty(requestId: string) {
+  return supabase!.rpc('block_request_party', { rid: requestId });
+}

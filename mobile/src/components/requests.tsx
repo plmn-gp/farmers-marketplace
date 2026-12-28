@@ -15,7 +15,7 @@ import {
 } from '../lib/requests';
 import { priceCents } from '../lib/listing';
 import { supabase } from '../lib/supabase';
-import { proposeChange, report, sendMessage, sendRequest, setStatus, shareContact, useMessages, useRequests, type RequestRow } from '../lib/use-requests';
+import { blockParty, proposeChange, report, sendMessage, sendRequest, setStatus, shareContact, useMessages, useRequests, type RequestRow } from '../lib/use-requests';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
 
@@ -173,6 +173,7 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState('');
   const [reported, setReported] = useState(false);
+  const [blocking, setBlocking] = useState<'ask' | 'done' | null>(null);
   const proposal = r.status === 'changed';
   const actions = actionsFor(r.status, role);
   const open = isOpen(r.status);
@@ -195,6 +196,12 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
     const { error: failed } = await report('request', r.id, userId, reason);
     if (failed) { setError(authMessage(failed)); return; }
     setReporting(false); setReported(true); setReason('');
+  }
+  async function block() {
+    if (blocking !== 'ask') { setBlocking('ask'); return; }
+    const { error: failed } = await blockParty(r.id);
+    if (failed) { setError(authMessage(failed)); setBlocking(null); return; }
+    setBlocking('done');
   }
   async function send() {
     const body = text.trim();
@@ -268,7 +275,12 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
                 <Pressable accessibilityRole="button" style={s.actPrimary} onPress={sendReport}><Text style={s.primaryText}>Изпрати сигнала</Text></Pressable>
                 <Pressable accessibilityRole="button" style={s.actPlain} onPress={() => setReporting(false)}><Text style={s.chipTextOn}>Отказ</Text></Pressable>
               </View>
-            </View> : <Pressable accessibilityRole="button" style={s.action} onPress={() => setReporting(true)}><Text style={s.danger}>Докладвай проблем</Text></Pressable>}
+            </View> : <View style={s.actions}>
+              <Pressable accessibilityRole="button" style={s.action} onPress={() => setReporting(true)}><Text style={s.danger}>Докладвай проблем</Text></Pressable>
+              {blocking === 'done' ? <Text style={[s.muted, s.action]}>Блокиран. Повече не можете да си пишете.</Text>
+                : <Pressable accessibilityRole="button" style={s.action} onPress={block}>
+                  <Text style={s.danger}>{blocking === 'ask' ? (role === 'buyer' ? 'Потвърди: блокирай фермата' : 'Потвърди: блокирай купувача') : 'Блокирай'}</Text></Pressable>}
+            </View>}
             {messages === null && <ActivityIndicator color={c.green}/>}
           </View>}
           renderItem={({ item: m }) => {

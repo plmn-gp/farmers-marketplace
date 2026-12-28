@@ -197,13 +197,61 @@ select pg_temp.check('accepting applies the proposal',
   and (select preferred_time from public.requests where id = (select id from basket)) = 'неделя');
 reset role;
 
--- Unanswered requests get a reminder after 24 hours and expire after 72
+-- Nobody adds products after sending, and a proposal cannot empty the request
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+create temp table basket2 as select public.send_request(
+  '[{"listing_id":"55555555-5555-4555-8555-555555555555","quantity":1}]', 'pickup') as id;
+reset role;
+update public.requests set created_at = now() - interval '1 minute' where id = (select id from basket2);
+set role authenticated;
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+do $$ begin
+  insert into public.request_items (request_id, listing_id, quantity)
+    values ((select id from basket2), '88888888-8888-4888-8888-888888888888', 5);
+  raise exception 'FAIL: buyer added a product after sending';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+update public.request_items set proposed_quantity = 0 where request_id = (select id from basket2);
+do $$ begin
+  update public.requests set status = 'changed' where id = (select id from basket2);
+  raise exception 'FAIL: a proposal removed every product';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+update public.request_items set proposed_quantity = null where request_id = (select id from basket2);
+
+-- Blocking: the seller blocks this buyer; no new requests or messages between them
+select public.block_request_party((select id from basket2));
+select pg_temp.check('blocking from a request blocks the buyer',
+  exists (select 1 from public.blocks where blocked_id = '33333333-3333-4333-8333-333333333333'));
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+do $$ begin
+  perform public.send_request('[{"listing_id":"55555555-5555-4555-8555-555555555555","quantity":1}]', 'pickup');
+  raise exception 'FAIL: blocked buyer sent a request';
+exception when insufficient_privilege then null;
+end $$;
+do $$ begin
+  insert into public.request_messages (request_id, sender_id, body) values ((select id from basket2), '33333333-3333-4333-8333-333333333333', 'ехо');
+  raise exception 'FAIL: blocked buyer wrote in the chat';
+exception when insufficient_privilege then null;
+end $$;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+delete from public.blocks where blocker_id = '11111111-1111-4111-8111-111111111111';
+
+reset role;
+
+-- Unanswered requests get a reminder after 24 hours and expire after 72; a declined change restarts the clock
 alter table public.requests disable trigger requests_guard;
-update public.requests set status = 'pending', created_at = now() - interval '73 hours' where id = (select id from basket);
+update public.requests set status = 'pending', waiting_since = now() - interval '73 hours' where id = (select id from basket);
+update public.requests set created_at = now() - interval '80 hours', waiting_since = now() - interval '1 hour' where id = (select id from basket2);
 alter table public.requests enable trigger requests_guard;
 select private.remind_and_expire_requests();
 select pg_temp.check('old unanswered request expired',
   (select status from public.requests where id = (select id from basket)) = 'expired');
+select pg_temp.check('a request waiting again after a declined change does not expire early',
+  (select status from public.requests where id = (select id from basket2)) = 'pending');
 
 -- Stale listings drop out of public view
 update public.listings set availability = 'available' where id = '55555555-5555-4555-8555-555555555555';
@@ -213,6 +261,15 @@ alter table public.listings enable trigger listings_touch;
 set role anon;
 select pg_temp.check('stale listing hidden from guests',
   not exists (select 1 from public.search_listings() where listing_id = '55555555-5555-4555-8555-555555555555'));
+reset role;
+
+-- Deleting a listing keeps the requests and chats that mention it
+set role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+delete from public.listings where id = '55555555-5555-4555-8555-555555555555';
+select pg_temp.check('requests and chats survive a deleted listing',
+  (select count(*) from public.requests where farm_id = '44444444-4444-4444-8444-444444444444') = 3
+  and exists (select 1 from public.request_messages where request_id = '66666666-6666-4666-8666-666666666666'));
 reset role;
 
 select 'all checks passed' as result;

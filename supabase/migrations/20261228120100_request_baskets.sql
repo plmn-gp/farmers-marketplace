@@ -21,6 +21,13 @@ alter table public.request_items enable row level security;
 
 -- The first product's listing stays on the request so the existing insert rule and farm lookup work.
 alter table public.requests alter column quantity drop not null;
+-- Deleting a listing must not delete the requests (and chats) that mention it.
+alter table public.requests alter column listing_id drop not null;
+alter table public.requests drop constraint requests_listing_id_fkey;
+alter table public.requests add constraint requests_listing_id_fkey
+  foreign key (listing_id) references public.listings on delete set null;
+-- When the request started waiting on its current answer; reset when a proposal is made or declined.
+alter table public.requests add column waiting_since timestamptz not null default now();
 alter table public.requests add column proposed_time text check (char_length(proposed_time) <= 120);
 alter table public.requests add column reminded_at timestamptz;
 
@@ -36,7 +43,8 @@ begin
   if l.id is null or l.farm_id <> r.farm_id or not public.listing_is_public(l) then
     raise exception 'product is not offered by this farm';
   end if;
-  if r.status <> 'pending' or r.buyer_id <> (select auth.uid()) then
+  -- Only while sending: the request was created in this same transaction.
+  if r.status <> 'pending' or r.buyer_id <> (select auth.uid()) or r.created_at <> now() then
     raise exception 'products are added only by the buyer while sending';
   end if;
   if new.quantity < l.min_quantity then
@@ -79,9 +87,11 @@ begin
     new.status := 'pending';
     new.proposed_time := null;
     new.reminded_at := null;
+    new.waiting_since := now();
     return new;
   end if;
-  if new.listing_id <> old.listing_id or new.buyer_id <> old.buyer_id or new.farm_id <> old.farm_id then
+  -- A deleted listing clears listing_id (on delete set null); nothing else may move a request.
+  if (new.listing_id is distinct from old.listing_id and new.listing_id is not null) or new.buyer_id <> old.buyer_id or new.farm_id <> old.farm_id then
     raise exception 'request parties cannot change';
   end if;
   -- What was asked stays as sent; changes go through a proposed change.
@@ -111,6 +121,13 @@ begin
          and new.proposed_time is null then
         raise exception 'a proposed change needs a new quantity, price or time';
       end if;
+      if new.status = 'changed' and not exists (
+          select 1 from public.request_items i where i.request_id = old.id and coalesce(i.proposed_quantity, i.quantity) > 0) then
+        raise exception 'a proposed change must keep at least one product; decline the request instead';
+      end if;
+      if new.status = 'changed' then
+        new.waiting_since := now();
+      end if;
       if new.status in ('accepted', 'declined') then
         update public.request_items set proposed_quantity = null, proposed_price_cents = null where request_id = old.id;
         new.proposed_time := null;
@@ -129,6 +146,9 @@ begin
         -- The buyer declines: back to waiting with what was sent.
         update public.request_items set proposed_quantity = null, proposed_price_cents = null where request_id = old.id;
         new.proposed_time := null;
+        -- The seller gets a fresh 72 hours to answer.
+        new.waiting_since := now();
+        new.reminded_at := null;
       elsif not (old.status in ('pending', 'changed', 'accepted') and new.status = 'cancelled') then
         raise exception 'buyers cancel, or accept or decline a proposed change';
       end if;
@@ -206,19 +226,18 @@ begin
   return new;
 end $$;
 
--- 6. A reminder to the farm after 24 hours, expiry after 72. Waiting on the buyer counts from the proposal.
+-- 6. A reminder to the farm after 24 hours, expiry after 72, counted from when the request last started waiting.
 create function private.remind_and_expire_requests() returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.notifications (user_id, kind, request_id, title, body)
   select m.user_id, 'request_status', r.id, 'Заявка чака отговор', 'Изтича след 48 часа'
   from public.requests r join public.farm_members m on m.farm_id = r.farm_id
-  where r.status = 'pending' and r.reminded_at is null and r.created_at <= now() - interval '24 hours';
+  where r.status = 'pending' and r.reminded_at is null and r.waiting_since <= now() - interval '24 hours';
   update public.requests set reminded_at = now()
-  where status = 'pending' and reminded_at is null and created_at <= now() - interval '24 hours';
+  where status = 'pending' and reminded_at is null and waiting_since <= now() - interval '24 hours';
   update public.requests set status = 'expired'
-  where (status = 'pending' and created_at <= now() - interval '72 hours')
-     or (status = 'changed' and updated_at <= now() - interval '72 hours');
+  where status in ('pending', 'changed') and waiting_since <= now() - interval '72 hours';
 end $$;
 revoke execute on function private.remind_and_expire_requests() from public, anon, authenticated;
 select cron.schedule('request-reminders-and-expiry', '*/15 * * * *', 'select private.remind_and_expire_requests()');

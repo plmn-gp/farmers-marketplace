@@ -99,3 +99,53 @@ grant execute on function public.share_farm_contact(uuid, text) to authenticated
 
 -- The team can also hide a farm at once (approve_farm(fid, false)); reports go to public.reports.
 create policy "the team reads reports" on public.reports for select to authenticated using (private.is_team());
+
+-- 4. Blocking. Either side of a request can block the other: a blocked buyer cannot send the farm new requests,
+-- and neither side can write in chats between them. Existing chats stay readable.
+create table public.blocks (
+  blocker_id uuid not null references auth.users on delete cascade,
+  blocked_id uuid not null references auth.users on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id),
+  check (blocker_id <> blocked_id)
+);
+alter table public.blocks enable row level security;
+create policy "own blocks" on public.blocks for all to authenticated
+  using (blocker_id = (select auth.uid())) with check (blocker_id = (select auth.uid()));
+create policy "the team reads blocks" on public.blocks for select to authenticated using (private.is_team());
+
+-- True when the buyer and any member of the farm have blocked each other in either direction.
+create function private.blocked_between(fid uuid, buyer uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.blocks b join public.farm_members m on m.farm_id = fid
+    where (b.blocker_id = m.user_id and b.blocked_id = buyer) or (b.blocker_id = buyer and b.blocked_id = m.user_id));
+$$;
+grant execute on function private.blocked_between(uuid, uuid) to authenticated;
+
+create policy "no requests between blocked people" on public.requests as restrictive for insert to authenticated
+  with check (not private.blocked_between(
+    (select l.farm_id from public.listings l where l.id = listing_id), (select auth.uid())));
+create policy "no messages between blocked people" on public.request_messages as restrictive for insert to authenticated
+  with check (not exists (select 1 from public.requests r
+    where r.id = request_id and private.blocked_between(r.farm_id, r.buyer_id)));
+
+-- "Блокирай" from a request: the caller blocks the other side (the buyer, or every member of the farm).
+create function public.block_request_party(rid uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  r public.requests;
+  me uuid := (select auth.uid());
+begin
+  select * into r from public.requests where id = rid;
+  if r.id is null or not private.is_request_party(rid) then raise exception 'not a party to this request'; end if;
+  if r.buyer_id = me then
+    insert into public.blocks (blocker_id, blocked_id)
+    select me, m.user_id from public.farm_members m where m.farm_id = r.farm_id and m.user_id <> me
+    on conflict do nothing;
+  else
+    insert into public.blocks (blocker_id, blocked_id) values (me, r.buyer_id) on conflict do nothing;
+  end if;
+end $$;
+revoke execute on function public.block_request_party(uuid) from public, anon;
+grant execute on function public.block_request_party(uuid) to authenticated;
