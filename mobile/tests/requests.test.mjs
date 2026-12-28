@@ -1,17 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {actionsFor,fulfilmentsFor,requestProblem,navigationLinks,isOpen,messageTime} from '../src/lib/requests.ts';
+import {actionsFor,fulfilmentsFor,requestProblem,quantityProblem,isOpen,messageTime,splitBasket,requestTotal} from '../src/lib/requests.ts';
 
 const statuses=(s,r)=>actionsFor(s,r).map(a=>a.status);
 
-test('sellers answer, buyers can only cancel open requests',()=>{
+test('sellers answer or propose; only the buyer accepts a proposed change',()=>{
   assert.deepEqual(statuses('pending','seller'),['accepted','changed','declined']);
-  assert.deepEqual(statuses('changed','seller'),['accepted','declined']);
+  assert.deepEqual(statuses('changed','seller'),[]);
   assert.deepEqual(statuses('accepted','seller'),['completed']);
-  assert.deepEqual(statuses('cancelled','seller'),[]);
+  assert.deepEqual(statuses('expired','seller'),[]);
+  assert.deepEqual(statuses('changed','buyer'),['accepted','pending','cancelled']);
   assert.deepEqual(statuses('pending','buyer'),['cancelled']);
   assert.deepEqual(statuses('completed','buyer'),[]);
-  assert.equal(isOpen('declined'),false);
+  assert.equal(isOpen('expired'),false);
+});
+
+test('a basket from several farms becomes one request per farm',()=>{
+  const parts=splitBasket([
+    {listingId:'a',farmId:'f1',quantity:1},{listingId:'b',farmId:'f2',quantity:2},{listingId:'c',farmId:'f1',quantity:3}]);
+  assert.deepEqual(parts.map(p=>[p.farmId,p.items.map(i=>i.listingId)]),[['f1',['a','c']],['f2',['b']]]);
+});
+
+test('totals use the agreed price, or the proposal when asked',()=>{
+  const items=[{quantity:3,price_cents:280,proposed_quantity:null,proposed_price_cents:null},
+    {quantity:2,price_cents:150,proposed_quantity:0,proposed_price_cents:null}];
+  assert.equal(requestTotal(items),1140);
+  assert.equal(requestTotal(items,true),840);
 });
 
 test('only offered ways of receiving produce are listed',()=>{
@@ -20,18 +34,13 @@ test('only offered ways of receiving produce are listed',()=>{
   assert.deepEqual(fulfilmentsFor({offers_pickup:false}),['pickup']);
 });
 
-test('request form respects the listing minimum',()=>{
-  const f={quantity:'2',fulfilment:'pickup',time:'',note:''};
-  assert.equal(requestProblem(f,1),null);
-  assert.match(requestProblem({...f,quantity:'5'},10),/Минималното количество е 10/);
-  assert.match(requestProblem({...f,quantity:''},1),/количество/);
-  assert.equal(requestProblem({...f,quantity:'1,5'},1),null);
-});
-
-test('navigation opens Google Maps and Waze at the farm',()=>{
-  const l=navigationLinks(43.08,25.62);
-  assert.match(l.google,/destination=43.08,25.62/);
-  assert.match(l.waze,/ll=43.08,25.62&navigate=yes/);
+test('quantities respect the listing minimum',()=>{
+  assert.equal(quantityProblem('2',1),null);
+  assert.match(quantityProblem('5',10),/Минималното количество е 10/);
+  assert.match(quantityProblem('',1),/количество/);
+  assert.equal(quantityProblem('1,5',1),null);
+  assert.equal(requestProblem({fulfilment:'pickup',time:'',note:''}),null);
+  assert.match(requestProblem({fulfilment:'pickup',time:'',note:'x'.repeat(501)}),/500/);
 });
 
 test('message times read naturally',()=>{

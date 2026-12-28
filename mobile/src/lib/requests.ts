@@ -1,12 +1,12 @@
 // Request rules shared by the buyer and seller screens. Pure functions, so they are easy to test.
 
-export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'changed' | 'completed' | 'cancelled';
+export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'changed' | 'completed' | 'cancelled' | 'expired';
 export type Fulfilment = 'pickup' | 'market' | 'delivery';
 export type Role = 'buyer' | 'seller';
 
 export const statusNames: Record<RequestStatus, string> = {
   pending: 'Чака отговор', accepted: 'Приета', declined: 'Отказана',
-  changed: 'Предложена промяна', completed: 'Завършена', cancelled: 'Отменена',
+  changed: 'Предложена промяна', completed: 'Завършена', cancelled: 'Отменена', expired: 'Изтекла',
 };
 export const fulfilmentNames: Record<Fulfilment, string> = {
   pickup: 'Вземане от фермата', market: 'На пазара', delivery: 'Доставка',
@@ -16,26 +16,45 @@ export const MAX_MESSAGE = 2000;
 
 // A request is open while either side can still act on it; closed requests keep their chat read-only.
 export const isOpen = (s: RequestStatus) => s === 'pending' || s === 'changed' || s === 'accepted';
+export const RESPONSE_HOURS = 72;
 
 export type RequestAction = { status: RequestStatus; label: string; tone: 'primary' | 'plain' | 'danger' };
 
-// What each side may do next. The database also blocks buyers from anything but cancelling.
+// What each side may do next. The database enforces the same rules (guard_request).
+// The seller proposes a change; only the buyer accepts it (or declines it, back to waiting).
 export function actionsFor(status: RequestStatus, role: Role): RequestAction[] {
-  if (role === 'buyer') return isOpen(status) ? [{ status: 'cancelled', label: 'Отмени заявката', tone: 'danger' }] : [];
+  if (role === 'buyer') {
+    if (status === 'changed') return [
+      { status: 'accepted', label: 'Приеми промяната', tone: 'primary' },
+      { status: 'pending', label: 'Откажи промяната', tone: 'plain' },
+      { status: 'cancelled', label: 'Отмени заявката', tone: 'danger' },
+    ];
+    return status === 'pending' || status === 'accepted' ? [{ status: 'cancelled', label: 'Отмени заявката', tone: 'danger' }] : [];
+  }
   switch (status) {
     case 'pending': return [
       { status: 'accepted', label: 'Приеми', tone: 'primary' },
       { status: 'changed', label: 'Предложи промяна', tone: 'plain' },
       { status: 'declined', label: 'Откажи', tone: 'danger' },
     ];
-    case 'changed': return [
-      { status: 'accepted', label: 'Приеми', tone: 'primary' },
-      { status: 'declined', label: 'Откажи', tone: 'danger' },
-    ];
     case 'accepted': return [{ status: 'completed', label: 'Отбележи като завършена', tone: 'primary' }];
     default: return [];
   }
 }
+
+export type BasketLine = { listingId: string; farmId: string; quantity: number };
+
+// A basket with products from several farms is sent as one request per farm.
+export function splitBasket(lines: BasketLine[]) {
+  const byFarm = new Map<string, BasketLine[]>();
+  for (const l of lines) byFarm.set(l.farmId, [...(byFarm.get(l.farmId) ?? []), l]);
+  return [...byFarm.entries()].map(([farmId, items]) => ({ farmId, items }));
+}
+
+export type Item = { quantity: number; price_cents: number; proposed_quantity: number | null; proposed_price_cents: number | null };
+export const itemTotal = (i: Item, proposed = false) =>
+  Math.round((proposed ? i.proposed_quantity ?? i.quantity : i.quantity) * (proposed ? i.proposed_price_cents ?? i.price_cents : i.price_cents));
+export const requestTotal = (items: Item[], proposed = false) => items.reduce((sum, i) => sum + itemTotal(i, proposed), 0);
 
 // Ways to receive the produce that the farm actually offers.
 export function fulfilmentsFor(farm: { offers_pickup?: boolean; offers_delivery?: boolean; market_note?: string | null }): Fulfilment[] {
@@ -46,24 +65,20 @@ export function fulfilmentsFor(farm: { offers_pickup?: boolean; offers_delivery?
   return out.length ? out : ['pickup'];
 }
 
-export type RequestForm = { quantity: string; fulfilment: Fulfilment; time: string; note: string };
+export type RequestForm = { fulfilment: Fulfilment; time: string; note: string };
 
-export function requestProblem(f: RequestForm, minimum: number): string | null {
-  const q = Number(f.quantity.replace(',', '.'));
+export function quantityProblem(text: string, minimum: number): string | null {
+  const q = Number(text.replace(',', '.'));
   if (!(q > 0)) return 'Въведи количество.';
   if (q < minimum) return `Минималното количество е ${minimum}.`;
   if (q > 100000) return 'Количеството е твърде голямо.';
-  if (f.time.length > 120) return 'Удобното време е до 120 знака.';
-  if (f.note.length > MAX_NOTE) return `Бележката е до ${MAX_NOTE} знака.`;
   return null;
 }
 
-// Links that open turn-by-turn navigation to the farm once the request is accepted.
-export function navigationLinks(lat: number, lng: number) {
-  return {
-    google: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
-    waze: `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-  };
+export function requestProblem(f: RequestForm): string | null {
+  if (f.time.length > 120) return 'Удобното време е до 120 знака.';
+  if (f.note.length > MAX_NOTE) return `Бележката е до ${MAX_NOTE} знака.`;
+  return null;
 }
 
 // "14:05" today, "вчера 14:05", otherwise "12.12 14:05".

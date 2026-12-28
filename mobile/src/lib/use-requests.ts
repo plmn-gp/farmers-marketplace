@@ -5,17 +5,20 @@ import { supabase } from './supabase';
 
 export type RequestRow = {
   id: string; listing_id: string; farm_id: string; buyer_id: string;
-  quantity: number; fulfilment: Fulfilment; preferred_time: string | null; note: string | null;
+  fulfilment: Fulfilment; preferred_time: string | null; proposed_time: string | null; note: string | null;
   status: RequestStatus; created_at: string; updated_at: string;
-  listing: { title: string; unit: string; price_cents: number } | null;
+  items: RequestItem[];
   farm: { name: string; settlement: string } | null;
   buyer: { full_name: string | null } | null;
 };
+export type RequestItem = {
+  id: string; listing_id: string | null; title: string; unit: string; price_cents: number; quantity: number;
+  proposed_quantity: number | null; proposed_price_cents: number | null; sort: number;
+};
 export type MessageRow = { id: number; request_id: string; sender_id: string; body: string; created_at: string };
-export type Contact = { exact_address: string | null; lng: number | null; lat: number | null; phone: string | null };
 
-const requestColumns = 'id,listing_id,farm_id,buyer_id,quantity,fulfilment,preferred_time,note,status,created_at,updated_at,'
-  + 'listing:listings(title,unit,price_cents),farm:farms(name,settlement)';
+const requestColumns = 'id,listing_id,farm_id,buyer_id,fulfilment,preferred_time,proposed_time,note,status,created_at,updated_at,'
+  + 'items:request_items(id,listing_id,title,unit,price_cents,quantity,proposed_quantity,proposed_price_cents,sort),farm:farms(name,settlement)';
 
 // Every request the person can see: ones they sent and ones for farms they belong to.
 // Row-level security already limits the rows; the screen splits them into Купувам and Продавам.
@@ -33,12 +36,17 @@ export function useRequests(userId: string | undefined) {
       const ids = [...new Set(rows.map((r) => r.buyer_id))];
       const { data: people } = ids.length ? await supabase!.from('profiles').select('id,full_name').in('id', ids) : { data: [] };
       const names = new Map((people ?? []).map((p: { id: string; full_name: string | null }) => [p.id, p.full_name]));
-      for (const r of rows) r.buyer = { full_name: names.get(r.buyer_id) ?? null };
+      for (const r of rows) {
+        r.buyer = { full_name: names.get(r.buyer_id) ?? null };
+        r.items = [...(r.items ?? [])].map((i) => ({ ...i, quantity: Number(i.quantity),
+          proposed_quantity: i.proposed_quantity === null ? null : Number(i.proposed_quantity) })).sort((a, b) => a.sort - b.sort);
+      }
       if (!cancelled) setState({ userId, rows, error: error?.message ?? '' });
     })();
     // Status changes and new requests arrive live; RLS decides which ones this user receives.
     const channel = supabase.channel(`requests-${userId}-${version}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => reload())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'request_items' }, () => reload())
       .subscribe();
     return () => { cancelled = true; supabase!.removeChannel(channel); };
   }, [userId, version, reload]);
@@ -75,19 +83,24 @@ export async function setStatus(requestId: string, status: RequestStatus) {
   return supabase!.from('requests').update({ status }).eq('id', requestId);
 }
 
+// Sends one request per farm; prices, names and the farm are filled in by the database.
 export async function sendRequest(input: {
-  listingId: string; buyerId: string; quantity: number; fulfilment: Fulfilment; time: string; note: string;
+  items: { listingId: string; quantity: number }[]; fulfilment: Fulfilment; time: string; note: string;
 }) {
-  // farm_id and status are set by the database trigger from the listing.
-  return supabase!.from('requests').insert({
-    listing_id: input.listingId, buyer_id: input.buyerId,
-    quantity: input.quantity, fulfilment: input.fulfilment,
-    preferred_time: input.time.trim() || null, note: input.note.trim() || null,
-  }).select('id').single();
+  return supabase!.rpc('send_request', {
+    items: input.items.map((i) => ({ listing_id: i.listingId, quantity: i.quantity })),
+    fulfilment: input.fulfilment, preferred_time: input.time, note: input.note,
+  });
 }
 
-// The exact address and phone come back only after the seller accepts (or for the farm's own members).
-export async function farmContact(farmId: string): Promise<Contact | null> {
-  const { data } = await supabase!.rpc('farm_contact', { fid: farmId });
-  return (data as Contact[] | null)?.[0] ?? null;
+// The seller's proposal: new quantities (0 removes a product), prices and time, then the request waits on the buyer.
+export async function proposeChange(requestId: string,
+  lines: { itemId: string; quantity: number | null; priceCents: number | null }[], time: string | null) {
+  for (const l of lines) {
+    const { error } = await supabase!.from('request_items')
+      .update({ proposed_quantity: l.quantity, proposed_price_cents: l.priceCents }).eq('id', l.itemId);
+    if (error) return { error };
+  }
+  return supabase!.from('requests').update({ status: 'changed', proposed_time: time }).eq('id', requestId);
 }
+

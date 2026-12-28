@@ -201,7 +201,7 @@ function FarmSetup({ created }: { created: () => void }) {
     const { error: privateFailed } = await supabase!.from('farm_private').insert({
       farm_id: data.id, exact_address: form.address.trim() || null,
       exact_point: form.exactPoint ? ewkt(form.exactPoint) : null,
-      phone: form.phone.trim() || null, show_phone: form.showPhone,
+      phone: form.phone.trim() || null,
     });
     setBusy(false);
     if (privateFailed) { setError('Фермата е създадена, но адресът не се запази. Опитай пак от настройките.'); }
@@ -214,7 +214,7 @@ function FarmSetup({ created }: { created: () => void }) {
       <TextInput value={form[key]} onChangeText={(v) => set(key, v)} style={s.input} placeholderTextColor={c.muted}
         accessibilityLabel={label} editable={!busy} {...extra}/>
     </View>;
-  const toggle = (label: string, key: 'offersPickup' | 'offersDelivery' | 'showPhone') =>
+  const toggle = (label: string, key: 'offersPickup' | 'offersDelivery') =>
     <View style={s.toggle}>
       <Text style={[s.body, { flex: 1 }]}>{label}</Text>
       <Switch value={form[key]} onValueChange={(v) => set(key, v)} trackColor={{ true: c.green }} accessibilityLabel={label}/>
@@ -261,10 +261,9 @@ function FarmSetup({ created }: { created: () => void }) {
     {input('Пазар или сергия (по желание)', 'marketNote', { placeholder: 'напр. Пазар Търново, събота 8–12' })}
 
     <Text style={s.label}>Скрити данни</Text>
-    <Text style={s.muted}>Виждат се само от купувач, чиято заявка си приел.</Text>
+    <Text style={s.muted}>Виждат се само от теб и екипа на приложението, за проверка. Приложението не ги показва на купувачи: ти решаваш какво да споделиш в чата.</Text>
     {input('Точен адрес (по желание)', 'address')}
     {input('Телефон (по желание)', 'phone', { keyboardType: 'phone-pad', autoComplete: 'tel' })}
-    {toggle('Показвай телефона след приета заявка', 'showPhone')}
 
     {!!error && <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text>}
     <Pressable accessibilityRole="button" style={[s.primary, busy && { opacity: 0.7 }]} disabled={busy} onPress={submit}>

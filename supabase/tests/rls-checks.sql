@@ -73,15 +73,21 @@ set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 select pg_temp.check('stranger sees no requests', (select count(*) from public.requests) = 0);
 select pg_temp.check('stranger sees no messages', (select count(*) from public.request_messages) = 0);
 
--- Seller accepts; buyer now gets the address but not the hidden phone
+-- Seller accepts; the app still never gives the buyer the exact address (the seller shares a place in the chat)
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 select pg_temp.check('seller sees the message', (select count(*) from public.request_messages) = 1);
 update public.requests set status = 'accepted' where id = '66666666-6666-4666-8666-666666666666';
-set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
-select pg_temp.check('accepted buyer gets the exact address',
+select pg_temp.check('the farm sees its own contact details',
   (select exact_address from public.farm_contact('44444444-4444-4444-8444-444444444444')) = 'ул. Тестова 1');
-select pg_temp.check('hidden phone stays hidden',
-  (select phone from public.farm_contact('44444444-4444-4444-8444-444444444444')) is null);
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+select pg_temp.check('accepted buyer gets no exact address',
+  (select count(*) from public.farm_contact('44444444-4444-4444-8444-444444444444')) = 0);
+do $$ begin
+  update public.requests set note = 'по-евтино' where id = '66666666-6666-4666-8666-666666666666';
+  raise exception 'FAIL: buyer edited a sent request';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
 select pg_temp.check('buyer still cannot read farm_private directly', (select count(*) from public.farm_private) = 0);
 reset role;
 
@@ -102,7 +108,67 @@ select pg_temp.check('accepting makes the invitee a member', private.is_farm_mem
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 select pg_temp.check('stranger sees no invites or notifications',
   (select count(*) from public.farm_invites) = 0 and (select count(*) from public.notifications) = 0);
+
+-- Baskets: one request with several products, prices copied from the listings
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+insert into public.listings (id, farm_id, category_id, title, price_cents, unit, min_quantity)
+  values ('88888888-8888-4888-8888-888888888888', '44444444-4444-4444-8444-444444444444', 1, 'Краставици', 150, 'кг', 2);
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+do $$ begin
+  perform public.send_request('[{"listing_id":"88888888-8888-4888-8888-888888888888","quantity":1}]', 'pickup');
+  raise exception 'FAIL: quantity below the minimum was accepted';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+create temp table basket as select public.send_request(
+  '[{"listing_id":"55555555-5555-4555-8555-555555555555","quantity":3},{"listing_id":"88888888-8888-4888-8888-888888888888","quantity":2}]',
+  'market', 'събота', 'за салата') as id;
+select pg_temp.check('a basket becomes one request with two products',
+  (select count(*) from public.request_items where request_id = (select id from basket)) = 2);
+select pg_temp.check('prices are copied from the listings',
+  (select sum(price_cents * quantity) from public.request_items where request_id = (select id from basket)) = 280 * 3 + 150 * 2);
+do $$ begin
+  update public.request_items set proposed_quantity = 1 where request_id = (select id from basket);
+  if exists (select 1 from public.request_items where proposed_quantity is not null) then
+    raise exception 'FAIL: buyer proposed a change';
+  end if;
+end $$;
+
+-- The seller proposes dropping the cucumbers; the buyer declines, then the seller asks again and the buyer accepts
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+update public.request_items set proposed_quantity = 0
+  where request_id = (select id from basket) and listing_id = '88888888-8888-4888-8888-888888888888';
+update public.requests set status = 'changed' where id = (select id from basket);
+do $$ begin
+  update public.requests set status = 'accepted' where id = (select id from basket);
+  raise exception 'FAIL: seller accepted their own proposal';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+select pg_temp.check('buyer was told about the proposal',
+  exists (select 1 from public.notifications where title = 'Производителят предлага промяна'));
+update public.requests set status = 'pending' where id = (select id from basket);
+select pg_temp.check('declining keeps both products and clears the proposal',
+  (select count(*) from public.request_items where request_id = (select id from basket) and proposed_quantity is null) = 2);
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+update public.request_items set proposed_quantity = 0
+  where request_id = (select id from basket) and listing_id = '88888888-8888-4888-8888-888888888888';
+update public.requests set status = 'changed', proposed_time = 'неделя' where id = (select id from basket);
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+update public.requests set status = 'accepted' where id = (select id from basket);
+select pg_temp.check('accepting applies the proposal',
+  (select count(*) from public.request_items where request_id = (select id from basket)) = 1
+  and (select preferred_time from public.requests where id = (select id from basket)) = 'неделя');
 reset role;
+
+-- Unanswered requests get a reminder after 24 hours and expire after 72
+alter table public.requests disable trigger requests_guard;
+update public.requests set status = 'pending', created_at = now() - interval '73 hours' where id = (select id from basket);
+alter table public.requests enable trigger requests_guard;
+select private.remind_and_expire_requests();
+select pg_temp.check('old unanswered request expired',
+  (select status from public.requests where id = (select id from basket)) = 'expired');
 
 -- Stale listings drop out of public view
 update public.listings set availability = 'available' where id = '55555555-5555-4555-8555-555555555555';
