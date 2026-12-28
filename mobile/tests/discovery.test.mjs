@@ -92,3 +92,11 @@ test('diagonally overlapping seller buttons cluster until zoom separates them', 
   assert.equal(groupSellers(pair,10).length,1);
   assert.equal(groupSellers(pair,11).length,2);
 });
+
+test('farms in the same settlement are listed together instead of zooming forever',async()=>{
+  const {samePlace,placeBounds}=await import('../src/lib/discovery.ts');
+  assert.equal(samePlace([{coordinates:[25.66652,43.09815]},{coordinates:[25.66652,43.09815]}]),true);
+  assert.equal(samePlace([{coordinates:[25.66652,43.09815]},{coordinates:[25.6172,43.0757]}]),false);
+  const [x1,y1,x2,y2]=placeBounds([25.66652,43.09815]);
+  assert.ok(x1<25.66652&&25.66652<x2&&y1<43.09815&&43.09815<y2);
+});

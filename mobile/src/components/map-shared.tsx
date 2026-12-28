@@ -7,7 +7,7 @@ import { provinceBounds, regions } from '../data/regions';
 import { anchors } from '../data/anchors';
 import context from '../data/balkan-context.json';
 import { color, font } from '../theme';
-import { groupSellers, radialBounds, sellerCount, type Bounds, type Point, type Scope } from '../lib/discovery';
+import { groupSellers, placeBounds, radialBounds, samePlace, sellerCount, type Bounds, type Point, type Scope } from '../lib/discovery';
 import type { MapPanelProps } from './map-panel.types';
 
 // Natural Earth 1:50m countries and rivers, 1:10m roads. Local data, no tile requests.
@@ -53,11 +53,11 @@ export function buildPins(p:MapPanelProps,zoom:number,overviewZoom:number):Pin[]
     });
   }
   const pins:Pin[]=groupSellers(p.farmers,zoom).map(({center,members})=>{
-    const f=members[0], multi=members.length>1;
-    return { id:'seller-'+f.id, point:center, caption:multi?undefined:f.location,
+    const f=members[0], multi=members.length>1, together=multi&&samePlace(members);
+    return { id:'seller-'+f.id, point:center, caption:multi&&!together?undefined:f.location,
       count:multi?members.length:undefined,selected:members.some(m=>m.id===p.selectedId),
-      label:multi?sellerCount(members.length):f.name+', '+f.location,
-      cluster:multi,press:()=>p.onSelectFarmer(f.id) };
+      label:multi?sellerCount(members.length)+(together?', '+f.location:''):f.name+', '+f.location,
+      cluster:multi&&!together,press:together?()=>p.onSearch(placeBounds(f.coordinates)):()=>p.onSelectFarmer(f.id) };
   });
   if(p.scope.kind==='near')pins.unshift({id:'center',label:p.scope.name,point:p.scope.center,center:true});
   return pins;

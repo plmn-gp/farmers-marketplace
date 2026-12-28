@@ -1,17 +1,16 @@
 // The Добави tab: sign in, then "Започни да продаваш" creates a farm the person owns.
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import { Pressable } from './touch';
 import { LocateFixed } from './icons';
 import { AccountPanel } from './account';
-import { anchors } from '../data/anchors';
 import { provinces, regions } from '../data/regions';
 import { authMessage } from '../lib/auth';
 import { money } from '../lib/catalogue';
 import { availabilityNames, emptyListing, type Availability } from '../lib/listing';
 import { ListingEditor, type EditableListing } from './listing-editor';
-import { contactProblem, emptyFarm, ewkt, farmProblem, provinceAt, publicPoint, type FarmForm, type Sales } from '../lib/seller';
+import { contactProblem, emptyFarm, ewkt, farmProblem, provinceAt, settlementLabel, type FarmForm, type Sales, type Settlement } from '../lib/seller';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
@@ -212,26 +211,28 @@ function FarmSetup({ created }: { created: () => void }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [pickRegion, setPickRegion] = useState(false);
+  const [query, setQuery] = useState('');
+  const [options, setOptions] = useState<Settlement[]>([]);
   const set = <K extends keyof FarmForm>(key: K, value: FarmForm[K]) => { setForm((f) => ({ ...f, [key]: value })); setError(''); };
 
   async function locate() {
     setLocating(true); setError('');
     try {
       if (Platform.OS !== 'web' && !requireOptionalNativeModule('ExpoLocation')) {
-        setError('GPS не е наличен в тази версия. Избери областта ръчно.'); return;
+        setError('GPS не е наличен в тази версия. Потърси селото по име.'); return;
       }
       const Location = await import('expo-location');
       const permission = await Location.requestForegroundPermissionsAsync();
-      if (!permission.granted) { setError('Нямаме достъп до местоположението. Избери областта ръчно.'); return; }
+      if (!permission.granted) { setError('Нямаме достъп до местоположението. Потърси селото по име.'); return; }
       const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       const point: [number, number] = [coords.longitude, coords.latitude];
-      const code = provinceAt(point, provinces.features as any);
-      if (!code) { setError('Местоположението ти е извън България. Избери областта ръчно.'); return; }
-      setForm((f) => ({ ...f, exactPoint: point, regionCode: code }));
-      setPickRegion(false);
+      if (!provinceAt(point, provinces.features as any)) { setError('Местоположението ти е извън България. Потърси селото по име.'); return; }
+      // The exact point stays private; it only suggests the nearest settlements, and the seller confirms one.
+      setForm((f) => ({ ...f, exactPoint: point }));
+      const { data } = await supabase!.rpc('nearest_settlements', { lng: point[0], lat: point[1] });
+      setOptions((data ?? []) as Settlement[]);
     } catch {
-      setError('Не успяхме да определим местоположението. Избери областта ръчно.');
+      setError('Не успяхме да определим местоположението. Потърси селото по име.');
     } finally {
       setLocating(false);
     }
@@ -241,11 +242,11 @@ function FarmSetup({ created }: { created: () => void }) {
     const problem = farmProblem(form);
     if (problem) { setError(problem); return; }
     setBusy(true); setError('');
-    // Without GPS the pin sits at the province's display point until the seller adds a location.
-    const pin = form.exactPoint ? publicPoint(form.exactPoint) : anchors[form.regionCode!];
+    // The server puts the farm at the centre of the chosen settlement.
+    const place = form.settlement!;
     const { data, error: failed } = await supabase!.from('farms').insert({
-      name: form.name.trim(), settlement: form.settlement.trim(), description: form.description.trim(),
-      region_code: form.regionCode, public_point: ewkt(pin), sales: form.sales,
+      name: form.name.trim(), settlement: place.name, settlement_id: place.id, description: form.description.trim(),
+      region_code: place.region_code, sales: form.sales,
       offers_pickup: form.offersPickup, offers_delivery: form.offersDelivery,
       delivery_radius_km: form.offersDelivery ? Number(form.deliveryKm) : null,
       market_note: form.marketNote.trim() || null,
@@ -261,7 +262,13 @@ function FarmSetup({ created }: { created: () => void }) {
     created();
   }
 
-  const input = (label: string, key: 'name' | 'settlement' | 'description' | 'marketNote' | 'address' | 'phone' | 'deliveryKm', extra: object = {}) =>
+  async function search(text: string) {
+    setQuery(text); setError('');
+    if (text.trim().length < 2) { setOptions([]); return; }
+    const { data } = await supabase!.rpc('search_settlements', { q: text });
+    setOptions((data ?? []) as Settlement[]);
+  }
+  const input = (label: string, key: 'name' | 'description' | 'marketNote' | 'address' | 'phone' | 'deliveryKm', extra: object = {}) =>
     <View style={s.field}>
       <Text style={s.label}>{label}</Text>
       <TextInput value={form[key]} onChangeText={(v) => set(key, v)} style={s.input} placeholderTextColor={c.muted}
@@ -278,26 +285,26 @@ function FarmSetup({ created }: { created: () => void }) {
     <Text style={s.body}>Разкажи за стопанството си. Купувачите виждат само селото и приблизителна точка на картата.</Text>
 
     {input('Име на фермата', 'name', { placeholder: 'напр. Ферма Златна нива' })}
-    {input('Населено място', 'settlement', { placeholder: 'напр. Арбанаси' })}
     {input('Кратко описание (по желание)', 'description', { multiline: true, style: [s.input, s.multiline] })}
 
-    <Text style={s.label}>Местоположение</Text>
-    <Pressable accessibilityRole="button" style={s.gps} disabled={locating} onPress={locate}>
-      <LocateFixed size={19} color={c.white}/><Text style={s.gpsText}>{locating ? 'Търсене…' : 'Използвай местоположението ми'}</Text>
-    </Pressable>
-    {!!form.regionCode && <Text style={s.note}>
-      {form.exactPoint ? 'Местоположението е записано. ' : ''}Област {regionName(form.regionCode)}.
-    </Text>}
-    <Pressable accessibilityRole="button" style={s.row} onPress={() => setPickRegion((v) => !v)}>
-      <Text style={s.link}>{pickRegion ? 'Скрий областите' : 'Избери областта ръчно'}</Text>
-    </Pressable>
-    {pickRegion && <View style={s.regions}>
-      {regions.map((r) => <Pressable key={r.code} accessibilityRole="radio" accessibilityState={{ checked: form.regionCode === r.code }}
-        style={[s.region, form.regionCode === r.code && s.selected]}
-        onPress={() => { setForm((f) => ({ ...f, regionCode: r.code, exactPoint: null })); setPickRegion(false); setError(''); }}>
-        <Text style={s.body}>{r.name}</Text>
+    <Text style={s.label}>Населено място</Text>
+    {form.settlement ? <View style={s.row}>
+      <Text style={[s.body, { flex: 1 }]}>{settlementLabel(form.settlement, regionName)}</Text>
+      <Pressable accessibilityRole="button" style={s.row} onPress={() => { set('settlement', null); setOptions([]); setQuery(''); }}>
+        <Text style={s.link}>Смени</Text></Pressable>
+    </View> : <>
+      <TextInput value={query} onChangeText={search} style={s.input} placeholder="Започни да пишеш, напр. Арбанаси" placeholderTextColor={c.muted}
+        accessibilityLabel="Населено място" editable={!busy}/>
+      <Pressable accessibilityRole="button" style={s.gps} disabled={locating} onPress={locate}>
+        <LocateFixed size={19} color={c.white}/><Text style={s.gpsText}>{locating ? 'Търсене…' : 'Предложи по местоположението ми'}</Text>
+      </Pressable>
+      {options.map((o) => <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: false }} style={s.region}
+        onPress={() => { set('settlement', o); setOptions([]); }}>
+        <Text style={s.body}>{settlementLabel(o, regionName)}</Text>
       </Pressable>)}
-    </View>}
+    </>}
+    <Text style={s.muted}>На картата фермата стои в центъра на населеното място. Точният адрес не се показва на купувачите.</Text>
+    <Text style={s.muted} accessibilityRole="link" onPress={() => Linking.openURL('https://www.geonames.org')}>Списък на населените места: GeoNames, CC BY 4.0</Text>
 
     <Text style={s.label}>Как продаваш</Text>
     <View style={s.segments}>

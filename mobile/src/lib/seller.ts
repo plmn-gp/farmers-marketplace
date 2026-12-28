@@ -2,21 +2,23 @@
 import type { Point } from './discovery';
 
 export type Sales = 'retail' | 'wholesale' | 'both';
+// A settlement from the server's list (GeoNames). Its centre is the farm's only public point.
+export type Settlement = { id: number; name: string; municipality: string; region_code: string; is_town: boolean };
+
 export type FarmForm = {
-  name: string; settlement: string; description: string; sales: Sales;
+  name: string; settlement: Settlement | null; description: string; sales: Sales;
   offersPickup: boolean; offersDelivery: boolean; deliveryKm: string; marketNote: string;
-  regionCode: string | null; exactPoint: Point | null; address: string; phone: string;
+  exactPoint: Point | null; address: string; phone: string;
 };
 
 export const emptyFarm: FarmForm = {
-  name: '', settlement: '', description: '', sales: 'retail', offersPickup: true, offersDelivery: false,
-  deliveryKm: '10', marketNote: '', regionCode: null, exactPoint: null, address: '', phone: '',
+  name: '', settlement: null, description: '', sales: 'retail', offersPickup: true, offersDelivery: false,
+  deliveryKm: '10', marketNote: '', exactPoint: null, address: '', phone: '',
 };
 
 export function farmProblem(f: FarmForm): string | null {
   if (f.name.trim().length < 2) return 'Въведи име на фермата.';
-  if (f.settlement.trim().length < 2) return 'Въведи населеното място.';
-  if (!f.regionCode) return 'Избери област или използвай местоположението си.';
+  if (!f.settlement) return 'Избери населеното място от списъка.';
   if (!f.offersPickup && !f.offersDelivery && !f.marketNote.trim()) return 'Избери поне един начин за вземане на продукцията.';
   if (f.offersDelivery && !(Number(f.deliveryKm) >= 1 && Number(f.deliveryKm) <= 200)) return 'Радиусът за доставка е от 1 до 200 км.';
   return contactProblem(f.address, f.phone);
@@ -30,9 +32,11 @@ export function contactProblem(address: string, phone: string): string | null {
   return null;
 }
 
-// The public map point is rounded to about 1 km so nobody can find the house from the pin.
-export function publicPoint([lng, lat]: Point): Point {
-  return [Math.round(lng * 100) / 100, Math.round(lat * 100) / 100];
+// Same-named villages are told apart by municipality and province.
+export function settlementLabel(s: Settlement, provinceName: (code: string) => string): string {
+  const province = provinceName(s.region_code);
+  const parts = [s.municipality && s.municipality !== s.name ? `общ. ${s.municipality}` : '', province ? `обл. ${province}` : ''].filter(Boolean);
+  return parts.length ? `${s.name} · ${parts.join(', ')}` : s.name;
 }
 
 export const ewkt = ([lng, lat]: Point) => `SRID=4326;POINT(${lng} ${lat})`;

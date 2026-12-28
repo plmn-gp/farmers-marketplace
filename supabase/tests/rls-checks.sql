@@ -36,13 +36,31 @@ reset role;
 -- Seller creates a farm and becomes its owner
 set role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
-insert into public.farms (id, name, settlement, region_code, public_point)
-  values ('44444444-4444-4444-8444-444444444444', 'Ферма на Мария', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)');
+do $$ begin
+  insert into public.farms (name, settlement, region_code, public_point) values ('Без село', 'Някъде', 'BG-04', 'SRID=4326;POINT(25.6612 43.1004)');
+  raise exception 'FAIL: a farm was created without choosing a settlement';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+-- The phone sends a precise point; the server replaces it with the centre of Арбанаси.
+insert into public.farms (id, name, settlement, region_code, public_point, settlement_id)
+  values ('44444444-4444-4444-8444-444444444444', 'Ферма на Мария', 'x', 'BG-01', 'SRID=4326;POINT(25.6612 43.1004)', 733643);
+select pg_temp.check('the public point is the settlement centre, set by the server',
+  (select extensions.st_equals(public_point::extensions.geometry, 'SRID=4326;POINT(25.66652 43.09815)'::extensions.geometry)
+     and settlement = 'Арбанаси' and region_code = 'BG-04'
+   from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+do $$ begin
+  update public.farms set public_point = 'SRID=4326;POINT(25.6612 43.1004)' where id = '44444444-4444-4444-8444-444444444444';
+  if not (select extensions.st_equals(public_point::extensions.geometry, 'SRID=4326;POINT(25.66652 43.09815)'::extensions.geometry)
+          from public.farms where id = '44444444-4444-4444-8444-444444444444') then
+    raise exception 'FAIL: a member moved the public point off the settlement';
+  end if;
+end $$;
 select pg_temp.check('creator is owner', private.is_farm_owner('44444444-4444-4444-8444-444444444444'));
 insert into public.farm_private (farm_id, exact_address, exact_point, phone)
   values ('44444444-4444-4444-8444-444444444444', 'ул. Тестова 1', 'SRID=4326;POINT(25.6612 43.1004)', '+359 88 000 0000');
-insert into public.farms (id, name, settlement, region_code, public_point)
-  values ('77777777-7777-4777-8777-777777777777', 'Ферма без адрес', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)');
+insert into public.farms (id, name, settlement, region_code, public_point, settlement_id)
+  values ('77777777-7777-4777-8777-777777777777', 'Ферма без адрес', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)', 733643);
 insert into public.listings (id, farm_id, category_id, title, price_cents, unit)
   values ('55555555-5555-4555-8555-555555555555', '44444444-4444-4444-8444-444444444444', 1, 'Домати от Арбанаси', 280, 'кг');
 do $$ begin

@@ -72,3 +72,13 @@ export function groupSellers(sellers: Farmer[], zoom: number) {
   }
   return groups;
 }
+
+// Farms share a point when they are in the same settlement; zooming in never separates them,
+// so the map lists them instead.
+export function samePlace(members: { coordinates: Point }[]): boolean {
+  const [x, y] = members[0].coordinates;
+  return members.every((m) => Math.abs(m.coordinates[0] - x) < 1e-6 && Math.abs(m.coordinates[1] - y) < 1e-6);
+}
+export function placeBounds([x, y]: Point): Bounds {
+  return [x - 0.002, y - 0.002, x + 0.002, y + 0.002];
+}
