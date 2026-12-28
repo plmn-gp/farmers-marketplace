@@ -263,6 +263,37 @@ select pg_temp.check('stale listing hidden from guests',
   not exists (select 1 from public.search_listings() where listing_id = '55555555-5555-4555-8555-555555555555'));
 reset role;
 
+-- A seller may cancel an accepted request only with a reason
+set role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+do $$ begin
+  update public.requests set status = 'cancelled' where id = '66666666-6666-4666-8666-666666666666';
+  raise exception 'FAIL: seller cancelled an accepted request without a reason';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+update public.requests set status = 'cancelled', cancel_reason = 'Градушка унищожи реколтата'
+  where id = '66666666-6666-4666-8666-666666666666';
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+select pg_temp.check('the buyer sees why the farm cancelled',
+  exists (select 1 from public.notifications where title like 'Фермата отмени заявката: Градушка%'));
+
+-- An approved farm that changes its phone goes back for review and stays visible
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+update public.farm_private set phone = '0888 000 111' where farm_id = '44444444-4444-4444-8444-444444444444';
+do $$ begin
+  update public.farms set review_requested_at = null where id = '44444444-4444-4444-8444-444444444444';
+  raise exception 'FAIL: owner cleared their own review';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+select pg_temp.check('a farm waiting for a new review stays visible',
+  exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+reset role;
+select pg_temp.check('a changed phone asks for a new review',
+  (select review_requested_at from public.farms where id = '44444444-4444-4444-8444-444444444444') is not null);
+
 -- Deleting a listing keeps the requests and chats that mention it
 set role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';

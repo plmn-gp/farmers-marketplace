@@ -20,6 +20,8 @@ alter table public.farms add column approved_by uuid references auth.users on de
 -- Filled by the automatic address check (an Edge Function holding the Google key) before a person approves.
 alter table public.farms add column address_check text check (address_check in ('found', 'not_found', 'unclear'));
 alter table public.farms add column address_checked_at timestamptz;
+-- Set when an approved farm changes its address or phone: it stays visible while the team checks it again.
+alter table public.farms add column review_requested_at timestamptz;
 update public.farms set approved_at = now();
 
 create function private.guard_farm_approval() returns trigger
@@ -27,6 +29,11 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'INSERT' then
     new.approved_at := null; new.approved_by := null; new.address_check := null; new.address_checked_at := null;
+    new.review_requested_at := null;
+  elsif current_setting('app.farm_recheck', true) = 'on' then
+    null; -- set by private.recheck_farm below
+  elsif new.review_requested_at is distinct from old.review_requested_at and not private.is_team() and (select auth.uid()) is not null then
+    raise exception 'only the team clears a review';
   elsif (new.approved_at is distinct from old.approved_at or new.approved_by is distinct from old.approved_by)
         and not private.is_team() and (select auth.uid()) is not null then
     raise exception 'only the team approves farms';
@@ -62,7 +69,7 @@ language plpgsql security invoker set search_path = '' as $$
 begin
   if not private.is_team() then raise exception 'only the team approves farms'; end if;
   update public.farms set approved_at = case when approve then now() end,
-    approved_by = case when approve then (select auth.uid()) end where id = fid;
+    approved_by = case when approve then (select auth.uid()) end, review_requested_at = null where id = fid;
 end $$;
 revoke execute on function public.approve_farm(uuid, boolean) from public, anon;
 grant execute on function public.approve_farm(uuid, boolean) to authenticated;
@@ -149,3 +156,19 @@ begin
 end $$;
 revoke execute on function public.block_request_party(uuid) from public, anon;
 grant execute on function public.block_request_party(uuid) to authenticated;
+
+-- 5. An approved farm that changes its address or phone goes back to the team's list, still visible.
+create function private.recheck_farm() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.exact_address is distinct from old.exact_address or new.phone is distinct from old.phone then
+    perform set_config('app.farm_recheck', 'on', true);
+    update public.farms set review_requested_at = now(), address_check = null, address_checked_at = null
+    where id = new.farm_id and approved_at is not null;
+    perform set_config('app.farm_recheck', 'off', true);
+  end if;
+  return new;
+end $$;
+revoke execute on function private.recheck_farm() from public, anon, authenticated;
+create trigger farm_private_recheck after update on public.farm_private
+  for each row execute function private.recheck_farm();

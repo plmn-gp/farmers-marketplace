@@ -7,7 +7,7 @@ const statuses=(s,r)=>actionsFor(s,r).map(a=>a.status);
 test('sellers answer or propose; only the buyer accepts a proposed change',()=>{
   assert.deepEqual(statuses('pending','seller'),['accepted','changed','declined']);
   assert.deepEqual(statuses('changed','seller'),[]);
-  assert.deepEqual(statuses('accepted','seller'),['completed']);
+  assert.deepEqual(statuses('accepted','seller'),['completed','cancelled']);
   assert.deepEqual(statuses('expired','seller'),[]);
   assert.deepEqual(statuses('changed','buyer'),['accepted','pending','cancelled']);
   assert.deepEqual(statuses('pending','buyer'),['cancelled']);

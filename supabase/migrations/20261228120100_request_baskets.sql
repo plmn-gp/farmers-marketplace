@@ -28,6 +28,8 @@ alter table public.requests add constraint requests_listing_id_fkey
   foreign key (listing_id) references public.listings on delete set null;
 -- When the request started waiting on its current answer; reset when a proposal is made or declined.
 alter table public.requests add column waiting_since timestamptz not null default now();
+-- A seller may cancel an accepted request, but must say why; the buyer sees the reason.
+alter table public.requests add column cancel_reason text check (char_length(cancel_reason) between 3 and 300);
 alter table public.requests add column proposed_time text check (char_length(proposed_time) <= 120);
 alter table public.requests add column reminded_at timestamptz;
 
@@ -88,6 +90,7 @@ begin
     new.proposed_time := null;
     new.reminded_at := null;
     new.waiting_since := now();
+    new.cancel_reason := null;
     return new;
   end if;
   -- A deleted listing clears listing_id (on delete set null); nothing else may move a request.
@@ -106,14 +109,20 @@ begin
     new.updated_at := now();
     return new;
   end if;
+  if new.cancel_reason is distinct from old.cancel_reason and not (seller and not buyer and new.status = 'cancelled' and old.status = 'accepted') then
+    raise exception 'only a seller cancelling an accepted request gives a reason';
+  end if;
   if new.proposed_time is distinct from old.proposed_time and not (seller and old.status = 'pending') then
     raise exception 'only the seller proposes a time, while the request waits';
   end if;
   if new.status <> old.status then
     if seller and not buyer then
       if not ((old.status = 'pending' and new.status in ('accepted', 'declined', 'changed'))
-           or (old.status = 'accepted' and new.status = 'completed')) then
-        raise exception 'sellers accept, decline or propose a change while waiting, and complete accepted requests';
+           or (old.status = 'accepted' and new.status in ('completed', 'cancelled'))) then
+        raise exception 'sellers accept, decline or propose a change while waiting, and complete or cancel accepted requests';
+      end if;
+      if new.status = 'cancelled' and coalesce(char_length(trim(new.cancel_reason)), 0) < 3 then
+        raise exception 'a seller cancelling an accepted request must give a reason';
       end if;
       if new.status = 'changed' and not exists (
           select 1 from public.request_items i where i.request_id = old.id
@@ -202,12 +211,14 @@ begin
     return new;
   end if;
   if new.status = old.status then return new; end if;
-  to_buyer := new.status in ('accepted', 'declined', 'changed', 'completed', 'expired')
-    and not (old.status = 'changed' and new.status = 'accepted');
+  to_buyer := (new.status in ('accepted', 'declined', 'changed', 'completed', 'expired')
+    and not (old.status = 'changed' and new.status = 'accepted'))
+    or (new.status = 'cancelled' and new.cancel_reason is not null);
   title := case
     when new.status = 'expired' then 'Заявката изтече без отговор'
     when old.status = 'changed' and new.status = 'accepted' then 'Купувачът прие промяната'
     when old.status = 'changed' and new.status = 'pending' then 'Купувачът отказа промяната'
+    when new.status = 'cancelled' and new.cancel_reason is not null then 'Фермата отмени заявката: ' || new.cancel_reason
     when new.status = 'cancelled' then 'Купувачът отмени заявката'
     when new.status = 'accepted' then 'Заявката е приета'
     when new.status = 'declined' then 'Заявката е отказана'

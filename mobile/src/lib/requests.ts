@@ -37,7 +37,10 @@ export function actionsFor(status: RequestStatus, role: Role): RequestAction[] {
       { status: 'changed', label: 'Предложи промяна', tone: 'plain' },
       { status: 'declined', label: 'Откажи', tone: 'danger' },
     ];
-    case 'accepted': return [{ status: 'completed', label: 'Отбележи като завършена', tone: 'primary' }];
+    case 'accepted': return [
+      { status: 'completed', label: 'Отбележи като завършена', tone: 'primary' },
+      { status: 'cancelled', label: 'Отмени с причина', tone: 'danger' },
+    ];
     default: return [];
   }
 }

@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 
 export type RequestRow = {
   id: string; listing_id: string; farm_id: string; buyer_id: string;
-  fulfilment: Fulfilment; preferred_time: string | null; proposed_time: string | null; note: string | null;
+  fulfilment: Fulfilment; preferred_time: string | null; proposed_time: string | null; note: string | null; cancel_reason: string | null;
   status: RequestStatus; created_at: string; updated_at: string;
   items: RequestItem[];
   farm: { name: string; settlement: string } | null;
@@ -17,7 +17,7 @@ export type RequestItem = {
 };
 export type MessageRow = { id: number; request_id: string; sender_id: string; body: string; created_at: string };
 
-const requestColumns = 'id,listing_id,farm_id,buyer_id,fulfilment,preferred_time,proposed_time,note,status,created_at,updated_at,'
+const requestColumns = 'id,listing_id,farm_id,buyer_id,fulfilment,preferred_time,proposed_time,note,cancel_reason,status,created_at,updated_at,'
   + 'items:request_items(id,listing_id,title,unit,price_cents,quantity,proposed_quantity,proposed_price_cents,sort),farm:farms(name,settlement)';
 
 // Every request the person can see: ones they sent and ones for farms they belong to.
@@ -79,8 +79,9 @@ export async function sendMessage(requestId: string, senderId: string, body: str
     .select('id,request_id,sender_id,body,created_at').single<MessageRow>();
 }
 
-export async function setStatus(requestId: string, status: RequestStatus) {
-  return supabase!.from('requests').update({ status }).eq('id', requestId);
+// A seller cancelling an accepted request passes the reason the buyer will see.
+export async function setStatus(requestId: string, status: RequestStatus, cancelReason?: string) {
+  return supabase!.from('requests').update(cancelReason ? { status, cancel_reason: cancelReason.trim() } : { status }).eq('id', requestId);
 }
 
 // Sends one request per farm; prices, names and the farm are filled in by the database.

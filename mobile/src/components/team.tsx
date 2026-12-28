@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
 
-type Waiting = { id: string; name: string; settlement: string; region_code: string; address_check: string | null;
+type Waiting = { id: string; name: string; settlement: string; region_code: string; address_check: string | null; approved_at: string | null;
   private: { exact_address: string | null; phone: string | null } | null };
 
 const checkNames: Record<string, string> = { found: 'Google намира адреса', not_found: 'Google не намира адреса', unclear: 'Неясен адрес' };
@@ -26,8 +26,8 @@ export function TeamPanel() {
       const { data: isTeam } = await supabase!.rpc('is_team_member');
       if (cancelled || !isTeam) return;
       const { data } = await supabase!.from('farms')
-        .select('id,name,settlement,region_code,address_check,private:farm_private(exact_address,phone)')
-        .is('approved_at', null).order('created_at');
+        .select('id,name,settlement,region_code,address_check,approved_at,private:farm_private(exact_address,phone)')
+        .or('approved_at.is.null,review_requested_at.not.is.null').order('created_at');
       if (!cancelled) { setTeam(true); setFarms((data ?? []) as unknown as Waiting[]); }
     })();
     return () => { cancelled = true; };
@@ -39,14 +39,16 @@ export function TeamPanel() {
     if (failed) setError(authMessage(failed)); else reload();
   }
   return <View style={s.panel}>
-    <Text style={s.heading}>Екип · ферми за одобрение</Text>
+    <Text style={s.heading}>Екип · ферми за проверка</Text>
     {!farms.length && <Text style={s.muted}>Няма чакащи ферми.</Text>}
     {farms.map((f) => <View key={f.id} style={s.card}>
       <Text style={s.name}>{f.name} · {f.settlement}</Text>
+      {!!f.approved_at && <Text style={s.muted}>Одобрена ферма смени адреса или телефона си. Видима е, докато я провериш.</Text>}
       <Text style={s.body}>{f.private?.exact_address ?? 'Без адрес'} · {f.private?.phone ?? 'без телефон'}</Text>
       <Text style={s.muted}>{f.address_check ? checkNames[f.address_check] : 'Адресът още не е проверен автоматично'}</Text>
       <View style={s.row}>
         <Pressable accessibilityRole="button" style={s.approve} onPress={() => decide(f.id, true)}><Text style={s.approveText}>Одобри</Text></Pressable>
+        {!!f.approved_at && <Pressable accessibilityRole="button" style={s.hide} onPress={() => decide(f.id, false)}><Text style={s.error}>Скрий</Text></Pressable>}
       </View>
     </View>)}
     {!!error && <Text style={s.error}>{error}</Text>}
@@ -62,6 +64,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: c.white, borderWidth: 1, borderColor: c.border, borderRadius: 8, padding: 12, gap: 4 },
   row: { flexDirection: 'row', gap: 8, marginTop: 4 },
   approve: { minHeight: 48, paddingHorizontal: 18, borderRadius: 8, backgroundColor: c.orange, justifyContent: 'center' },
+  hide: { minHeight: 48, paddingHorizontal: 12, justifyContent: 'center' },
   approveText: { fontSize: 15, fontFamily: font.bold, color: c.ink },
   error: { fontSize: 15, color: '#A33A2B', fontFamily: font.medium },
 });

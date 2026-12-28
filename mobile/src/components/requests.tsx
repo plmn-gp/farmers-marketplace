@@ -173,6 +173,7 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState('');
   const [reported, setReported] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
   const [blocking, setBlocking] = useState<'ask' | 'done' | null>(null);
   const proposal = r.status === 'changed';
   const actions = actionsFor(r.status, role);
@@ -181,8 +182,10 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
   async function act(status: RequestStatus) {
     if (status === 'changed') { setProposing(true); return; }
     if ((status === 'declined' || status === 'cancelled') && confirm !== status) { setConfirm(status); return; }
+    const withReason = status === 'cancelled' && role === 'seller';
+    if (withReason && cancelReason.trim().length < 3) { setError('Напиши защо отменяш, купувачът ще го види.'); return; }
     setConfirm(null); setBusy(true); setError('');
-    const { error: failed } = await setStatus(r.id, status);
+    const { error: failed } = await setStatus(r.id, status, withReason ? cancelReason : undefined);
     setBusy(false);
     if (failed) setError(authMessage(failed));
   }
@@ -248,6 +251,10 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
                 <Text style={a.tone === 'primary' ? s.primaryText : a.tone === 'plain' ? s.chipTextOn : s.danger}>
                   {confirm === a.status ? 'Потвърди: ' + a.label.toLowerCase() : a.label}</Text>
               </Pressable>)}</View>
+              {confirm === 'cancelled' && role === 'seller' && <TextInput value={cancelReason} onChangeText={setCancelReason}
+                style={s.input} maxLength={300} placeholder="Причина, напр. градушка унищожи реколтата" placeholderTextColor={c.muted}
+                accessibilityLabel="Причина за отмяната"/>}
+              {r.status === 'cancelled' && !!r.cancel_reason && <Text style={s.proposed}>Фермата отмени: {r.cancel_reason}</Text>}
               {!!error && <Text style={s.error}>{error}</Text>}
             </View>
             {role === 'seller' && open && <View style={s.card}>
