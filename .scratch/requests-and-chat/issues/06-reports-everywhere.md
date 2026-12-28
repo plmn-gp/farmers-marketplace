@@ -4,15 +4,16 @@
 
 **Blocked by:** 05 (Let the team hide any farm at once)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] "Докладвай" is available on a farm, a listing and a chat, and for the other person in a Request.
-- [ ] A reason is required, and the person sees that the Report was received.
-- [ ] A guest is asked to sign in first.
-- [ ] The team sees a list of Reports, newest first, with the reason and what was reported.
-- [ ] From a Report about a farm or listing, the team can open the farm and hide it.
-- [ ] Only the team can read Reports, proven by a database access check.
+- [x] "Докладвай" is available on a farm, a listing and a chat, and for the other person in a Request.
+- [x] A reason is required, and the person sees that the Report was received.
+- [x] A guest is asked to sign in first.
+- [x] The team sees a list of Reports, newest first, with the reason and what was reported.
+- [x] From a Report about a farm or listing, the team can open the farm and hide it.
+- [x] Only the team can read Reports, proven by a database access check.
 
 ## Comments
 
 - 28 December 2026: built in the branch (app only; the team already reads reports since 20261228120200). Criteria are met in code and covered by checks in `supabase/tests/rls-checks.sql`, but the database part is not on the hosted project yet: it waits for Dimitar's OK to push, then a rolled-back rehearsal. Tick the boxes after that run passes.
+- 29 December 2026: Dimitar said "ок"; 20261228130000 passed a rolled-back rehearsal with all checks on the hosted database, was pushed, and rls-checks.sql passed again. Signed-in testing in the app still waits for real accounts (ticket 11).
