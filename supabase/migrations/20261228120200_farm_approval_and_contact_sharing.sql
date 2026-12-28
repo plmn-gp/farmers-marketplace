@@ -92,6 +92,7 @@ begin
   select * into r from public.requests where id = rid;
   if r.id is null or not private.is_farm_member(r.farm_id) then raise exception 'only the farm shares its contact'; end if;
   if r.status not in ('pending', 'changed', 'accepted') then raise exception 'the request is closed'; end if;
+  if private.blocked_between(r.farm_id, r.buyer_id) then raise exception 'blocked'; end if;
   select * into p from public.farm_private where farm_id = r.farm_id;
   body := case what
     when 'address' then 'Адрес за среща: ' || p.exact_address
@@ -174,3 +175,16 @@ end $$;
 revoke execute on function private.recheck_farm() from public, anon, authenticated;
 create trigger farm_private_recheck after update on public.farm_private
   for each row execute function private.recheck_farm();
+
+-- 6. Chat is written only while the request is open; closed chats stay readable.
+create policy "messages only on open requests" on public.request_messages as restrictive for insert to authenticated
+  with check (exists (select 1 from public.requests r
+    where r.id = request_id and r.status in ('pending', 'changed', 'accepted')));
+
+-- 7. Personal names stay private: you see your own profile, a farm sees the names of buyers who sent it
+-- requests, and the team sees all. Buyers see the farm's name, never the seller's.
+drop policy "profiles are public" on public.profiles;
+revoke select on public.profiles from anon;
+create policy "own profile, buyers of my farms, the team" on public.profiles for select to authenticated
+  using (id = (select auth.uid()) or private.is_team() or exists (
+    select 1 from public.requests r where r.buyer_id = profiles.id and private.is_farm_member(r.farm_id)));

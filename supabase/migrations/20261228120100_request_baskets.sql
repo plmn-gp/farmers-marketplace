@@ -85,6 +85,10 @@ declare
   buyer boolean;
 begin
   if tg_op = 'INSERT' then
+    -- Requests are created only through send_request, so every request has products.
+    if coalesce(current_setting('app.sending_request', true), '') <> 'on' then
+      raise exception 'send requests with send_request';
+    end if;
     select farm_id into new.farm_id from public.listings where id = new.listing_id;
     new.status := 'pending';
     new.proposed_time := null;
@@ -181,6 +185,7 @@ begin
   if jsonb_typeof(items) <> 'array' or jsonb_array_length(items) = 0 then
     raise exception 'a request needs at least one product';
   end if;
+  perform set_config('app.sending_request', 'on', true);
   insert into public.requests (listing_id, buyer_id, fulfilment, preferred_time, note)
   values ((items -> 0 ->> 'listing_id')::uuid, (select auth.uid()), fulfilment,
           nullif(trim(preferred_time), ''), nullif(trim(note), ''))
@@ -190,6 +195,7 @@ begin
     values (rid, (item ->> 'listing_id')::uuid, (item ->> 'quantity')::numeric, n);
     n := n + 1;
   end loop;
+  perform set_config('app.sending_request', 'off', true);
   return rid;
 end $$;
 revoke execute on function public.send_request(jsonb, public.fulfilment, text, text) from public, anon;

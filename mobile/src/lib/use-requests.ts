@@ -9,7 +9,7 @@ export type RequestRow = {
   status: RequestStatus; created_at: string; updated_at: string;
   items: RequestItem[];
   farm: { name: string; settlement: string } | null;
-  buyer: { full_name: string | null } | null;
+  buyer: { display_name: string | null } | null;
 };
 export type RequestItem = {
   id: string; listing_id: string | null; title: string; unit: string; price_cents: number; quantity: number;
@@ -32,12 +32,12 @@ export function useRequests(userId: string | undefined) {
     (async () => {
       const { data, error } = await supabase!.from('requests').select(requestColumns).order('updated_at', { ascending: false });
       const rows = (data ?? []) as unknown as RequestRow[];
-      // buyer_id points at auth.users, so buyer names come from the public profiles in a second query.
+      // buyer_id points at auth.users, so buyer names come from profiles (readable by the farm) in a second query.
       const ids = [...new Set(rows.map((r) => r.buyer_id))];
-      const { data: people } = ids.length ? await supabase!.from('profiles').select('id,full_name').in('id', ids) : { data: [] };
-      const names = new Map((people ?? []).map((p: { id: string; full_name: string | null }) => [p.id, p.full_name]));
+      const { data: people } = ids.length ? await supabase!.from('profiles').select('id,display_name').in('id', ids) : { data: [] };
+      const names = new Map((people ?? []).map((p: { id: string; display_name: string | null }) => [p.id, p.display_name]));
       for (const r of rows) {
-        r.buyer = { full_name: names.get(r.buyer_id) ?? null };
+        r.buyer = { display_name: names.get(r.buyer_id) || null };
         r.items = [...(r.items ?? [])].map((i) => ({ ...i, quantity: Number(i.quantity),
           proposed_quantity: i.proposed_quantity === null ? null : Number(i.proposed_quantity) })).sort((a, b) => a.sort - b.sort);
       }

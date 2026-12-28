@@ -67,7 +67,7 @@ export function RequestsTab() {
       : mine.map((r) => <Pressable key={r.id} accessibilityRole="button" style={s.row} onPress={() => setOpen(r.id)}>
         <View style={s.rowTop}>
           <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>
-            {side === 'buyer' ? r.farm?.name : r.buyer?.full_name || 'Купувач'}
+            {side === 'buyer' ? r.farm?.name : r.buyer?.display_name || 'Купувач'}
           </Text>
           <Badge status={r.status}/>
         </View>
@@ -221,7 +221,7 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
         <View style={s.head}>
           <View style={{ flex: 1 }}>
             <Text style={s.muted}>{role === 'buyer' ? 'Заявка до' : 'Заявка от'}</Text>
-            <Text style={s.heading} numberOfLines={1}>{role === 'buyer' ? r.farm?.name : r.buyer?.full_name || 'Купувач'}</Text>
+            <Text style={s.heading} numberOfLines={1}>{role === 'buyer' ? r.farm?.name : r.buyer?.display_name || 'Купувач'}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Затвори" style={s.icon} onPress={close}><X color={c.ink}/></Pressable>
         </View>

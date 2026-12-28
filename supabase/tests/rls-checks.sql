@@ -30,6 +30,7 @@ select pg_temp.check('bounding box filter',
 select pg_temp.check('text search matches only the product',
   (select bool_and(title ilike '%мед%') from public.search_listings(p_query => 'мед')));
 select pg_temp.check('guest has no access to private details', not has_table_privilege('anon', 'public.farm_private', 'select'));
+select pg_temp.check('guest cannot read personal names', not has_table_privilege('anon', 'public.profiles', 'select'));
 reset role;
 
 -- Seller creates a farm and becomes its owner
@@ -76,9 +77,25 @@ select pg_temp.check('stranger gets no contact', (select count(*) from public.fa
 
 -- Buyer sends a request; no address until accepted
 set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+do $$ begin
+  insert into public.requests (listing_id, buyer_id, fulfilment)
+    values ('55555555-5555-4555-8555-555555555555', '22222222-2222-4222-8222-222222222222', 'pickup');
+  raise exception 'FAIL: a request was created without send_request';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+-- The old single-product request below stands in for send_request.
+select set_config('app.sending_request', 'on', true);
 insert into public.requests (id, listing_id, buyer_id, quantity, fulfilment, preferred_time)
   values ('66666666-6666-4666-8666-666666666666', '55555555-5555-4555-8555-555555555555',
           '22222222-2222-4222-8222-222222222222', 2, 'pickup', 'събота сутрин');
+select set_config('app.sending_request', 'off', true);
+select pg_temp.check('the buyer does not see the seller''s personal name',
+  not exists (select 1 from public.profiles where id = '11111111-1111-4111-8111-111111111111'));
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+select pg_temp.check('the farm sees the buyer''s name',
+  exists (select 1 from public.profiles where id = '22222222-2222-4222-8222-222222222222'));
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
 select pg_temp.check('request farm filled from listing',
   (select farm_id from public.requests where id = '66666666-6666-4666-8666-666666666666') = '44444444-4444-4444-8444-444444444444');
 select pg_temp.check('buyer gets no contact while pending', (select count(*) from public.farm_contact('44444444-4444-4444-8444-444444444444')) = 0);
@@ -239,6 +256,12 @@ do $$ begin
 exception when insufficient_privilege then null;
 end $$;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+do $$ begin
+  perform public.share_farm_contact((select id from basket2), 'phone');
+  raise exception 'FAIL: the farm sent its phone to a blocked buyer';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
 delete from public.blocks where blocker_id = '11111111-1111-4111-8111-111111111111';
 
 reset role;
@@ -280,6 +303,12 @@ update public.requests set status = 'cancelled', cancel_reason = 'Градушк
 set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
 select pg_temp.check('the buyer sees why the farm cancelled',
   exists (select 1 from public.notifications where title like 'Фермата отмени заявката: Градушка%'));
+do $$ begin
+  insert into public.request_messages (request_id, sender_id, body)
+    values ('66666666-6666-4666-8666-666666666666', '22222222-2222-4222-8222-222222222222', 'още ли?');
+  raise exception 'FAIL: wrote in the chat of a closed request';
+exception when insufficient_privilege then null;
+end $$;
 
 -- An approved farm that changes its phone goes back for review and stays visible
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
