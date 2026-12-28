@@ -7,6 +7,7 @@ import { distance, type Scope } from '../lib/discovery';
 import { Pressable } from './touch';
 import { Heart, X, ChevronDown, Minus, Plus } from './icons';
 import credits from '../../assets/products/credits.json';
+import { basket, canRequest } from '../lib/basket';
 
 const photos:Record<string,number>={
   Apple:require('../../assets/products/Apple.jpg'),
@@ -85,6 +86,7 @@ export function Catalogue({items,scope,open,reset,sort,select,favorites,...actio
 
 export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:Listing;close:()=>void;seller:()=>void}){
   const [count,setCount]=useState(p.minimum);
+  const [added,setAdded]=useState(false);
   const credit=credits[p.photo as keyof typeof credits];
   return <Modal animationType="slide" onRequestClose={close}>
     <SafeAreaView style={{flex:1,backgroundColor:c.cream}}>
@@ -108,7 +110,12 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
             <Pressable accessibilityRole="button" accessibilityLabel="Увеличи" style={s.icon} onPress={()=>setCount(count+1)}><Plus color={c.green}/></Pressable>
             <Text style={[s.amount,{flexShrink:1}]}>{money(p.cents*count)}</Text>
           </View>}
-          <Text style={s.info}>Демонстрационни данни. Поръчки не се приемат.</Text>
+          {canRequest(p)&&p.available?<>
+            <Pressable accessibilityRole="button" style={s.add} onPress={()=>{basket.add(p,count);setAdded(true)}}>
+              <Text style={s.addText}>{added?'Добавено · добави още':'Добави в кошницата'}</Text>
+            </Pressable>
+            {added&&<Text style={s.info}>Кошницата е в таб „Заявки“. Оттам изпращаш заявка до фермата.</Text>}
+          </>:<Text style={s.info}>{p.sample?'Демонстрационни данни. Заявки не се приемат.':'Продуктът е изчерпан.'}</Text>}
           {!p.photoUrl&&<>
             <Text style={s.info}>Снимка · {credit.author}</Text>
             <Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.source)}>Wikimedia Commons · {credit.lic}</Text>
@@ -120,6 +127,8 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
   </Modal>;
 }
 const s=StyleSheet.create({
+  add:{minHeight:52,borderRadius:8,backgroundColor:c.orange,alignItems:'center',justifyContent:'center'},
+  addText:{fontFamily:font.bold,fontSize:16,color:c.ink},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,minHeight:48},
   line:{borderTopWidth:1,borderColor:c.border,minHeight:48,justifyContent:'center',paddingVertical:8},
   picture:{width:'100%',height:'100%'},

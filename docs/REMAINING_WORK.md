@@ -29,6 +29,13 @@ The atlas has seven initial themes. Six annual themes cover 2019–2025. Farm st
 
 Follow [the mobile roadmap](../mobile/ROADMAP.md). Producer confirmation, editorial approval, moderation and stale-profile reports are required before a public directory. The current development policy makes farm rows public immediately. SMTP, Google and Apple sign-in, push delivery and signed-in mobile verification remain open. Orders, payments and fees require separate prioritisation.
 
+Agreed with the owner for requests and chat (28 December 2026), still to build or decide before release:
+
+- **Phone check by SMS code.** Only the email is verified today. Phone verification must come before a public release.
+- **Automatic address check (Google), now in scope.** Runs before manual approval of new farms, with the API key kept on the server. Needs a Google Cloud account, key and possibly billing from the owner, with the steps and price shown to him first.
+- **Farm approval.** New farms stay visible only to their members and the team until Dimitar or Plamen approves them (needs a team role). Marked by the owner for a further check.
+- **Lawyer's review of the terms** before release, including that the app is not responsible for what people share in the chat.
+
 ## Verified for this publication
 
 All 18 root tests, web lint, TypeScript and the production build passed. Browser checks exercised all seven themes, six-region defaults, optional provinces, historical years, keyboard selection, decimal yields, CSV download and link sharing. Physical Android and iOS atlas tests and mobile integration remain open.

@@ -42,6 +42,30 @@ insert into public.farm_private (farm_id, exact_address, exact_point, phone, sho
   values ('44444444-4444-4444-8444-444444444444', 'ул. Тестова 1', 'SRID=4326;POINT(25.6612 43.1004)', '+359 88 000 0000', false);
 insert into public.listings (id, farm_id, category_id, title, price_cents, unit)
   values ('55555555-5555-4555-8555-555555555555', '44444444-4444-4444-8444-444444444444', 1, 'Домати от Арбанаси', 280, 'кг');
+do $$ begin
+  update public.farms set approved_at = now() where id = '44444444-4444-4444-8444-444444444444';
+  raise exception 'FAIL: owner approved their own farm';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+
+-- A new farm is hidden until the team approves it
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+select pg_temp.check('unapproved farm is hidden from others',
+  not exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+reset role;
+insert into auth.users (id, raw_user_meta_data) values ('99999999-9999-4999-8999-999999999999', '{"full_name":"Екип"}');
+insert into public.team_members (user_id) values ('99999999-9999-4999-8999-999999999999');
+set role authenticated;
+set local request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select pg_temp.check('the team sees the waiting farm',
+  exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444' and approved_at is null));
+select pg_temp.check('the team reads the address to check it',
+  (select exact_address from public.farm_private where farm_id = '44444444-4444-4444-8444-444444444444') = 'ул. Тестова 1');
+select public.approve_farm('44444444-4444-4444-8444-444444444444', true);
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+select pg_temp.check('approved farm is public',
+  exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
 
 -- Stranger cannot edit the farm or see its address
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
@@ -82,6 +106,17 @@ select pg_temp.check('the farm sees its own contact details',
 set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
 select pg_temp.check('accepted buyer gets no exact address',
   (select count(*) from public.farm_contact('44444444-4444-4444-8444-444444444444')) = 0);
+do $$ begin
+  perform public.share_farm_contact('66666666-6666-4666-8666-666666666666', 'address');
+  raise exception 'FAIL: buyer shared the farm address';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+select public.share_farm_contact('66666666-6666-4666-8666-666666666666', 'address');
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+select pg_temp.check('the seller can send the address into the chat',
+  exists (select 1 from public.request_messages where body = 'Адрес за среща: ул. Тестова 1'));
 do $$ begin
   update public.requests set note = 'по-евтино' where id = '66666666-6666-4666-8666-666666666666';
   raise exception 'FAIL: buyer edited a sent request';

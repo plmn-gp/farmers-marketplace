@@ -16,7 +16,7 @@ import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
 
-export type MyFarm = { id: string; name: string; settlement: string; role: 'owner' | 'member' };
+export type MyFarm = { id: string; name: string; settlement: string; role: 'owner' | 'member'; approved_at: string | null };
 
 export function useMyFarms(userId: string | undefined) {
   const [result, setResult] = useState<{ userId: string; farms: MyFarm[] } | null>(null);
@@ -24,7 +24,7 @@ export function useMyFarms(userId: string | undefined) {
   useEffect(() => {
     if (!supabase || !userId) return;
     let cancelled = false;
-    supabase.from('farm_members').select('role,farm:farms(id,name,settlement)').eq('user_id', userId).then(({ data }) => {
+    supabase.from('farm_members').select('role,farm:farms(id,name,settlement,approved_at)').eq('user_id', userId).then(({ data }) => {
       if (cancelled) return;
       setResult({ userId, farms: (data ?? []).flatMap((m: any) => (m.farm ? [{ ...m.farm, role: m.role }] : [])) });
     });
@@ -116,6 +116,7 @@ function FarmListings({ farm }: { farm: MyFarm }) {
       <Text style={s.name}>{farm.name}</Text>
       <Text style={s.muted}>{farm.settlement} · {farm.role === 'owner' ? 'собственик' : 'член'}</Text>
     </View>
+    {!farm.approved_at && <Text style={s.note}>Фермата чака проверка от екипа. Дотогава тя и обявите ѝ не се виждат от купувачите. Можеш да добавяш обяви междувременно.</Text>}
     <Pressable accessibilityRole="button" style={s.primary} onPress={() => setEditing('new')}>
       <Text style={s.primaryText}>+ Нова обява</Text>
     </Pressable>
@@ -262,8 +263,8 @@ function FarmSetup({ created }: { created: () => void }) {
 
     <Text style={s.label}>Скрити данни</Text>
     <Text style={s.muted}>Виждат се само от теб и екипа на приложението, за проверка. Приложението не ги показва на купувачи: ти решаваш какво да споделиш в чата.</Text>
-    {input('Точен адрес (по желание)', 'address')}
-    {input('Телефон (по желание)', 'phone', { keyboardType: 'phone-pad', autoComplete: 'tel' })}
+    {input('Точен адрес', 'address')}
+    {input('Телефон', 'phone', { keyboardType: 'phone-pad', autoComplete: 'tel' })}
 
     {!!error && <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text>}
     <Pressable accessibilityRole="button" style={[s.primary, busy && { opacity: 0.7 }]} disabled={busy} onPress={submit}>

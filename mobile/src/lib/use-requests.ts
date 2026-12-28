@@ -104,3 +104,12 @@ export async function proposeChange(requestId: string,
   return supabase!.from('requests').update({ status: 'changed', proposed_time: time }).eq('id', requestId);
 }
 
+
+// "Изпрати адреса ми" / "Изпрати телефона ми": posts the farm's saved address or phone into this chat.
+export async function shareContact(requestId: string, what: 'address' | 'phone') {
+  return supabase!.rpc('share_farm_contact', { rid: requestId, what });
+}
+
+export async function report(targetType: 'request' | 'farm' | 'message' | 'profile', targetId: string, reporterId: string, reason: string) {
+  return supabase!.from('reports').insert({ target_type: targetType, target_id: targetId, reporter_id: reporterId, reason: reason.trim() });
+}

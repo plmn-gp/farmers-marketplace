@@ -19,7 +19,9 @@ export function farmProblem(f: FarmForm): string | null {
   if (!f.regionCode) return 'Избери област или използвай местоположението си.';
   if (!f.offersPickup && !f.offersDelivery && !f.marketNote.trim()) return 'Избери поне един начин за вземане на продукцията.';
   if (f.offersDelivery && !(Number(f.deliveryKm) >= 1 && Number(f.deliveryKm) <= 200)) return 'Радиусът за доставка е от 1 до 200 км.';
-  if (f.phone.trim() && !/^\+?[0-9 ]{6,20}$/.test(f.phone.trim())) return 'Телефонът може да съдържа само цифри, интервали и +.';
+  if (f.address.trim().length < 5) return 'Въведи точния адрес на стопанството. Купувачите не го виждат.';
+  if (!f.phone.trim()) return 'Въведи телефон за връзка. Купувачите не го виждат.';
+  if (!/^\+?[0-9 ]{6,20}$/.test(f.phone.trim())) return 'Телефонът може да съдържа само цифри, интервали и +.';
   return null;
 }
 

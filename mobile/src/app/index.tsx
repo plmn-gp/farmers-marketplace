@@ -15,6 +15,8 @@ import { sorted, price, type Listing, type Sort } from '../lib/catalogue';
 import { useMarket } from '../lib/use-market';
 import { AccountPanel } from '../components/account';
 import { SellerTab } from '../components/seller';
+import { RequestsTab } from '../components/requests';
+import { TeamPanel } from '../components/team';
 import { filterFarmers } from '../lib/search';
 import { sellerCount, countsByRegion, distance, inScope, type Scope } from '../lib/discovery';
 import {color as c,font} from '../theme';
@@ -23,7 +25,7 @@ import type { MapPanelProps } from '../components/map-panel.types';
 
 const MapPanel=memo(MapView);
 const modes={all:'Всички',retail:'На дребно',wholesale:'На едро'};
-const tabs=['Карта','Продукти','Добави','Поръчки','Профил'] as const;
+const tabs=['Карта','Продукти','Добави','Заявки','Профил'] as const;
 const icons=[MapIcon,LayoutGrid,Plus,ShoppingBag,UserRound];
 const categoryIcons=[LayoutGrid,Carrot,Milk,Flower2,Egg];
 const regionNames=Object.fromEntries(regions.map(r=>[r.code,r.name]));
@@ -240,7 +242,7 @@ export default function HomeScreen(){
           title={scopeName(scope)}>{list}</ResultsSheet>
       </>}
     </View>:<View style={s.page}>
-      {tab==='Профил'&&<AccountPanel/>}
+      {tab==='Профил'&&<><AccountPanel/><TeamPanel/></>}
       {tab==='Профил'&&<View style={s.location}>
         {['Производители','Продукти'].map((name,i)=><Pressable key={name} accessibilityRole="tab"
           accessibilityState={{selected:showProducts===!!i}} onPress={()=>setShowProducts(!!i)}
@@ -251,7 +253,7 @@ export default function HomeScreen(){
           {...actions} favorites={tab==='Профил'} items={tab==='Профил'?liked:sorted(items,effectiveSort,searchTerm)}
           sort={effectiveSort} scope={scope} open={setProduct} reset={clear}
           select={key=>{if(key==='nearest'&&scope.kind!=='near')setPlaces('nearby');setSort(key)}}/>
-        :tab==='Профил'?list:tab==='Добави'?<SellerTab/>:<><Text style={s.heading}>{tab}</Text><Text style={s.body}>Управлението на поръчки ще бъде достъпно в следваща версия.</Text></>}
+        :tab==='Профил'?list:tab==='Добави'?<SellerTab/>:<RequestsTab/>}
     </View>}
     <View style={s.nav}>
       {tabs.map((t,i)=>{

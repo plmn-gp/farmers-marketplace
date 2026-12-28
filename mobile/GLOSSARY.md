@@ -31,3 +31,11 @@ _Avoid_: Location
 **Approximate Location** (Приблизително място):
 The public place shown for a farm on the map, too coarse to identify the property: the settlement centre in small places, the district in large cities.
 _Avoid_: Address
+
+**Farm Approval** (Одобрение на ферма):
+The team's decision, after checking a new farm's details, that it may appear publicly. Until then only its members and the team see it.
+_Avoid_: Verification, confirmation
+
+**Report** (Сигнал):
+A user's notice to the team about a farm, listing, chat or person that looks wrong or dishonest.
+_Avoid_: Complaint, flag

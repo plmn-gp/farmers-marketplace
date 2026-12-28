@@ -18,7 +18,7 @@ test('the public pin is rounded to about a kilometre',()=>{
 });
 
 test('farm form explains the first missing piece',()=>{
-  const ok={...emptyFarm,name:'Ферма Мария',settlement:'Арбанаси',regionCode:'BG-04'};
+  const ok={...emptyFarm,name:'Ферма Мария',settlement:'Арбанаси',regionCode:'BG-04',address:'ул. Лозарска 7',phone:'0888 123 456'};
   assert.equal(farmProblem(ok),null);
   assert.match(farmProblem({...ok,name:''}),/име на фермата/);
   assert.match(farmProblem({...ok,regionCode:null}),/област/);
@@ -26,4 +26,6 @@ test('farm form explains the first missing piece',()=>{
   assert.equal(farmProblem({...ok,offersPickup:false,marketNote:'Пазар Търново, събота'}),null);
   assert.match(farmProblem({...ok,offersDelivery:true,deliveryKm:'0'}),/200 км/);
   assert.match(farmProblem({...ok,phone:'088-123'}),/цифри/);
+  assert.match(farmProblem({...ok,address:''}),/точния адрес/);
+  assert.match(farmProblem({...ok,phone:''}),/телефон/);
 });

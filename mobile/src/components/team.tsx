@@ -1,0 +1,67 @@
+// For the team only: farms waiting for approval, with their private address and phone to check.
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from './touch';
+import { authMessage } from '../lib/auth';
+import { supabase } from '../lib/supabase';
+import { useSession } from '../lib/use-session';
+import { color as c, font } from '../theme';
+
+type Waiting = { id: string; name: string; settlement: string; region_code: string; address_check: string | null;
+  private: { exact_address: string | null; phone: string | null } | null };
+
+const checkNames: Record<string, string> = { found: 'Google намира адреса', not_found: 'Google не намира адреса', unclear: 'Неясен адрес' };
+
+export function TeamPanel() {
+  const { session } = useSession();
+  const [team, setTeam] = useState(false);
+  const [farms, setFarms] = useState<Waiting[]>([]);
+  const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  useEffect(() => {
+    if (!supabase || !session) return;
+    let cancelled = false;
+    (async () => {
+      const { data: isTeam } = await supabase!.rpc('is_team_member');
+      if (cancelled || !isTeam) return;
+      const { data } = await supabase!.from('farms')
+        .select('id,name,settlement,region_code,address_check,private:farm_private(exact_address,phone)')
+        .is('approved_at', null).order('created_at');
+      if (!cancelled) { setTeam(true); setFarms((data ?? []) as unknown as Waiting[]); }
+    })();
+    return () => { cancelled = true; };
+  }, [session, version]);
+  if (!team) return null;
+  async function decide(id: string, approve: boolean) {
+    setError('');
+    const { error: failed } = await supabase!.rpc('approve_farm', { fid: id, approve });
+    if (failed) setError(authMessage(failed)); else reload();
+  }
+  return <View style={s.panel}>
+    <Text style={s.heading}>Екип · ферми за одобрение</Text>
+    {!farms.length && <Text style={s.muted}>Няма чакащи ферми.</Text>}
+    {farms.map((f) => <View key={f.id} style={s.card}>
+      <Text style={s.name}>{f.name} · {f.settlement}</Text>
+      <Text style={s.body}>{f.private?.exact_address ?? 'Без адрес'} · {f.private?.phone ?? 'без телефон'}</Text>
+      <Text style={s.muted}>{f.address_check ? checkNames[f.address_check] : 'Адресът още не е проверен автоматично'}</Text>
+      <View style={s.row}>
+        <Pressable accessibilityRole="button" style={s.approve} onPress={() => decide(f.id, true)}><Text style={s.approveText}>Одобри</Text></Pressable>
+      </View>
+    </View>)}
+    {!!error && <Text style={s.error}>{error}</Text>}
+  </View>;
+}
+
+const s = StyleSheet.create({
+  panel: { gap: 10, paddingVertical: 12 },
+  heading: { fontSize: 20, fontFamily: font.title, color: c.ink },
+  name: { fontSize: 17, fontFamily: font.bold, color: c.ink },
+  body: { fontSize: 15, fontFamily: font.regular, color: c.ink },
+  muted: { fontSize: 14, fontFamily: font.regular, color: c.muted },
+  card: { backgroundColor: c.white, borderWidth: 1, borderColor: c.border, borderRadius: 8, padding: 12, gap: 4 },
+  row: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  approve: { minHeight: 48, paddingHorizontal: 18, borderRadius: 8, backgroundColor: c.orange, justifyContent: 'center' },
+  approveText: { fontSize: 15, fontFamily: font.bold, color: c.ink },
+  error: { fontSize: 15, color: '#A33A2B', fontFamily: font.medium },
+});
