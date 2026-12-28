@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable } from './touch';
 import { Minus, Plus, X } from './icons';
 import { AccountPanel } from './account';
+import { ReportLink } from './report';
 import { useMyFarms } from './seller';
 import { authMessage } from '../lib/auth';
 import { basket, useBasket, type BasketEntry } from '../lib/basket';
@@ -15,7 +16,7 @@ import {
 } from '../lib/requests';
 import { priceCents } from '../lib/listing';
 import { supabase } from '../lib/supabase';
-import { blockParty, proposeChange, report, sendMessage, sendRequest, setStatus, shareContact, useMessages, useRequests, type RequestRow } from '../lib/use-requests';
+import { blockParty, proposeChange, sendMessage, sendRequest, setStatus, shareContact, useMessages, useRequests, type RequestRow } from '../lib/use-requests';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
 
@@ -170,9 +171,6 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
   const [proposing, setProposing] = useState(false);
   const [confirm, setConfirm] = useState<RequestStatus | null>(null);
   const [sharing, setSharing] = useState<'address' | 'phone' | null>(null);
-  const [reporting, setReporting] = useState(false);
-  const [reason, setReason] = useState('');
-  const [reported, setReported] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [blocking, setBlocking] = useState<'ask' | 'done' | null>(null);
   const proposal = r.status === 'changed';
@@ -193,12 +191,6 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
     setSharing(null); setError('');
     const { error: failed } = await shareContact(r.id, what);
     if (failed) setError(failed.message.includes('nothing saved') ? 'Нямаш запазен адрес или телефон. Добави ги в данните на фермата.' : authMessage(failed));
-  }
-  async function sendReport() {
-    if (reason.trim().length < 3) { setError('Опиши накратко какво не е наред.'); return; }
-    const { error: failed } = await report('request', r.id, userId, reason);
-    if (failed) { setError(authMessage(failed)); return; }
-    setReporting(false); setReported(true); setReason('');
   }
   async function block() {
     if (blocking !== 'ask') { setBlocking('ask'); return; }
@@ -276,19 +268,14 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
               <Text style={s.warningTitle}>Не плащай предварително.</Text>
               <Text style={s.warningText}>Уговорете мястото и плащането тук, при среща. Приложението не отговаря за информацията, която споделяте в чата.</Text>
             </View>
-            {reported ? <Text style={s.muted}>Благодарим! Екипът ще прегледа сигнала.</Text> : reporting ? <View style={s.card}>
-              <Text style={s.label}>Какво не е наред?</Text>
-              <TextInput value={reason} onChangeText={setReason} style={[s.input, s.multiline]} multiline maxLength={1000} accessibilityLabel="Причина за сигнала"/>
-              <View style={s.actions}>
-                <Pressable accessibilityRole="button" style={s.actPrimary} onPress={sendReport}><Text style={s.primaryText}>Изпрати сигнала</Text></Pressable>
-                <Pressable accessibilityRole="button" style={s.actPlain} onPress={() => setReporting(false)}><Text style={s.chipTextOn}>Отказ</Text></Pressable>
-              </View>
-            </View> : <View style={s.actions}>
-              <Pressable accessibilityRole="button" style={s.action} onPress={() => setReporting(true)}><Text style={s.danger}>Докладвай проблем</Text></Pressable>
+            <View style={s.actions}>
+              <ReportLink type="request" id={r.id} label="Докладвай чата"/>
+              {role === 'seller' ? <ReportLink type="profile" id={r.buyer_id} label="Докладвай купувача"/>
+                : <ReportLink type="farm" id={r.farm_id} label="Докладвай фермата"/>}
               {blocking === 'done' ? <Text style={[s.muted, s.action]}>Блокиран. Повече не можете да си пишете.</Text>
                 : <Pressable accessibilityRole="button" style={s.action} onPress={block}>
                   <Text style={s.danger}>{blocking === 'ask' ? (role === 'buyer' ? 'Потвърди: блокирай фермата' : 'Потвърди: блокирай купувача') : 'Блокирай'}</Text></Pressable>}
-            </View>}
+            </View>
             {messages === null && <ActivityIndicator color={c.green}/>}
           </View>}
           renderItem={({ item: m }) => {

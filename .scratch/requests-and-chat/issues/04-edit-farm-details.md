@@ -13,3 +13,7 @@
 - [ ] After a change, the seller sees that the farm is being checked again but is still visible, and the team sees it in the review list.
 - [ ] The old "show phone" setting is gone from the app and no longer affects anything.
 - [ ] Database access checks cover the review after a change and the refused approval.
+
+## Comments
+
+- 28 December 2026: built in the branch with migration `20261228130000_farm_details_and_hiding.sql`. Criteria are met in code and covered by checks in `supabase/tests/rls-checks.sql`, but the database part is not on the hosted project yet: it waits for Dimitar's OK to push, then a rolled-back rehearsal. Tick the boxes after that run passes.

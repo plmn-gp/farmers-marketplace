@@ -111,7 +111,7 @@ export async function shareContact(requestId: string, what: 'address' | 'phone')
   return supabase!.rpc('share_farm_contact', { rid: requestId, what });
 }
 
-export async function report(targetType: 'request' | 'farm' | 'message' | 'profile', targetId: string, reporterId: string, reason: string) {
+export async function report(targetType: 'request' | 'farm' | 'listing' | 'message' | 'profile', targetId: string, reporterId: string, reason: string) {
   return supabase!.from('reports').insert({ target_type: targetType, target_id: targetId, reporter_id: reporterId, reason: reason.trim() });
 }
 

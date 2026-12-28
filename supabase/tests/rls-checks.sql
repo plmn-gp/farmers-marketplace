@@ -104,6 +104,12 @@ select public.hide_farm('44444444-4444-4444-8444-444444444444', false);
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 select pg_temp.check('the team shows the farm again',
   exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+insert into public.reports (reporter_id, target_type, target_id, reason)
+  values ('33333333-3333-4333-8333-333333333333', 'listing', '55555555-5555-4555-8555-555555555555', 'Снимката е от интернет');
+select pg_temp.check('people cannot read reports, not even their own', (select count(*) from public.reports) = 0);
+set local request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select pg_temp.check('the team reads reports', (select count(*) from public.reports where reason = 'Снимката е от интернет') = 1);
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 
 -- Stranger cannot edit the farm or see its address
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';

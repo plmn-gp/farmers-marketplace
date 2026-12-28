@@ -8,6 +8,7 @@ import { Pressable } from './touch';
 import { Heart, X, ChevronDown, Minus, Plus } from './icons';
 import credits from '../../assets/products/credits.json';
 import { basket, canRequest } from '../lib/basket';
+import { ReportLink } from './report';
 
 const photos:Record<string,number>={
   Apple:require('../../assets/products/Apple.jpg'),
@@ -116,6 +117,10 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
             </Pressable>
             {added&&<Text style={s.info}>Кошницата е в таб „Заявки“. Оттам изпращаш заявка до фермата.</Text>}
           </>:<Text style={s.info}>{p.sample?'Демонстрационни данни. Заявки не се приемат.':'Продуктът е изчерпан.'}</Text>}
+          {canRequest(p)&&<View style={{flexDirection:'row',flexWrap:'wrap',columnGap:20}}>
+            <ReportLink type="listing" id={p.id} label="Докладвай обявата"/>
+            <ReportLink type="farm" id={p.seller.id} label="Докладвай фермата"/>
+          </View>}
           {!p.photoUrl&&<>
             <Text style={s.info}>Снимка · {credit.author}</Text>
             <Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.source)}>Wikimedia Commons · {credit.lic}</Text>
