@@ -1,6 +1,6 @@
 // For the team only: farms waiting for approval, with their private address and phone to check.
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from './touch';
 import { authMessage } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -32,6 +32,23 @@ export function TeamPanel() {
     })();
     return () => { cancelled = true; };
   }, [session, version]);
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<{ id: string; name: string; settlement: string; hidden_at: string | null }[]>([]);
+  const [confirm, setConfirm] = useState<string | null>(null);
+  async function search(text: string) {
+    setQuery(text);
+    if (text.trim().length < 2) { setFound([]); return; }
+    const { data } = await supabase!.from('farms').select('id,name,settlement,hidden_at')
+      .not('approved_at', 'is', null).ilike('name', `%${text.trim()}%`).order('name').limit(20);
+    setFound(data ?? []);
+  }
+  async function hide(id: string, hidden: boolean) {
+    if (!hidden && confirm !== id) { setConfirm(id); return; }
+    setConfirm(null); setError('');
+    const { error: failed } = await supabase!.rpc('hide_farm', { fid: id, hide: !hidden });
+    if (failed) { setError(authMessage(failed)); return; }
+    search(query);
+  }
   if (!team) return null;
   async function decide(id: string, approve: boolean) {
     setError('');
@@ -51,6 +68,16 @@ export function TeamPanel() {
         {!!f.approved_at && <Pressable accessibilityRole="button" style={s.hide} onPress={() => decide(f.id, false)}><Text style={s.error}>Скрий</Text></Pressable>}
       </View>
     </View>)}
+    <Text style={s.heading}>Екип · скрий ферма</Text>
+    <TextInput value={query} onChangeText={search} style={s.input} placeholder="Име на фермата" accessibilityLabel="Търси ферма по име"/>
+    {found.map((f) => <View key={f.id} style={s.card}>
+      <Text style={s.name}>{f.name} · {f.settlement}</Text>
+      <Text style={s.muted}>{f.hidden_at ? 'Скрита: не се вижда от купувачите' : 'Видима'}</Text>
+      <Pressable accessibilityRole="button" style={f.hidden_at ? s.approve : s.hide} onPress={() => hide(f.id, !!f.hidden_at)}>
+        <Text style={f.hidden_at ? s.approveText : s.error}>
+          {f.hidden_at ? 'Покажи отново' : confirm === f.id ? 'Потвърди: скрий веднага' : 'Скрий'}</Text>
+      </Pressable>
+    </View>)}
     {!!error && <Text style={s.error}>{error}</Text>}
   </View>;
 }
@@ -61,6 +88,7 @@ const s = StyleSheet.create({
   name: { fontSize: 17, fontFamily: font.bold, color: c.ink },
   body: { fontSize: 15, fontFamily: font.regular, color: c.ink },
   muted: { fontSize: 14, fontFamily: font.regular, color: c.muted },
+  input: { minHeight: 48, borderWidth: 1, borderColor: c.border, borderRadius: 8, backgroundColor: c.white, paddingHorizontal: 12, fontSize: 16, fontFamily: font.regular, color: c.ink },
   card: { backgroundColor: c.white, borderWidth: 1, borderColor: c.border, borderRadius: 8, padding: 12, gap: 4 },
   row: { flexDirection: 'row', gap: 8, marginTop: 4 },
   approve: { minHeight: 48, paddingHorizontal: 18, borderRadius: 8, backgroundColor: c.orange, justifyContent: 'center' },

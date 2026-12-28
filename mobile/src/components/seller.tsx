@@ -11,12 +11,13 @@ import { authMessage } from '../lib/auth';
 import { money } from '../lib/catalogue';
 import { availabilityNames, emptyListing, type Availability } from '../lib/listing';
 import { ListingEditor, type EditableListing } from './listing-editor';
-import { emptyFarm, ewkt, farmProblem, provinceAt, publicPoint, type FarmForm, type Sales } from '../lib/seller';
+import { contactProblem, emptyFarm, ewkt, farmProblem, provinceAt, publicPoint, type FarmForm, type Sales } from '../lib/seller';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
 
-export type MyFarm = { id: string; name: string; settlement: string; role: 'owner' | 'member'; approved_at: string | null };
+export type MyFarm = { id: string; name: string; settlement: string; role: 'owner' | 'member'; approved_at: string | null;
+  hidden_at: string | null; review_requested_at: string | null };
 
 export function useMyFarms(userId: string | undefined) {
   const [result, setResult] = useState<{ userId: string; farms: MyFarm[] } | null>(null);
@@ -24,7 +25,7 @@ export function useMyFarms(userId: string | undefined) {
   useEffect(() => {
     if (!supabase || !userId) return;
     let cancelled = false;
-    supabase.from('farm_members').select('role,farm:farms(id,name,settlement,approved_at)').eq('user_id', userId).then(({ data }) => {
+    supabase.from('farm_members').select('role,farm:farms(id,name,settlement,approved_at,hidden_at,review_requested_at)').eq('user_id', userId).then(({ data }) => {
       if (cancelled) return;
       setResult({ userId, farms: (data ?? []).flatMap((m: any) => (m.farm ? [{ ...m.farm, role: m.role }] : [])) });
     });
@@ -33,6 +34,54 @@ export function useMyFarms(userId: string | undefined) {
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   // Results for a previous account never show for the next one.
   return { farms: result && result.userId === userId ? result.farms : null, reload };
+}
+
+// The farm's saved address and phone: seen by the farm and the team only.
+function FarmDetails({ farmId, saved }: { farmId: string; saved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<{ address: string; phone: string } | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    supabase!.from('farm_private').select('exact_address,phone').eq('farm_id', farmId).maybeSingle().then(({ data }) => {
+      if (!cancelled) setForm({ address: data?.exact_address ?? '', phone: data?.phone ?? '' });
+    });
+    return () => { cancelled = true; };
+  }, [open, farmId]);
+  async function save() {
+    if (!form) return;
+    const problem = contactProblem(form.address, form.phone);
+    if (problem) { setError(problem); return; }
+    setBusy(true); setError('');
+    const { error: failed } = await supabase!.from('farm_private')
+      .upsert({ farm_id: farmId, exact_address: form.address.trim(), phone: form.phone.trim() }, { onConflict: 'farm_id' });
+    setBusy(false);
+    if (failed) { setError(authMessage(failed)); return; }
+    setDone(true); setOpen(false); saved();
+  }
+  if (!open) return <View style={{ gap: 4 }}>
+    <Pressable accessibilityRole="button" style={s.secondary} onPress={() => { setDone(false); setOpen(true); }}>
+      <Text style={s.secondaryText}>Адрес и телефон на фермата</Text></Pressable>
+    {done && <Text style={s.muted}>Запазено.</Text>}
+  </View>;
+  return <View style={s.farm}>
+    <Text style={s.name}>Адрес и телефон</Text>
+    <Text style={s.muted}>Нужни са на екипа, за да провери фермата. Купувачите не ги виждат: ти решаваш какво да изпратиш в чата.</Text>
+    {!form ? <ActivityIndicator color={c.green}/> : <>
+      <View style={s.field}><Text style={s.label}>Точен адрес</Text>
+        <TextInput value={form.address} onChangeText={(address) => setForm({ ...form, address })} style={s.input} maxLength={300} accessibilityLabel="Точен адрес" editable={!busy}/></View>
+      <View style={s.field}><Text style={s.label}>Телефон</Text>
+        <TextInput value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} style={s.input} keyboardType="phone-pad" autoComplete="tel" accessibilityLabel="Телефон" editable={!busy}/></View>
+    </>}
+    {!!error && <Text style={s.error}>{error}</Text>}
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Pressable accessibilityRole="button" style={[s.primary, { flex: 1 }]} disabled={busy || !form} onPress={save}><Text style={s.primaryText}>Запази</Text></Pressable>
+      <Pressable accessibilityRole="button" style={[s.secondary, { flex: 1 }]} onPress={() => setOpen(false)}><Text style={s.secondaryText}>Отказ</Text></Pressable>
+    </View>
+  </View>;
 }
 
 const salesNames: Record<Sales, string> = { retail: 'На дребно', wholesale: 'На едро', both: 'И двете' };
@@ -52,7 +101,7 @@ export function SellerTab() {
   if (!farms.length) return <FarmSetup created={reload}/>;
   return <View style={s.gap}>
     <Text style={s.heading}>Моите продажби</Text>
-    {farms.map((f) => <FarmListings key={f.id} farm={f}/>)}
+    {farms.map((f) => <FarmListings key={f.id} farm={f} reloadFarms={reload}/>)}
   </View>;
 }
 
@@ -64,7 +113,7 @@ type Row = {
 const DAY = 86400000;
 const photoUrl = (path: string) => supabase!.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
 
-function FarmListings({ farm }: { farm: MyFarm }) {
+function FarmListings({ farm, reloadFarms }: { farm: MyFarm; reloadFarms: () => void }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState<EditableListing | 'new' | null>(null);
@@ -116,7 +165,10 @@ function FarmListings({ farm }: { farm: MyFarm }) {
       <Text style={s.name}>{farm.name}</Text>
       <Text style={s.muted}>{farm.settlement} · {farm.role === 'owner' ? 'собственик' : 'член'}</Text>
     </View>
-    {!farm.approved_at && <Text style={s.note}>Фермата чака проверка от екипа. Дотогава тя и обявите ѝ не се виждат от купувачите. Можеш да добавяш обяви междувременно.</Text>}
+    {farm.hidden_at ? <Text style={s.note}>Екипът скри фермата. Тя и обявите ѝ не се виждат от купувачите. Пиши ни, ако мислиш, че е грешка.</Text>
+      : !farm.approved_at ? <Text style={s.note}>Фермата чака проверка от екипа. Дотогава тя и обявите ѝ не се виждат от купувачите. Можеш да добавяш обяви междувременно.</Text>
+      : farm.review_requested_at ? <Text style={s.note}>Смени адреса или телефона, затова екипът ще провери фермата отново. Междувременно тя остава видима.</Text> : null}
+    <FarmDetails farmId={farm.id} saved={reloadFarms}/>
     <Pressable accessibilityRole="button" style={s.primary} onPress={() => setEditing('new')}>
       <Text style={s.primaryText}>+ Нова обява</Text>
     </Pressable>
@@ -205,7 +257,7 @@ function FarmSetup({ created }: { created: () => void }) {
       phone: form.phone.trim() || null,
     });
     setBusy(false);
-    if (privateFailed) { setError('Фермата е създадена, но адресът не се запази. Опитай пак от настройките.'); }
+    if (privateFailed) { setError('Фермата е създадена, но адресът не се запази. Добави го от „Адрес и телефон на фермата“.'); }
     created();
   }
 
@@ -304,6 +356,8 @@ const s = StyleSheet.create({
   segment: { flex: 1, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', backgroundColor: c.white },
   toggle: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
   error: { fontSize: 15, color: '#A33A2B', fontFamily: font.medium },
+  secondary: { minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: c.green, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  secondaryText: { fontSize: 15, color: c.green, fontFamily: font.bold },
   primary: { minHeight: 52, borderRadius: 8, backgroundColor: c.orange, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   primaryText: { fontSize: 16, color: c.ink, fontFamily: font.bold },
 });

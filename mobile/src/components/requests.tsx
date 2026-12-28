@@ -1,6 +1,6 @@
 // The Заявки tab: the basket, requests the person sent (Купувам) and requests to their farms (Продавам).
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable } from './touch';
 import { Minus, Plus, X } from './icons';
@@ -11,7 +11,7 @@ import { basket, useBasket, type BasketEntry } from '../lib/basket';
 import { money } from '../lib/catalogue';
 import {
   actionsFor, fulfilmentNames, fulfilmentsFor, isOpen, MAX_MESSAGE, messageTime, requestProblem, requestTotal,
-  splitBasket, statusNames, type Fulfilment, type RequestStatus, type Role,
+  sharedContact, splitBasket, statusNames, type Fulfilment, type RequestStatus, type Role,
 } from '../lib/requests';
 import { priceCents } from '../lib/listing';
 import { supabase } from '../lib/supabase';
@@ -262,6 +262,7 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
               <Text style={s.muted}>Можеш да изпратиш запазения адрес или телефон на фермата в чата. Купувачът ще ги види.</Text>
               {sharing ? <View style={s.gap}>
                 <Text style={s.body}>{sharing === 'address' ? 'Да изпратя ли адреса на фермата на този купувач?' : 'Да изпратя ли телефона ти на този купувач?'}</Text>
+                <Text style={s.muted}>Изпратеното не може да се върне: купувачът ще го вижда в чата. Приложението не отговаря за информацията, която споделяте в чата.</Text>
                 <View style={s.actions}>
                   <Pressable accessibilityRole="button" style={s.actPrimary} onPress={() => share(sharing)}><Text style={s.primaryText}>Да, изпрати</Text></Pressable>
                   <Pressable accessibilityRole="button" style={s.actPlain} onPress={() => setSharing(null)}><Text style={s.chipTextOn}>Не</Text></Pressable>
@@ -294,6 +295,7 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
             const own = m.sender_id === userId;
             return <View style={[s.bubble, own ? s.own : s.other]}>
               <Text style={own ? s.ownText : s.body}>{m.body}</Text>
+              <ContactLinks body={m.body} fromFarm={m.sender_id !== r.buyer_id} own={own}/>
               <Text style={own ? s.ownTime : s.time}>{messageTime(m.created_at)}</Text>
             </View>;
           }}
@@ -307,6 +309,19 @@ function RequestScreen({ request: r, role, userId, close }: { request: RequestRo
       {proposing && <ProposeSheet request={r} close={() => setProposing(false)}/>}
     </SafeAreaView>
   </Modal>;
+}
+
+function ContactLinks({ body, fromFarm, own }: { body: string; fromFarm: boolean; own: boolean }) {
+  const contact = sharedContact(body, fromFarm);
+  if (!contact) return null;
+  const link = own ? s.ownLink : s.link;
+  const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
+  return contact.kind === 'address'
+    ? <View style={s.links}>
+      <Pressable accessibilityRole="link" style={s.linkBtn} onPress={() => open(contact.google)}><Text style={link}>Google Maps</Text></Pressable>
+      <Pressable accessibilityRole="link" style={s.linkBtn} onPress={() => open(contact.waze)}><Text style={link}>Waze</Text></Pressable>
+    </View>
+    : <Pressable accessibilityRole="link" style={s.linkBtn} onPress={() => open(contact.tel)}><Text style={link}>Обади се</Text></Pressable>;
 }
 
 function ProposeSheet({ request: r, close }: { request: RequestRow; close: () => void }) {
@@ -417,6 +432,10 @@ const s = StyleSheet.create({
   ownText: { fontSize: 16, lineHeight: 22, color: c.white, fontFamily: font.regular },
   time: { fontSize: 11, color: c.muted, fontFamily: font.regular },
   ownTime: { fontSize: 11, color: c.white, opacity: 0.8, fontFamily: font.regular },
+  links: { flexDirection: 'row', gap: 16 },
+  linkBtn: { minHeight: 44, justifyContent: 'center' },
+  link: { fontSize: 15, fontFamily: font.bold, color: c.green, textDecorationLine: 'underline' },
+  ownLink: { fontSize: 15, fontFamily: font.bold, color: c.white, textDecorationLine: 'underline' },
   composer: { flexDirection: 'row', gap: 8, alignItems: 'flex-end', paddingVertical: 10, borderTopWidth: 1, borderColor: c.border },
   sendBtn: { minHeight: 48, paddingHorizontal: 14, borderRadius: 8, backgroundColor: c.green, justifyContent: 'center' },
   sendText: { color: c.white, fontFamily: font.bold, fontSize: 15 },

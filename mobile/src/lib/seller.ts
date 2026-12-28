@@ -5,12 +5,12 @@ export type Sales = 'retail' | 'wholesale' | 'both';
 export type FarmForm = {
   name: string; settlement: string; description: string; sales: Sales;
   offersPickup: boolean; offersDelivery: boolean; deliveryKm: string; marketNote: string;
-  regionCode: string | null; exactPoint: Point | null; address: string; phone: string; showPhone: boolean;
+  regionCode: string | null; exactPoint: Point | null; address: string; phone: string;
 };
 
 export const emptyFarm: FarmForm = {
   name: '', settlement: '', description: '', sales: 'retail', offersPickup: true, offersDelivery: false,
-  deliveryKm: '10', marketNote: '', regionCode: null, exactPoint: null, address: '', phone: '', showPhone: false,
+  deliveryKm: '10', marketNote: '', regionCode: null, exactPoint: null, address: '', phone: '',
 };
 
 export function farmProblem(f: FarmForm): string | null {
@@ -19,9 +19,14 @@ export function farmProblem(f: FarmForm): string | null {
   if (!f.regionCode) return 'Избери област или използвай местоположението си.';
   if (!f.offersPickup && !f.offersDelivery && !f.marketNote.trim()) return 'Избери поне един начин за вземане на продукцията.';
   if (f.offersDelivery && !(Number(f.deliveryKm) >= 1 && Number(f.deliveryKm) <= 200)) return 'Радиусът за доставка е от 1 до 200 км.';
-  if (f.address.trim().length < 5) return 'Въведи точния адрес на стопанството. Купувачите не го виждат.';
-  if (!f.phone.trim()) return 'Въведи телефон за връзка. Купувачите не го виждат.';
-  if (!/^\+?[0-9 ]{6,20}$/.test(f.phone.trim())) return 'Телефонът може да съдържа само цифри, интервали и +.';
+  return contactProblem(f.address, f.phone);
+}
+
+// The farm's private details: required, checked by the team, never shown to buyers by the app.
+export function contactProblem(address: string, phone: string): string | null {
+  if (address.trim().length < 5) return 'Въведи точния адрес на стопанството. Купувачите не го виждат.';
+  if (!phone.trim()) return 'Въведи телефон за връзка. Купувачите не го виждат.';
+  if (!/^\+?[0-9 ]{6,20}$/.test(phone.trim())) return 'Телефонът може да съдържа само цифри, интервали и +.';
   return null;
 }
 

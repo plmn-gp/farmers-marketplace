@@ -49,3 +49,15 @@ test('message times read naturally',()=>{
   assert.match(messageTime(new Date(2026,11,27,9,30).toISOString(),now),/^вчера 09:30$/);
   assert.match(messageTime(new Date(2026,11,20,9,30).toISOString(),now),/^20\.12 09:30$/);
 });
+
+test('only contact sent by the farm becomes a link; ordinary text stays plain',async()=>{
+  const {sharedContact}=await import('../src/lib/requests.ts');
+  const a=sharedContact('Адрес за среща: ул. Лозарска 7, Арбанаси',true);
+  assert.equal(a.kind,'address');
+  assert.equal(a.google,'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('ул. Лозарска 7, Арбанаси'));
+  assert.match(a.waze,/^https:\/\/waze\.com\/ul\?q=.+&navigate=yes$/);
+  assert.deepEqual(sharedContact('Телефон: 0888 123 456',true),{kind:'phone',phone:'0888 123 456',tel:'tel:0888123456'});
+  assert.equal(sharedContact('Адрес за среща: ул. Лозарска 7',false),null);
+  assert.equal(sharedContact('Ела на ул. Лозарска 7',true),null);
+  assert.equal(sharedContact('Телефон: обади се',true),null);
+});

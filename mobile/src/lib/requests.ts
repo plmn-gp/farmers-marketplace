@@ -94,3 +94,24 @@ export function messageTime(iso: string, now = Date.now()) {
   if (diff === 1) return 'вчера ' + time;
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} ${time}`;
 }
+
+// Messages the farm sent with "Изпрати адреса ми" / "Изпрати телефона ми" (share_farm_contact writes these prefixes).
+// Only messages from the farm's side count, so a buyer typing the same words gets no links; other text is never parsed.
+export const ADDRESS_PREFIX = 'Адрес за среща: ';
+export const PHONE_PREFIX = 'Телефон: ';
+export type SharedContact = { kind: 'address'; address: string; google: string; waze: string } | { kind: 'phone'; phone: string; tel: string };
+export function sharedContact(body: string, fromFarm: boolean): SharedContact | null {
+  if (!fromFarm) return null;
+  if (body.startsWith(ADDRESS_PREFIX)) {
+    const address = body.slice(ADDRESS_PREFIX.length).trim();
+    if (!address) return null;
+    const q = encodeURIComponent(address);
+    return { kind: 'address', address, google: `https://www.google.com/maps/search/?api=1&query=${q}`, waze: `https://waze.com/ul?q=${q}&navigate=yes` };
+  }
+  if (body.startsWith(PHONE_PREFIX)) {
+    const phone = body.slice(PHONE_PREFIX.length).trim();
+    if (!/^\+?[0-9 ]{6,20}$/.test(phone)) return null;
+    return { kind: 'phone', phone, tel: `tel:${phone.replace(/ /g, '')}` };
+  }
+  return null;
+}

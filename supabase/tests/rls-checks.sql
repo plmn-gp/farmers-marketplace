@@ -39,8 +39,10 @@ set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 insert into public.farms (id, name, settlement, region_code, public_point)
   values ('44444444-4444-4444-8444-444444444444', 'Ферма на Мария', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)');
 select pg_temp.check('creator is owner', private.is_farm_owner('44444444-4444-4444-8444-444444444444'));
-insert into public.farm_private (farm_id, exact_address, exact_point, phone, show_phone)
-  values ('44444444-4444-4444-8444-444444444444', 'ул. Тестова 1', 'SRID=4326;POINT(25.6612 43.1004)', '+359 88 000 0000', false);
+insert into public.farm_private (farm_id, exact_address, exact_point, phone)
+  values ('44444444-4444-4444-8444-444444444444', 'ул. Тестова 1', 'SRID=4326;POINT(25.6612 43.1004)', '+359 88 000 0000');
+insert into public.farms (id, name, settlement, region_code, public_point)
+  values ('77777777-7777-4777-8777-777777777777', 'Ферма без адрес', 'Арбанаси', 'BG-04', 'SRID=4326;POINT(25.66 43.10)');
 insert into public.listings (id, farm_id, category_id, title, price_cents, unit)
   values ('55555555-5555-4555-8555-555555555555', '44444444-4444-4444-8444-444444444444', 1, 'Домати от Арбанаси', 280, 'кг');
 do $$ begin
@@ -66,6 +68,41 @@ select pg_temp.check('the team reads the address to check it',
 select public.approve_farm('44444444-4444-4444-8444-444444444444', true);
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 select pg_temp.check('approved farm is public',
+  exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+set local request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+do $$ begin
+  perform public.approve_farm('77777777-7777-4777-8777-777777777777', true);
+  raise exception 'FAIL: a farm without address and phone was approved';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+do $$ begin
+  perform public.hide_farm('44444444-4444-4444-8444-444444444444', true);
+  raise exception 'FAIL: a stranger hid a farm';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+do $$ begin
+  update public.farms set hidden_at = null where id = '44444444-4444-4444-8444-444444444444';
+  update public.farms set hidden_at = now() where id = '44444444-4444-4444-8444-444444444444';
+  raise exception 'FAIL: an owner changed hiding';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+set local request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select public.hide_farm('44444444-4444-4444-8444-444444444444', true);
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+select pg_temp.check('a hidden farm disappears for others',
+  not exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+select pg_temp.check('members still see their hidden farm',
+  (select hidden_at from public.farms where id = '44444444-4444-4444-8444-444444444444') is not null);
+set local request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select public.hide_farm('44444444-4444-4444-8444-444444444444', false);
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+select pg_temp.check('the team shows the farm again',
   exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
 
 -- Stranger cannot edit the farm or see its address
