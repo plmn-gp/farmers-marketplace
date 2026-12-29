@@ -400,6 +400,7 @@ select pg_temp.check('a farm waiting for a new review stays visible',
 reset role;
 select pg_temp.check('a changed phone asks for a new review',
   (select review_requested_at from public.farms where id = '44444444-4444-4444-8444-444444444444') is not null);
+set local request.jwt.claim.sub = '';
 update public.farms set address_check = 'found', address_checked_at = now() where id = '77777777-7777-4777-8777-777777777777';
 set role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
