@@ -22,13 +22,20 @@ Deno.serve(async (req) => {
   if (!allowed) return reply(403, { error: 'not allowed' });
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const { data: farm } = await admin.from('farms').select('settlement, private:farm_private(exact_address)').eq('id', farmId).single();
+  const { data: farm } = await admin.from('farms')
+    .select('address_check, place:settlements(name), private:farm_private(exact_address)').eq('id', farmId).single();
   const address = (farm?.private as { exact_address: string | null } | null)?.exact_address;
   if (!address) return reply(400, { error: 'no address saved' });
+  // Each Google call is paid. A saved result is cleared whenever the address changes, so a member gets the stored
+  // result back; only the team asks Google again for an unchanged address.
+  if (farm!.address_check) {
+    const { data: team } = await asCaller.rpc('is_team_member');
+    if (!team) return reply(200, { address_check: farm!.address_check });
+  }
 
   const google = await fetch(`https://addressvalidation.googleapis.com/v1:validateAddress?key=${key}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ address: { regionCode: 'BG', locality: farm!.settlement, addressLines: [address] } }),
+    body: JSON.stringify({ address: { regionCode: 'BG', locality: (farm!.place as { name: string } | null)?.name, addressLines: [address] } }),
   }).catch(() => null);
   // If Google is unavailable the farm stays unchecked; creation and approval are not blocked, and the team can retry.
   if (!google?.ok) return reply(502, { error: 'Google did not answer' });

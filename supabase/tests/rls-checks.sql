@@ -56,6 +56,16 @@ do $$ begin
     raise exception 'FAIL: a member moved the public point off the settlement';
   end if;
 end $$;
+do $$ begin
+  update public.farms set settlement_id = null, public_point = 'SRID=4326;POINT(25.6612 43.1004)'
+    where id = '44444444-4444-4444-8444-444444444444';
+  raise exception 'FAIL: a member cleared the settlement to publish a point';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+update public.farms set settlement = 'ул. Тайна 5', region_code = 'BG-22' where id = '44444444-4444-4444-8444-444444444444';
+select pg_temp.check('the public place text and province always come from the settlement',
+  (select settlement = 'Арбанаси' and region_code = 'BG-04' from public.farms where id = '44444444-4444-4444-8444-444444444444'));
 select pg_temp.check('creator is owner', private.is_farm_owner('44444444-4444-4444-8444-444444444444'));
 insert into public.farm_private (farm_id, exact_address, exact_point, phone)
   values ('44444444-4444-4444-8444-444444444444', 'ул. Тестова 1', 'SRID=4326;POINT(25.6612 43.1004)', '+359 88 000 0000');
@@ -212,8 +222,7 @@ select pg_temp.check('the seller can send the address into the chat',
 do $$ begin
   update public.requests set note = 'по-евтино' where id = '66666666-6666-4666-8666-666666666666';
   raise exception 'FAIL: buyer edited a sent request';
-exception when raise_exception then
-  if sqlerrm like 'FAIL%' then raise; end if;
+exception when insufficient_privilege then null;
 end $$;
 select pg_temp.check('buyer still cannot read farm_private directly', (select count(*) from public.farm_private) = 0);
 reset role;
@@ -423,6 +432,15 @@ delete from public.listings where id = '55555555-5555-4555-8555-555555555555';
 select pg_temp.check('requests and chats survive a deleted listing',
   (select count(*) from public.requests where farm_id = '44444444-4444-4444-8444-444444444444') = 3
   and exists (select 1 from public.request_messages where request_id = '66666666-6666-4666-8666-666666666666'));
+reset role;
+
+set role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+do $$ begin
+  update public.requests set waiting_since = now() + interval '30 days' where id = '66666666-6666-4666-8666-666666666666';
+  raise exception 'FAIL: a party moved the request clock';
+exception when insufficient_privilege then null;
+end $$;
 reset role;
 
 select 'all checks passed' as result;
