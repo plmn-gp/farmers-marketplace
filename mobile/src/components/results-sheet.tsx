@@ -1,6 +1,6 @@
 import { Pressable } from './touch';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { ChevronDown, ChevronUp } from './icons';
 import { color, font } from '../theme';
 import { sellerCount } from '../lib/discovery';
@@ -10,12 +10,12 @@ import { useReducedMotion } from './use-reduced-motion';
 
 type Props = {
   step:number; setStep:(step:number)=>void; height:number; wide:boolean;
-  title:string; count:number; children:ReactNode;
+  title:string; count:number; examples:boolean; children:ReactNode;
 };
 
 export const collapsed=78;
 
-export function ResultsSheet({step,setStep,height,wide,title,count,children}:Props){
+export function ResultsSheet({step,setStep,height,wide,title,count,examples,children}:Props){
   const reduced=useReducedMotion();
   const [sheetHeight]=useState(()=>new Animated.Value(collapsed));
   const [dragging,setDragging]=useState(false);
@@ -41,14 +41,14 @@ export function ResultsSheet({step,setStep,height,wide,title,count,children}:Pro
     onPanResponderTerminate:()=>setDragging(false),
   }),[setStep,step,stops,sheetHeight,max]);
   return <Animated.View style={[s.base,wide?s.sidebar:[s.sheet,{height:sheetHeight}]]}>
-    <View {...(wide?{}:pan.panHandlers)} style={{touchAction:'none'}}>
+    <View {...(wide?{}:pan.panHandlers)} style={Platform.OS==='web'?({touchAction:'none'} as ViewStyle & {touchAction:'none'}):undefined}>
       <Pressable disabled={wide} accessibilityRole={wide?'header':'button'}
         accessibilityLabel={title+', '+sellerCount(count)} accessibilityState={{expanded:wide||step>0}}
         onPress={()=>{if(!dragging)setStep((step+1)%3)}} style={s.head}>
         {!wide&&<View style={s.handle}/>}
         <View style={{flex:1}}>
           <Text style={s.title} numberOfLines={1}>{title}</Text>
-          <Text style={s.sub}>{sellerCount(count)} · Примерни данни</Text>
+          <Text style={s.sub}>{sellerCount(count)}{examples?' · Примерни данни':''}</Text>
         </View>
         {!wide&&(step===2?<ChevronDown color={color.green}/>:<ChevronUp color={color.green}/>)}
       </Pressable>

@@ -87,7 +87,7 @@ The initial map is a boundary-only local style, not a road/navigation basemap. N
 
 ## Data and APIs
 
-- `src/data/farmers.ts` supplies fictional fixtures. `src/lib/use-market.ts` reads farms and listings from Supabase when configured, falling back to fixtures offline. Use `mobile/.env.example` for the public settings in `mobile/.env.local`. See the [backend notes](../supabase/README.md).
+- `src/data/farmers.ts` supplies fictional fixtures when Supabase is not configured. When configured, `src/lib/use-market.ts` loads farms and listings from Supabase and shows a retry action if loading fails. It never substitutes fictional farms for a failed live request. Use `mobile/.env.example` for the public settings in `mobile/.env.local`. See the [backend notes](../supabase/README.md).
 - `src/data/bulgaria-provinces.json`: simplified geoBoundaries/Wikimedia ADM1 boundaries, representing 2019, 28 provinces. The saved source metadata identifies the dataset licence as Public Domain. Names have been localised; polygon geometry was not edited. Source API: https://www.geoboundaries.org/api/current/gbOpen/BGR/ADM1/ . Full metadata is bundled in `src/data/geoboundaries-metadata.json`. Verify recency and data rights for production.
 - `src/lib/search.ts`: deterministic filtering logic, separate from the renderer. `map-panel.native.tsx` uses MapLibre Native, `map-panel.web.tsx` uses MapLibre GL JS.
 
