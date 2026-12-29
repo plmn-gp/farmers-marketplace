@@ -47,9 +47,9 @@ function Favorite({item,saved,toggle}:Actions & {item:Listing}){
 }
 const labels={default:'По съответствие',nearest:'Най-близки',newest:'Най-нови',price:'Цена по мерна единица'};
 type Props=Actions & {items:Listing[];scope:Scope;open:(item:Listing)=>void;reset:()=>void;
-  sort:Sort;select:(key:Sort)=>void;favorites?:boolean};
+  sort:Sort;select:(key:Sort)=>void;favorites?:boolean;examples:boolean};
 
-export function Catalogue({items,scope,open,reset,sort,select,favorites,...actions}:Props){
+export function Catalogue({items,scope,open,reset,sort,select,favorites,examples,...actions}:Props){
   const [menu,setMenu]=useState(false);
   return <FlatList style={{flex:1}} data={items} numColumns={2} keyExtractor={p=>p.id}
     keyboardShouldPersistTaps="handled" columnWrapperStyle={{gap:12}} contentContainerStyle={{paddingBottom:24}}
@@ -64,7 +64,7 @@ export function Catalogue({items,scope,open,reset,sort,select,favorites,...actio
         onPress={()=>{setMenu(false);select(key)}}>
         <Text style={s.link}>{labels[key]}{key==='nearest'&&scope.kind!=='near'?' · Избери район':''}</Text>
       </Pressable>)}
-      <Text style={[s.info,{marginBottom:12}]}>Примерни обяви</Text>
+      {examples&&<Text style={[s.info,{marginBottom:12}]}>Примерни обяви</Text>}
     </>}
     ListEmptyComponent={<View style={{gap:12}}>
       <Text style={s.name}>{favorites?'Няма запазени продукти':'Няма намерени продукти'}</Text>

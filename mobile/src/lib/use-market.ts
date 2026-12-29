@@ -1,5 +1,4 @@
-// Loads producers and listings from Supabase. Until the answer arrives, or if there is no connection
-// or no Supabase settings, the app shows the bundled fixtures so it never opens empty.
+// Bundled examples are available only when Supabase is not configured.
 import { useEffect, useState } from 'react';
 import { farmers as fixtureFarmers } from '../data/farmers';
 import { listings } from './catalogue';
@@ -18,6 +17,8 @@ const fixtures: MarketData = {
   offersFor: (mode, sellers) => listings(sellers ?? fixtureFarmers, mode),
 };
 
+const emptyMarket: MarketData = { farmers: [], offersFor: () => [] };
+
 export async function fetchMarket(): Promise<MarketData> {
   if (!supabase) throw new Error('Supabase is not configured');
   const [farms, offers] = await Promise.all([
@@ -35,18 +36,25 @@ export async function fetchMarket(): Promise<MarketData> {
 }
 
 export function useMarket() {
-  const [market, setMarket] = useState<MarketData>(fixtures);
+  const [market, setMarket] = useState<MarketData>(supabase ? emptyMarket : fixtures);
   const [source, setSource] = useState<MarketSource>(supabase ? 'loading' : 'fixtures');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!supabase) return;
     let cancelled = false;
     fetchMarket()
       .then((live) => { if (!cancelled) { setMarket(live); setSource('live'); } })
       .catch((error) => {
-        console.warn('Supabase unavailable, showing example data:', error?.message ?? error);
+        console.warn('Supabase unavailable:', error?.message ?? error);
         if (!cancelled) setSource('offline');
       });
     return () => { cancelled = true; };
-  }, []);
-  return { market, source };
+  }, [attempt]);
+  function retry() {
+    if (!supabase) return;
+    setMarket(emptyMarket);
+    setSource('loading');
+    setAttempt(value => value + 1);
+  }
+  return { market, source, retry };
 }

@@ -52,7 +52,8 @@ export default function HomeScreen(){
   const [sort,setSort]=useState<Sort>('default');
   const [available,setAvailable]=useState(false);
   const [delivery,setDelivery]=useState(false);
-  const {market}=useMarket();
+  const {market,source,retry}=useMarket();
+  const examples=source==='fixtures';
   const offers=useMemo(()=>market.offersFor(mode).filter(p=>
     (!available||p.available)&&(!delivery||p.delivery)&&
     filterFarmers([{...p.seller,products:[p.name],categories:[p.category]}],searchTerm,category,null,mode,regionNames).length>0
@@ -158,7 +159,7 @@ export default function HomeScreen(){
   const heading=<View style={s.section}>
           <View style={{flex:1}}>
             <Text accessibilityRole="header" style={s.title}>{sellerCount(results.length)}</Text>
-            <Text style={s.sample}>Местни продукти · Примерни данни</Text>
+            <Text style={s.sample}>Местни продукти{examples?' · Примерни данни':''}</Text>
           </View>
         </View>;
   const list=<FlatList
@@ -213,6 +214,14 @@ export default function HomeScreen(){
       </Pressable>
     </View>
     {!wide&&browse&&<View style={s.searchBand}>{search}</View>}
+    {browse&&(source==='loading'||source==='offline')&&<View style={s.dataNotice}>
+      <Text accessibilityLiveRegion="polite" style={[s.body,{flex:1}]}>
+        {source==='loading'?'Зареждане на производителите…':'Няма връзка с каталога. Опитай отново.'}
+      </Text>
+      {source==='offline'&&<Pressable accessibilityRole="button" style={s.action} onPress={retry}>
+        <Text style={s.link}>Опитай пак</Text>
+      </Pressable>}
+    </View>}
     {tab==='Продукти'&&<View style={s.tools}>
       {(Object.keys(modes) as (keyof typeof modes)[]).map(key=>
         <Pressable key={key} accessibilityRole="tab" accessibilityState={{selected:mode===key}}
@@ -236,7 +245,7 @@ export default function HomeScreen(){
     {tab==='Карта'?<View style={[s.workspace,expanded&&{flexDirection:"row-reverse"}]} onLayout={e=>setSpace(e.nativeEvent.layout.height)}>
       {!expanded?<View style={s.directory}>{list}</View>:<>
         <View style={{flex:1,marginBottom:wide?0:collapsed}}>{map}</View>
-        <ResultsSheet count={results.length} step={step} setStep={setStep} height={space} wide={wide}
+        <ResultsSheet count={results.length} examples={examples} step={step} setStep={setStep} height={space} wide={wide}
           title={scopeName(scope)}>{list}</ResultsSheet>
       </>}
     </View>:<View style={s.page}>
@@ -248,7 +257,7 @@ export default function HomeScreen(){
       </View>}
       {tab==='Продукти'||(tab==='Профил'&&showProducts)?
         <Catalogue key={tab+effectiveSort+searchTerm+category+mode+JSON.stringify(scope)+available+delivery}
-          {...actions} favorites={tab==='Профил'} items={tab==='Профил'?liked:sorted(items,effectiveSort,searchTerm)}
+          {...actions} examples={examples} favorites={tab==='Профил'} items={tab==='Профил'?liked:sorted(items,effectiveSort,searchTerm)}
           sort={effectiveSort} scope={scope} open={setProduct} reset={clear}
           select={key=>{if(key==='nearest'&&scope.kind!=='near')setPlaces('nearby');setSort(key)}}/>
         :tab==='Профил'?list:tab==='Добави'?<SellerTab/>:<><Text style={s.heading}>{tab}</Text><Text style={s.body}>Управлението на поръчки ще бъде достъпно в следваща версия.</Text></>}
@@ -270,7 +279,7 @@ export default function HomeScreen(){
       <SafeAreaView style={s.overlay}>
         <View style={[s.dialog,{maxHeight:height*0.85}]}>
           <View style={s.header}>
-            <Text style={s.muted}>Примерен профил</Text>
+            <Text style={s.muted}>{examples?'Примерен профил':'Профил на производител'}</Text>
             <Pressable accessibilityLabel="Затвори" accessibilityRole="button" style={s.icon} onPress={()=>setProfile(undefined)}><X color={c.ink}/></Pressable>
           </View>
           <ScrollView contentContainerStyle={s.empty}>
@@ -297,6 +306,7 @@ const s=StyleSheet.create({
   section:{backgroundColor:c.cream,flexDirection:'row',alignItems:'center',paddingHorizontal:18,paddingTop:0,paddingBottom:10,borderBottomWidth:2,borderColor:c.green},
   title:{fontFamily:font.title,fontSize:18,color:c.green},
   sample:{fontFamily:font.regular,fontSize:12,color:c.muted,marginTop:2},
+  dataNotice:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:18,backgroundColor:c.sage},
   segment:{flex:1,minHeight:48,alignItems:'center',justifyContent:'center',borderBottomWidth:2,borderColor:c.border},
   current:{borderColor:c.green},
   tools:{flexDirection:'row',paddingHorizontal:18,alignItems:'center',gap:12},

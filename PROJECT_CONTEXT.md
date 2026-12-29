@@ -74,3 +74,12 @@ The [mobile roadmap](mobile/ROADMAP.md) covers search, profiles, producer confir
 **After a successful pull**, read the updated root `PROJECT_CONTEXT.md`. This also applies when GitHub Desktop or a teammate performed the pull. **Before pushing**, update it with outgoing changes, decisions, checks, limitations and the next step. Preserve teammates' useful notes and commit the update with the work in the same push. Prepare it before handing off a manual push.
 
 These are the only routine triggers. Skip context maintenance on ordinary edits, fetches and local commits. Keep personal paths, credentials and signing material out of this shareable file.
+
+## Latest mobile update — 29 December 2026
+
+- Configured Supabase browsing now starts with an empty catalogue and a loading message. Failed requests show a Bulgarian retry action. Fictional fixtures are used only when Supabase is not configured.
+- Map headings, the expanded results sheet, catalogue and producer profile headings label bundled examples according to the active data source. The results sheet applies its browser touch-action style only on web.
+- Validation passed mobile ESLint, TypeScript and all 31 tests. A fresh x86_64 Android development APK built successfully and installed on the API 35 AgriData_Pixel emulator. Metro bundled successfully.
+- Emulator acceptance remains incomplete. Android repeatedly displayed a System UI unresponsive dialog, preventing reliable screen and gesture checks. Physical Android and iOS checks and signed-in seller/photo-upload testing remain outstanding.
+- Local Windows native builds required shorter CMake staging paths and a temporary drive mapping to avoid Ninja path-length failures. Generated native directories, local build adjustments and emulator screenshots are excluded from this publication. No dependency or backend schema changes are included.
+- Next steps are to stabilize the emulator and complete discovery/navigation/accessibility checks, improve manual settlement search, and design producer confirmation, editorial approval and public contact permissions before a public directory release.
