@@ -11,6 +11,7 @@ The [Expo prototype](../mobile/README.md) uses Supabase for accounts, farms, lis
 | `migrations/20261221140200_profile_photos_and_account_deletion.sql` | `avatars` bucket, listing photo replacement, `delete_my_account`. |
 | `migrations/20261221120100_listing_photo_storage.sql` | Public `listing-photos` bucket; only farm members upload to `<farm_id>/…`. |
 | `migrations/20261230100000_security_fixes.sql` | Farm members join only by invite; the server dates listings and messages; photos stay in their listing's folder; a moved farm is reviewed again. |
+| `migrations/20261230110000_delete_photos_with_account.sql` | Which farms go with a deleted account; the `delete-account` function removes their photos first. |
 | `seed.sql` | The 35 fictional producers from `mobile/src/data/farmers.ts` and their listings. Regenerate with `node supabase/scripts/build-seed.mjs` from the repository root after changing fixtures. |
 | `tests/` | `stub-supabase.sql` stands in for the parts Supabase provides; `rls-checks.sql` checks search, privacy and request rules; `security-checks.sql` attacks them as the wrong person. |
 

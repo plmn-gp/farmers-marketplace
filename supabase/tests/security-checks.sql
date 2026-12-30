@@ -287,7 +287,16 @@ select pg_temp.refused('a guest deletes an account', 'select public.delete_my_ac
 
 -- ---------------------------------------------------------------- deleting an account
 
+select pg_temp.act_as(null);
+select pg_temp.refused('a guest asks which farms go with an account', 'select * from public.farms_deleted_with_me()');
+reset role;
+insert into public.farm_members (farm_id, user_id, role) values
+  ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002', 'owner'); -- a second owner of farm A
+select pg_temp.act_as('a0000000-0000-4000-8000-000000000006');
+select pg_temp.check('a member who is not an owner takes no farm along', not exists (select 1 from public.farms_deleted_with_me()));
 select pg_temp.act_as('a0000000-0000-4000-8000-000000000002');
+select pg_temp.check('only the farm without another owner goes with the account',
+  (select array_agg(f) from public.farms_deleted_with_me() f) = array['b0000000-0000-4000-8000-000000000002'::uuid]);
 select public.delete_my_account();
 reset role;
 select pg_temp.check('deleting an account removes the person, their farm and its private address, and nobody else''s',

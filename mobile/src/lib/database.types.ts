@@ -917,6 +917,10 @@ export type Database = {
                     "phone": string;
                 }[];
             };
+            "farms_deleted_with_me": {
+                Args: Record<PropertyKey, never>;
+                Returns: string[];
+            };
             "hide_farm": {
                 Args: {
                     "fid": string;
