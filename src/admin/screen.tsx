@@ -7,6 +7,12 @@ import { can, sections, type AdminRole } from "./permissions";
 import { catalogue, sources } from "./catalogue";
 import { themes } from "../agri-data/themes";
 import { logout } from "../app/admin/login/actions";
+import { ContentForm } from "./content-form";
+import {
+  CONTENT_KEY,
+  publishedContent,
+  validateContent,
+} from "../agri-data/site-content";
 
 const roleNames = {
   owner: "Собственик",
@@ -30,13 +36,13 @@ export function AdminFrame({
       {sections
         .filter((s) => !("permission" in s) || can(role, s.permission))
         .map((s) => (
-          <Link
+          <a
             key={s.slug}
             href={`/admin${s.slug ? "/" + s.slug : ""}`}
             aria-current={slug === s.slug ? "page" : undefined}
           >
             {s.title}
-          </Link>
+          </a>
         ))}
     </nav>
   );
@@ -46,9 +52,10 @@ export function AdminFrame({
         Към съдържанието
       </a>
       <aside className="admin-sidebar">
-        <Link className="admin-brand" href="/admin">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Native navigation preserves the unsaved-edit beforeunload prompt. */}
+        <a className="admin-brand" href="/admin">
           Agri Data<span>Контролен панел</span>
-        </Link>
+        </a>
         {nav}
         <p className="admin-sidebar-note">
           Официални данни.
@@ -66,7 +73,7 @@ export function AdminFrame({
             <Link href="/agri-data" target="_blank">
               Отвори сайта ↗
             </Link>
-            <form action={logout}>
+            <form action={logout} data-admin-logout>
               <button>Изход</button>
             </form>
           </div>
@@ -124,7 +131,9 @@ function DatasetTable({ query }: { query: string }) {
             {filtered.map(({ id, theme, dataset: d }) => (
               <tr key={id}>
                 <th>
-                  <Link href={`/agri-data/${theme.slug}?godina=${d.year}&nivo=${encodeURIComponent(d.geoLevel)}`}>
+                  <Link
+                    href={`/agri-data/${theme.slug}?godina=${d.year}&nivo=${encodeURIComponent(d.geoLevel)}`}
+                  >
                     {d.sector}
                   </Link>
                 </th>
@@ -177,7 +186,31 @@ export async function AdminScreen({
   );
   const params = await searchParams;
   let content: React.ReactNode;
-  if (slug === "datasets")
+  if (slug === "content" || slug === "themes") {
+    const { data: latest, error } = await client
+      .from("atlas_revisions")
+      .select("id,payload")
+      .eq("dataset_key", CONTENT_KEY)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error("Черновата не може да бъде заредена.");
+    content = (
+      <ContentForm
+        section={slug}
+        editable={can(role, "draft")}
+        initial={{
+          document: latest
+            ? validateContent(latest.payload.document)
+            : publishedContent,
+          baseRevision: latest?.id || null,
+          message: "",
+          saved: false,
+        }}
+      />
+    );
+  } else if (slug === "datasets")
     content = <DatasetTable query={(params.q || "").slice(0, 200)} />;
   else if (slug === "sources")
     content = (
@@ -193,22 +226,6 @@ export async function AdminScreen({
               Публикуван на {s.publishedAt} · Импортиран на {s.importedAt}
             </p>
             <small>{s.file}</small>
-          </article>
-        ))}
-      </div>
-    );
-  else if (slug === "themes")
-    content = (
-      <div className="admin-source-list">
-        {themes.map((t) => (
-          <article key={t.slug}>
-            <h2>
-              <Link href={`/agri-data/${t.slug}`}>{t.title} ↗</Link>
-            </h2>
-            <p>{t.description}</p>
-            <small>
-              {catalogue.filter((c) => c.theme.slug === t.slug).length} набора
-            </small>
           </article>
         ))}
       </div>
@@ -295,7 +312,7 @@ export async function AdminScreen({
             </div>
             <div>
               <dt>Редактиране на съдържание</dt>
-              <dd>Следващ етап</dd>
+              <dd>Частни чернови и преглед</dd>
             </div>
           </dl>
         </section>
