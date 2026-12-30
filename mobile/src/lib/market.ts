@@ -7,6 +7,7 @@ type Sales = 'retail' | 'wholesale' | 'both';
 export type FarmRow = {
   id: string; name: string; description: string; settlement: string; region_code: string;
   sales: Sales; public_point: string;
+  offers_pickup?: boolean; offers_delivery?: boolean; market_note?: string | null;
 };
 export type ListingRow = {
   id: string; farm_id: string; title: string; price_cents: number; unit: string; min_quantity: number;
@@ -26,9 +27,10 @@ export function pointFromEwkb(hex: string): [number, number] {
   return [view.getFloat64(offset, little), view.getFloat64(offset + 8, little)];
 }
 
-// "fixtures/Tomato.jpg" points at a bundled photo; uploaded photos come later with Storage.
+// "fixtures/Tomato.jpg" points at a bundled photo; anything else is an uploaded file. No photo gives an empty key,
+// which the screens show as "Няма снимка".
 const firstPhoto = (rows: ListingRow['listing_photos']) => [...rows].sort((a, b) => a.sort - b.sort)[0]?.storage_path ?? '';
-const photoKey = (path: string) => (path.startsWith('fixtures/') ? path.slice(9).replace(/\.jpg$/, '') : 'Honey');
+const photoKey = (path: string) => (path.startsWith('fixtures/') ? path.slice(9).replace(/\.jpg$/, '') : '');
 
 // photoBase is the public URL of the listing-photos bucket, e.g. <project>/storage/v1/object/public/listing-photos/
 export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBase = ''): Market {
@@ -37,6 +39,7 @@ export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBa
     farmers.set(f.id, {
       id: f.id, sales: f.sales, name: f.name, location: f.settlement, regionCode: f.region_code,
       coordinates: pointFromEwkb(f.public_point), products: [], categories: [], description: f.description,
+      offers_pickup: f.offers_pickup, offers_delivery: f.offers_delivery, market_note: f.market_note,
     });
   }
   const offers: Listing[] = [];

@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import { provinces } from '../data/regions';
-import { color } from '../theme';
-import { baseStyle, buildPins, cameraBounds, MapControls, mapPadding, PinFace } from './map-shared';
+import { baseStyle, buildPins, cameraBounds, MapControls, mapPadding, PinFace, provinceBorder, provinceFill } from './map-shared';
 import type { MapPanelProps } from './map-panel.types';
 
 export default function MapPanel(p:MapPanelProps) {
-  const compact=p.compact;
   const reduced=useReducedMotion();
   const camera=useRef<CameraRef>(null);
   const bounds=useRef(cameraBounds(p.scope));
@@ -20,12 +18,15 @@ export default function MapPanel(p:MapPanelProps) {
   const [size,setSize]=useState('');
   const [ready,setReady]=useState(false);
   const manual=useRef(false);
+  // Read when a new place is chosen; dragging the sheet must not move the map under the finger.
+  const bottom=useRef(p.bottom);
+  useEffect(()=>{bottom.current=p.bottom},[p.bottom]);
   const code=p.scope.kind==='region'?p.scope.code:'';
   useEffect(()=>{
     if (!ready || !size) return;
     manual.current=false;
-    if (p.scope.kind!=='area') camera.current?.fitBounds(cameraBounds(p.scope),{padding:mapPadding(compact),duration:reduced?0:500});
-  },[p.scope,size,ready,reduced,compact]);
+    if (p.scope.kind!=='area') camera.current?.fitBounds(cameraBounds(p.scope),{padding:mapPadding(bottom.current),duration:reduced?0:500});
+  },[p.scope,size,ready,reduced]);
   const pins=buildPins(p,zoom,overview);
   return <View style={{flex:1,overflow:'hidden'}} onLayout={e=>{
     const {width,height}=e.nativeEvent.layout;
@@ -44,12 +45,10 @@ export default function MapPanel(p:MapPanelProps) {
         if(e.userInteraction||manual.current){setMoved(p.scope);manual.current=true}
         else if(p.scope.kind==='country')setOverview(e.zoom);
       }}>
-      <Camera ref={camera} initialViewState={{bounds:cameraBounds(p.scope),padding:mapPadding(compact)}} minZoom={3} maxZoom={15}/>
+      <Camera ref={camera} initialViewState={{bounds:cameraBounds(p.scope),padding:mapPadding(p.bottom)}} minZoom={3} maxZoom={15}/>
       <GeoJSONSource id="regions" data={provinces}>
-        <Layer id="land-area" type="fill" paint={{'fill-color':['case',['==',['get','code'],code],'#E8B875',color.sage],
-          'fill-opacity':['case',['==',['get','code'],code],0.78,code?0.46:0.94]}}/>
-        <Layer id="border" type="line" paint={{'line-color':['case',['==',['get','code'],code],color.green,'#A9BCA2'],
-          'line-width':['case',['==',['get','code'],code],2.4,1.1]}}/>
+        <Layer id="land-area" type="fill" paint={provinceFill(code)}/>
+        <Layer id="border" type="line" paint={provinceBorder}/>
       </GeoJSONSource>
       {/* Draw the search origin below the interactive markers so it cannot take their taps. */}
       {p.scope.kind==='near'&&<GeoJSONSource id="search-origin" data={{type:'Feature',properties:{},geometry:{type:'Point',coordinates:p.scope.center}}}>
@@ -62,7 +61,7 @@ export default function MapPanel(p:MapPanelProps) {
           camera.current?.easeTo({center:pin.point,zoom:zoom+1.6,duration:reduced?0:350});
         } else pin.press?.();
       }}>
-        <View pointerEvents="none" style={pin.id.startsWith("BG-")?undefined:{padding:6}}><PinFace pin={pin} zoom={zoom}/></View>
+        <View pointerEvents="none" style={pin.id.startsWith("BG-")?undefined:{padding:13}}><PinFace pin={pin} zoom={zoom}/></View>
       </Marker>)}
     </Map>
     <MapControls p={p} moved={moved} zoomBy={delta=>{

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {priceCents,listingProblem,emptyListing,photoPath,base64Bytes} from '../src/lib/listing.ts';
+import {priceCents,listingProblem,emptyListing,photoPath,base64Bytes,photoProblem,listingsText} from '../src/lib/listing.ts';
 import {Buffer} from 'node:buffer';
 
 test('prices are read the way people type them',()=>{
@@ -29,4 +29,17 @@ test('photo paths start with the farm folder the storage rules check',()=>{
 test('base64 photos decode to the original bytes',()=>{
   assert.deepEqual([...base64Bytes(Buffer.from('Местен').toString('base64'))],[...Buffer.from('Местен')]);
   assert.deepEqual([...base64Bytes('data:image/png;base64,'+Buffer.from([1,2,3,250]).toString('base64'))],[1,2,3,250]);
+});
+
+test('only a new listing must have a photo',()=>{
+  assert.match(photoProblem(0,true),/поне една снимка/);
+  assert.equal(photoProblem(1,true),null);
+  assert.equal(photoProblem(0,false),null);
+});
+
+test('the profile counts visible listings and the ones to confirm',()=>{
+  const now=Date.UTC(2026,11,30),ago=(d,availability='available')=>({availability,confirmed_at:new Date(now-d*86400000).toISOString()});
+  assert.equal(listingsText([ago(1),ago(2,'sold_out'),ago(3),ago(30)],now),'3 активни, 1 за потвърждаване');
+  assert.equal(listingsText([ago(1),ago(2,'paused')],now),'1 активна');
+  assert.equal(listingsText([],now),'Още нямаш обяви');
 });

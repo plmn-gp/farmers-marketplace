@@ -11,6 +11,9 @@ export const statusNames: Record<RequestStatus, string> = {
 export const fulfilmentNames: Record<Fulfilment, string> = {
   pickup: 'Вземане от фермата', market: 'На пазара', delivery: 'Доставка',
 };
+// "3 кг", but "4 x 400 г": a unit that is itself a number must not run into the quantity.
+export const amountText = (quantity: number, unit: string) =>
+  `${String(quantity).replace('.', ',')}${/^\d/.test(unit) ? ' x' : ''} ${unit}`;
 export const MAX_NOTE = 500;
 export const MAX_MESSAGE = 2000;
 
@@ -45,6 +48,23 @@ export function actionsFor(status: RequestStatus, role: Role): RequestAction[] {
   }
 }
 
+// The three steps every request normally goes through. Anything else is said in words instead: see statusNotice.
+export const requestSteps = ['Изпратена', 'Приета', 'Завършена'] as const;
+export const stepsDone = (s: RequestStatus) => (s === 'pending' ? 1 : s === 'accepted' ? 2 : s === 'completed' ? 3 : null);
+
+export function statusNotice(status: RequestStatus, role: Role, reason?: string | null): string | null {
+  const buyer = role === 'buyer';
+  switch (status) {
+    case 'changed': return buyer
+      ? 'Фермата предлага промяна. Приеми я или я откажи: при отказ заявката остава както си я изпратил.'
+      : 'Чакаш купувача да приеме или откаже промяната.';
+    case 'declined': return buyer ? 'Фермата отказа тази заявка.' : 'Ти отказа тази заявка.';
+    case 'cancelled': return reason ? `Фермата отмени: ${reason}` : 'Заявката е отменена и няма да бъде изпълнена.';
+    case 'expired': return `Нямаше отговор до ${RESPONSE_HOURS} часа, затова заявката изтече.`;
+    default: return null;
+  }
+}
+
 export type BasketLine = { listingId: string; farmId: string; quantity: number };
 
 // A basket with products from several farms is sent as one request per farm.
@@ -66,6 +86,12 @@ export function fulfilmentsFor(farm: { offers_pickup?: boolean; offers_delivery?
   if (farm.market_note) out.push('market');
   if (farm.offers_delivery) out.push('delivery');
   return out.length ? out : ['pickup'];
+}
+
+// "Вземане от фермата, на пазара или доставка".
+export function waysText(ways: Fulfilment[]): string {
+  const names = ways.map((w, i) => (i ? fulfilmentNames[w].toLowerCase() : fulfilmentNames[w]));
+  return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' или ' + names[names.length - 1];
 }
 
 export type RequestForm = { fulfilment: Fulfilment; time: string; note: string };

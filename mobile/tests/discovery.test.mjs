@@ -100,3 +100,16 @@ test('farms in the same settlement are listed together instead of zooming foreve
   const [x1,y1,x2,y2]=placeBounds([25.66652,43.09815]);
   assert.ok(x1<25.66652&&25.66652<x2&&y1<43.09815&&43.09815<y2);
 });
+
+test('the market shows the nearest producers around a place, otherwise the latest confirmed',async()=>{
+  const {sellerOrder,updatedText}=await import('../src/lib/discovery.ts');
+  const at=(id,lon)=>({id,name:id,location:id,regionCode:'BG-04',coordinates:[lon,43],products:[],categories:[],description:''});
+  const [a,b,c]=[at('a',25),at('b',26),at('c',27)];
+  const offers=[{seller:a,updated:5},{seller:b,updated:1},{seller:b,updated:9},{seller:c,updated:7}];
+  assert.deepEqual(sellerOrder([a,b,c],offers,{kind:'country'}).map(f=>f.id),['b','c','a']);
+  assert.deepEqual(sellerOrder([a,b,c],offers,{kind:'near',center:[27.1,43],name:'',radius:500}).map(f=>f.id),['c','b','a']);
+  const now=new Date(2026,11,30,0,30).getTime();
+  assert.equal(updatedText(new Date(2026,11,30,0,5).getTime(),now),'обновено днес');
+  assert.equal(updatedText(new Date(2026,11,29,23,50).getTime(),now),'обновено вчера');
+  assert.equal(updatedText(new Date(2026,11,17,12,0).getTime(),now),'обновено преди 13 дни');
+});

@@ -1,7 +1,7 @@
 import type { Farmer } from '../data/farmers';
 import type { Bounds, Scope } from '../lib/discovery';
 export type MapPanelProps = {
-  compact: boolean;
+  bottom: number; // how much of the map the results sheet covers
   scope: Scope;
   farmers: Farmer[];
   counts: Record<string,number>;
@@ -10,7 +10,5 @@ export type MapPanelProps = {
   onSelectFarmer: (id:string)=>void;
   onSearch: (bounds:Bounds)=>void;
   onReset: ()=>void;
-  onCollapse: ()=>void;
   onNearby: ()=>void;
-  onPlaces: ()=>void;
 };

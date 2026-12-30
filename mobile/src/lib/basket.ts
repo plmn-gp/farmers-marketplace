@@ -31,3 +31,12 @@ export const useBasket = () => useSyncExternalStore(subscribe, () => entries, ()
 
 // Only real listings from the database can be requested: not the bundled or seeded examples.
 export const canRequest = (listing: Listing) => !listing.sample && /^[0-9a-f-]{36}$/i.test(listing.id);
+
+// The words and total on the orange bar. Counts different products, not kilograms.
+export function basketSummary(lines: { listing: { cents: number }; quantity: number }[]) {
+  const n = lines.length;
+  return {
+    label: `Кошница, ${n} ${n === 1 ? 'продукт' : 'продукта'}`,
+    cents: Math.round(lines.reduce((sum, l) => sum + l.listing.cents * l.quantity, 0)),
+  };
+}
