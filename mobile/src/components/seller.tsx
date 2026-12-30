@@ -26,7 +26,7 @@ export function useMyFarms(userId: string | undefined) {
     let cancelled = false;
     supabase.from('farm_members').select('role,farm:farms(id,name,settlement,approved_at,hidden_at,review_requested_at)').eq('user_id', userId).then(({ data }) => {
       if (cancelled) return;
-      setResult({ userId, farms: (data ?? []).flatMap((m: any) => (m.farm ? [{ ...m.farm, role: m.role }] : [])) });
+      setResult({ userId, farms: (data ?? []).flatMap((m) => (m.farm ? [{ ...m.farm, role: m.role }] : [])) });
     });
     return () => { cancelled = true; };
   }, [userId, version]);
@@ -129,13 +129,13 @@ function FarmListings({ farm, reloadFarms }: { farm: MyFarm; reloadFarms: () => 
       .then(({ data, error: failed }) => {
         if (cancelled) return;
         if (failed) setError(authMessage(failed));
-        setRows((data ?? []) as unknown as Row[]);
+        setRows(data ?? []);
         setNow(Date.now());
       });
     return () => { cancelled = true; };
   }, [farm.id, version]);
 
-  async function change(id: string, patch: Partial<Row>) {
+  async function change(id: string, patch: Pick<Row, 'availability'>) {
     setError('');
     const { error: failed } = await supabase!.from('listings').update(patch).eq('id', id);
     if (failed) setError(authMessage(failed));
@@ -218,7 +218,7 @@ function FarmSetup({ created }: { created: () => void }) {
   function choose(o: Settlement | null) {
     setForm((f) => ({ ...f, settlement: o, district: null })); setOptions([]); setDistricts([]); setError('');
     if (o && hasDistricts(o)) supabase!.from('districts').select('id,name').eq('settlement_id', o.id).order('name')
-      .then(({ data }) => setDistricts((data ?? []) as District[]));
+      .then(({ data }) => setDistricts(data ?? []));
   }
   const set = <K extends keyof FarmForm>(key: K, value: FarmForm[K]) => { setForm((f) => ({ ...f, [key]: value })); setError(''); };
 
@@ -233,11 +233,11 @@ function FarmSetup({ created }: { created: () => void }) {
       if (!permission.granted) { setError('Нямаме достъп до местоположението. Потърси селото по име.'); return; }
       const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       const point: [number, number] = [coords.longitude, coords.latitude];
-      if (!provinceAt(point, provinces.features as any)) { setError('Местоположението ти е извън България. Потърси селото по име.'); return; }
+      if (!provinceAt(point, provinces.features)) { setError('Местоположението ти е извън България. Потърси селото по име.'); return; }
       // The exact point stays private; it only suggests the nearest settlements, and the seller confirms one.
       setForm((f) => ({ ...f, exactPoint: point }));
       const { data } = await supabase!.rpc('nearest_settlements', { lng: point[0], lat: point[1] });
-      setOptions((data ?? []) as Settlement[]);
+      setOptions(data ?? []);
     } catch {
       setError('Не успяхме да определим местоположението. Потърси селото по име.');
     } finally {
@@ -254,7 +254,7 @@ function FarmSetup({ created }: { created: () => void }) {
     const { data, error: failed } = await supabase!.from('farms').insert({
       name: form.name.trim(), settlement: placeName(place, form.district), settlement_id: place.id, district_id: form.district?.id ?? null,
       description: form.description.trim(),
-      region_code: place.region_code, sales: form.sales,
+      region_code: place.region_code, public_point: null, sales: form.sales,
       offers_pickup: form.offersPickup, offers_delivery: form.offersDelivery,
       delivery_radius_km: form.offersDelivery ? Number(form.deliveryKm) : null,
       market_note: form.marketNote.trim() || null,
@@ -276,7 +276,7 @@ function FarmSetup({ created }: { created: () => void }) {
     setQuery(text); setError('');
     if (text.trim().length < 2) { setOptions([]); return; }
     const { data } = await supabase!.rpc('search_settlements', { q: text });
-    setOptions((data ?? []) as Settlement[]);
+    setOptions(data ?? []);
   }
   const input = (label: string, key: 'name' | 'description' | 'marketNote' | 'address' | 'phone' | 'deliveryKm', extra: object = {}) =>
     <View style={s.field}>

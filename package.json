@@ -12,6 +12,7 @@
     "check:web": "npm run lint && npm run typecheck && npm test && npm run build",
     "check:mobile": "npm --prefix mobile run lint && npm --prefix mobile run typecheck && npm --prefix mobile test",
     "check:db": "node supabase/scripts/check-database.mjs",
+    "types:db": "node supabase/scripts/check-database.mjs --write-types",
     "test": "node --test tests/*.test.mjs",
     "test:admin:browser": "node scripts/test-admin-browser.mjs",
     "verify:admin": "node --env-file=.env.local scripts/verify-admin.mjs"

@@ -36,7 +36,7 @@ export function TeamPanel() {
         .or('approved_at.is.null,review_requested_at.not.is.null').order('created_at');
       const { data: filed } = await supabase!.from('reports').select('id,target_type,target_id,reason,created_at')
         .order('created_at', { ascending: false }).limit(50);
-      if (!cancelled) { setTeam(true); setFarms((data ?? []) as unknown as Waiting[]); setReports((filed ?? []) as Report[]); }
+      if (!cancelled) { setTeam(true); setFarms(data ?? []); setReports(filed ?? []); }
     })();
     return () => { cancelled = true; };
   }, [session, version]);
@@ -68,8 +68,8 @@ export function TeamPanel() {
   if (!team) return null;
   async function recheck(id: string) {
     setError('');
-    const { error: failed } = await supabase!.functions.invoke('check-address', { body: { farm_id: id } });
-    if (failed) setError('Автоматичната проверка не успя. Опитай пак по-късно.'); else reload();
+    const result = await supabase!.functions.invoke<{ address_check: string }>('check-address', { body: { farm_id: id } });
+    if (result.error) setError('Автоматичната проверка не успя. Опитай пак по-късно.'); else reload();
   }
   async function decide(id: string, approve: boolean) {
     setError('');

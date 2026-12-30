@@ -10,8 +10,9 @@ The [Expo prototype](../mobile/README.md) uses Supabase for accounts, farms, lis
 | `migrations/20261221140100_realtime_and_notifications.sql` | Realtime for requests and messages, a `notifications` inbox filled by triggers, daily stale-listing reminders (pg_cron). |
 | `migrations/20261221140200_profile_photos_and_account_deletion.sql` | `avatars` bucket, listing photo replacement, `delete_my_account`. |
 | `migrations/20261221120100_listing_photo_storage.sql` | Public `listing-photos` bucket; only farm members upload to `<farm_id>/…`. |
+| `migrations/20261230100000_security_fixes.sql` | Farm members join only by invite; the server dates listings and messages; photos stay in their listing's folder; a moved farm is reviewed again. |
 | `seed.sql` | The 35 fictional producers from `mobile/src/data/farmers.ts` and their listings. Regenerate with `node supabase/scripts/build-seed.mjs` from the repository root after changing fixtures. |
-| `tests/` | `stub-supabase.sql` stands in for the parts Supabase provides; `rls-checks.sql` checks search, privacy and request rules. |
+| `tests/` | `stub-supabase.sql` stands in for the parts Supabase provides; `rls-checks.sql` checks search, privacy and request rules; `security-checks.sql` attacks them as the wrong person. |
 
 ## Development project
 
@@ -21,7 +22,8 @@ For the mobile client, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_
 
 ## Check the rules
 
-In the Supabase SQL editor, run `tests/rls-checks.sql` after the seed. It rolls everything back and ends with "all checks passed".
+In the Supabase SQL editor, run `tests/rls-checks.sql` after the seed. It rolls everything back and ends with "all checks passed". Run
+`tests/security-checks.sql` only on a throwaway or local database: its status check needs a database superuser.
 
 ## Check without Supabase
 
@@ -31,8 +33,9 @@ With Docker running, from the repository root:
 npm run check:db
 ```
 
-It builds a throwaway database, applies every migration in order, loads the seed, runs `tests/rls-checks.sql` and
-removes the database, whether the checks pass or fail. New migrations are picked up by themselves. GitHub runs the same
+It builds a throwaway database, applies every migration in order, loads the seed, runs both check files, compares
+`mobile/src/lib/database.types.ts` with the schema and removes the database, whether the checks pass or fail. It needs
+`npm ci` in the root. `npm run types:db` does the same and rewrites the types; run it after a new migration. New migrations are picked up by themselves. GitHub runs the same
 command on every pull request. `tests/stub-supabase.sql` stands in for Supabase's own parts (accounts, file storage,
 scheduled jobs, realtime); extend it when a migration starts using another one. Sending email, uploading files and
 running the scheduled jobs are not covered.

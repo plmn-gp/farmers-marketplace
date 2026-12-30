@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { farmers as fixtureFarmers } from '../data/farmers';
 import { listings } from './catalogue';
-import { offersFor, toMarket, type FarmRow, type ListingRow } from './market';
+import { offersFor, toMarket } from './market';
 import type { Farmer } from '../data/farmers';
 import type { Mode } from './catalogue';
 import { supabase } from './supabase';
@@ -31,7 +31,7 @@ export async function fetchMarket(): Promise<MarketData> {
   if (farms.error) throw farms.error;
   if (offers.error) throw offers.error;
   const photoBase = supabase.storage.from('listing-photos').getPublicUrl('').data.publicUrl.replace(/\/?$/, '/');
-  const live = toMarket(farms.data as FarmRow[], offers.data as unknown as ListingRow[], photoBase);
+  const live = toMarket(farms.data, offers.data, photoBase);
   return { farmers: live.farmers, offersFor: (mode, sellers) => offersFor(live, mode, sellers) };
 }
 
@@ -44,8 +44,8 @@ export function useMarket() {
     let cancelled = false;
     fetchMarket()
       .then((live) => { if (!cancelled) { setMarket(live); setSource('live'); } })
-      .catch((error) => {
-        console.warn('Supabase unavailable:', error?.message ?? error);
+      .catch((error: unknown) => {
+        console.warn('Supabase unavailable:', error instanceof Error ? error.message : error);
         if (!cancelled) setSource('offline');
       });
     return () => { cancelled = true; };

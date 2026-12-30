@@ -4,8 +4,8 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** resolved on `feature/code-safety`, 30 December 2026
 
-- [ ] No query result is converted through `unknown`
-- [ ] Row types are derived from the generated types
-- [ ] All checks pass
+- [x] No query result is converted through `unknown`
+- [x] Row types are derived from the generated types
+- [x] All checks pass

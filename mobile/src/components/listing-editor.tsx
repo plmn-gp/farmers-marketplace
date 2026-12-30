@@ -48,20 +48,22 @@ export function ListingEditor({ farmId, listing, close, saved }:
   }
 
   async function save() {
+    const cents = priceCents(form.price);
     const problem = listingProblem(form, 2);
-    if (problem) { setError(problem); return; }
+    if (problem || cents === null) { setError(problem ?? 'Въведи цена в евро, напр. 2,50.'); return; }
     setBusy(true); setError('');
-    const { data: category } = await supabase!.from('categories').select('id').eq('name_bg', form.category).single();
+    const { data: category, error: noCategory } = await supabase!.from('categories').select('id').eq('name_bg', form.category).single();
+    if (!category) { setBusy(false); setError(authMessage(noCategory)); return; }
     const row = {
-      farm_id: farmId, category_id: category?.id, title: form.title.trim(), description: form.description.trim(),
-      price_cents: priceCents(form.price), unit: form.unit.trim(), min_quantity: quantityValue(form.minimum),
+      farm_id: farmId, category_id: category.id, title: form.title.trim(), description: form.description.trim(),
+      price_cents: cents, unit: form.unit.trim(), min_quantity: quantityValue(form.minimum),
       wholesale: form.wholesale, availability: form.availability, offers_delivery: form.delivery,
     };
     const result = listing
       ? await supabase!.from('listings').update(row).eq('id', listing.id).select('id').single()
       : await supabase!.from('listings').insert(row).select('id').single();
     if (result.error || !result.data) { setBusy(false); setError(authMessage(result.error)); return; }
-    const id = result.data.id as string;
+    const id = result.data.id;
     try {
       // Removed photos go from the table and the bucket; kept ones keep their files.
       const removed = (listing?.photos ?? []).filter((old) => !photos.some((p) => p.path === old.path)).map((p) => p.path!);

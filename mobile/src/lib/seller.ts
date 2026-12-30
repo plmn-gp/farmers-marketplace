@@ -1,4 +1,5 @@
 // Seller onboarding helpers. Pure functions, so they are easy to test.
+import type { Feature, MultiPolygon, Polygon, Position } from 'geojson';
 import type { Point } from './discovery';
 
 export type Sales = 'retail' | 'wholesale' | 'both';
@@ -50,9 +51,8 @@ export function settlementLabel(s: Settlement, provinceName: (code: string) => s
 
 export const ewkt = ([lng, lat]: Point) => `SRID=4326;POINT(${lng} ${lat})`;
 
-type Ring = number[][];
-type Geometry = { type: 'Polygon'; coordinates: Ring[] } | { type: 'MultiPolygon'; coordinates: Ring[][] };
-type Feature = { properties: { code: string }; geometry: Geometry };
+type Ring = Position[];
+type Province = Feature<Polygon | MultiPolygon, { code: string }>;
 
 function inRing([x, y]: Point, ring: Ring) {
   let inside = false;
@@ -65,7 +65,7 @@ function inRing([x, y]: Point, ring: Ring) {
 const inPolygon = (p: Point, rings: Ring[]) => inRing(p, rings[0]) && !rings.slice(1).some((hole) => inRing(p, hole));
 
 // Which province a GPS point falls in, or null outside Bulgaria.
-export function provinceAt(point: Point, features: Feature[]): string | null {
+export function provinceAt(point: Point, features: Province[]): string | null {
   for (const f of features) {
     const polygons = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
     if (polygons.some((rings) => inPolygon(point, rings))) return f.properties.code;
