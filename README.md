@@ -13,7 +13,7 @@ See [project names and file locations](docs/PROJECT_NAMING.md) for the distincti
 
 ## Run the atlas
 
-Use Git, npm and a current Node.js LTS with built-in TypeScript support for the tests. In a checkout containing the [Agri Data changes](https://github.com/plmn-gp/farmers-marketplace/pull/3), run these commands at the repository root.
+Use Git, npm and the Node.js version in `.nvmrc`, which can load TypeScript for the tests. In a checkout containing the [Agri Data changes](https://github.com/plmn-gp/farmers-marketplace/pull/3), run these commands at the repository root.
 
 ```sh
 npm ci

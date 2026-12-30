@@ -10,7 +10,7 @@ insert into auth.users (id, raw_user_meta_data) values
 
 create function pg_temp.check(label text, ok boolean) returns void language plpgsql as $$
 begin
-  if not ok then raise exception 'FAIL: %', label; end if;
+  if ok is not true then raise exception 'FAIL: %', label; end if;
   raise notice 'ok: %', label;
 end $$;
 
@@ -98,6 +98,9 @@ end $$;
 -- A new farm is hidden until the team approves it
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 select pg_temp.check('unapproved farm is hidden from others',
+  not exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+set role anon;
+select pg_temp.check('unapproved farm is hidden from guests',
   not exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
 reset role;
 insert into auth.users (id, raw_user_meta_data) values ('99999999-9999-4999-8999-999999999999', '{"full_name":"Екип"}');

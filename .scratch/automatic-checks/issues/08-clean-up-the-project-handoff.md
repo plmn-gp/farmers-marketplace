@@ -4,7 +4,7 @@
 
 **Blocked by:** 04, and a talk with Plamen
 
-**Status:** ready-for-agent
+**Status:** needs-info
 
 - [ ] Dated "latest" sections are gone and anything still true is kept
 - [ ] It no longer says the address check is not deployed or that `main` cannot create farms

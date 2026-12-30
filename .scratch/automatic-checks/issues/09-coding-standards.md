@@ -4,7 +4,7 @@
 
 **Blocked by:** A talk with Plamen
 
-**Status:** ready-for-agent
+**Status:** needs-info
 
 - [ ] Contains the five rules from the spec, as agreed with Plamen
 - [ ] Linked from the agent instructions

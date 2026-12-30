@@ -11,7 +11,8 @@ const docker = (args, input) => spawnSync('docker', args, { input, encoding: 'ut
 
 function must(result, what) {
   if (result.error || result.status !== 0) {
-    throw new Error(`${what}\n${result.error?.message ?? (result.stderr || result.stdout).trim()}`);
+    // stderr first: when psql stops early Node also reports a broken pipe, which would hide the SQL error.
+    throw new Error(`${what}\n${(result.stderr || result.error?.message || result.stdout).trim()}`);
   }
   return result;
 }
@@ -35,10 +36,10 @@ function remove() {
   docker(['rm', '-f', '-v', container]);
 }
 
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { remove(); process.exit(1); });
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { remove(); process.exit(1); });
 
 try {
-  must(docker(['info']), 'Docker is not running. Start Docker Desktop and try again. The database was not checked.');
+  must(docker(['info']), 'Docker is not available, so the database was not checked. Install or start Docker Desktop and try again.');
   console.log('Starting a throwaway database (the first run downloads it)');
   must(docker(['run', '-d', '--name', container, '-e', 'POSTGRES_PASSWORD=check', image]), 'The database did not start:');
   await waitUntilReady();
@@ -48,9 +49,9 @@ try {
   run('tests/stub-supabase.sql');
   for (const name of migrations) run(`migrations/${name}`);
   run('seed.sql');
-  const { stderr } = run('tests/rls-checks.sql');
+  const { stdout, stderr } = run('tests/rls-checks.sql');
   const passed = stderr.match(/NOTICE: +ok: /g)?.length ?? 0;
-  if (!passed) throw new Error('No access check ran.');
+  if (!passed || !stdout.includes('all checks passed')) throw new Error('The access checks did not run to the end.');
   console.log(`Database: ${migrations.length} migrations applied, ${passed} access checks passed`);
 } catch (error) {
   console.error(error.message);

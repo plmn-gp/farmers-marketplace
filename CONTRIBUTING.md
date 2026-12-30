@@ -7,7 +7,7 @@ editing shared files.
 ## First setup
 
 Accept your invitation if needed. Sign in with your own GitHub account when
-Git prompts you. Install Git and a current Node.js LTS release with npm.
+Git prompts you. Install Git and the Node.js version in `.nvmrc`, with npm.
 
 ```sh
 git clone https://github.com/plmn-gp/farmers-marketplace.git

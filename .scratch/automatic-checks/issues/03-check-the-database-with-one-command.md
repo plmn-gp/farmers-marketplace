@@ -18,4 +18,4 @@
 
 ## Comments
 
-30 December 2026: 14 migrations and 56 access checks pass on Postgres 17 in about 5 seconds. The stand-ins use the default table privileges read from the hosted project. Written without shell commands, but not yet run on Windows. Resolve after that run.
+30 December 2026: 14 migrations and 57 access checks pass on Postgres 17 in about 5 seconds. The stand-ins use the default table privileges read from the hosted project. Written without shell commands, but not yet run on Windows. Resolve after that run.

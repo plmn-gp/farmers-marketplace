@@ -12,4 +12,4 @@
 
 ## Comments
 
-30 December 2026: built and checked in a clean clone with Node 24, including the breaks on purpose. Resolve after the first green run on GitHub.
+30 December 2026: built and checked in a clean clone with Node 24, including the breaks on purpose. Built together with 01, which waits for the same run. Resolve after the first green run on GitHub.
