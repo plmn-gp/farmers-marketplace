@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { money } from '../lib/catalogue';
-import { fulfilmentNames, messageTime, requestTotal, statusNames, type RequestStatus, type Role } from '../lib/requests';
+import { amountText, fulfilmentNames, messageTime, requestTotal, statusNames, type RequestStatus, type Role } from '../lib/requests';
 import { useMyFarms } from '../lib/use-farms';
 import { useRequests } from '../lib/use-requests';
 import { useSession } from '../lib/use-session';
@@ -54,7 +54,7 @@ export function RequestsTab() {
             <Text style={[text.strong, { flex: 1, fontSize: 17 }]}>{side === 'buyer' ? r.farm?.name : r.buyer?.display_name || 'Купувач'}</Text>
             <Text style={[s.badge, { backgroundColor: statusColors[r.status].bg, color: statusColors[r.status].fg }]}>{statusNames[r.status]}</Text>
           </View>
-          <Text style={text.body} numberOfLines={2}>{r.items.map((i) => `${i.title} ${i.quantity} ${i.unit}`).join(', ')}</Text>
+          <Text style={text.body} numberOfLines={2}>{r.items.map((i) => `${i.title} ${amountText(i.quantity, i.unit)}`).join(', ')}</Text>
           <View style={s.top}>
             <Text style={[text.caption, { flex: 1 }]}>{fulfilmentNames[r.fulfilment]}, {messageTime(r.updated_at)}</Text>
             <Text style={text.strong}>{money(requestTotal(r.items))}</Text>

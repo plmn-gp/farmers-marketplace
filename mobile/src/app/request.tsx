@@ -14,7 +14,7 @@ import { authMessage } from '../lib/auth';
 import { money } from '../lib/catalogue';
 import { findOffer, useMarketplace } from '../lib/market-context';
 import {
-  actionsFor, fulfilmentNames, isOpen, MAX_MESSAGE, messageTime, requestSteps, requestTotal, sharedContact, statusNames, statusNotice, stepsDone,
+  actionsFor, amountText, fulfilmentNames, isOpen, MAX_MESSAGE, messageTime, requestSteps, requestTotal, sharedContact, statusNames, statusNotice, stepsDone,
   type RequestStatus, type Role,
 } from '../lib/requests';
 import { blockParty, sendMessage, setStatus, shareContact, useMessages, useRequests, type RequestRow } from '../lib/use-requests';
@@ -120,9 +120,9 @@ function Request({ request: r, role, userId }: { request: RequestRow; role: Role
                 <ProductPhoto item={findOffer(market, i.listing_id)} style={s.thumb}/>
                 <View style={{ flex: 1 }}>
                   <Text style={[text.strong, proposal && i.proposed_quantity === 0 && s.struck]}>{i.title}</Text>
-                  <Text style={[text.secondary, changed && s.struck]}>{i.quantity} {i.unit}</Text>
+                  <Text style={[text.secondary, changed && s.struck]}>{amountText(i.quantity, i.unit)}</Text>
                   {changed && <Text style={s.proposed}>{i.proposed_quantity === 0 ? 'Предложено: без този продукт'
-                    : `Предложено: ${i.proposed_quantity ?? i.quantity} ${i.unit} по ${money(i.proposed_price_cents ?? i.price_cents)}`}</Text>}
+                    : `Предложено: ${amountText(i.proposed_quantity ?? i.quantity, i.unit)} по ${money(i.proposed_price_cents ?? i.price_cents)}`}</Text>}
                 </View>
                 <Text style={[text.strong, changed && s.struck]}>{money(Math.round(i.quantity * i.price_cents))}</Text>
               </View>;
@@ -196,7 +196,7 @@ const s = StyleSheet.create({
   tall: { minHeight: 48, justifyContent: 'center' },
   steps: { flexDirection: 'row', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 },
   step: { flex: 1, alignItems: 'center', gap: 6 },
-  join: { position: 'absolute', top: 12, right: '50%', width: '100%', height: 1.5, backgroundColor: c.border },
+  join: { position: 'absolute', top: 12, left: '-50%', right: '50%', marginHorizontal: 13, height: 1.5, backgroundColor: c.border },
   circle: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: '#A7AC9E', backgroundColor: c.cream, alignItems: 'center', justifyContent: 'center' },
   circleOn: { borderColor: c.green, backgroundColor: c.green },
   stepOn: { ...text.caption, fontFamily: font.bold, color: c.ink },

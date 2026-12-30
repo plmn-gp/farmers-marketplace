@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {actionsFor,fulfilmentsFor,requestProblem,quantityProblem,isOpen,messageTime,splitBasket,requestTotal,waysText,stepsDone,statusNotice} from '../src/lib/requests.ts';
+import {actionsFor,amountText,fulfilmentsFor,requestProblem,quantityProblem,isOpen,messageTime,splitBasket,requestTotal,waysText,stepsDone,statusNotice} from '../src/lib/requests.ts';
 
 const statuses=(s,r)=>actionsFor(s,r).map(a=>a.status);
+
+test('a unit that starts with a number never runs into the quantity',()=>{
+  assert.equal(amountText(1.5,'кг'),'1,5 кг');
+  assert.equal(amountText(4,'400 г'),'4 x 400 г');
+});
 
 test('sellers answer or propose; only the buyer accepts a proposed change',()=>{
   assert.deepEqual(statuses('pending','seller'),['accepted','changed','declined']);

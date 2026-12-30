@@ -67,7 +67,7 @@ export function Places({scope,nearby,farmers=fixtureFarmers,counts,close,choose}
           <View style={s.row}>{radii.map(r=><Pressable key={r} accessibilityState={{selected:r===radius}} style={[s.tab,r===radius&&s.selected]} onPress={()=>{cancelGps();setRadius(r)}}><Text style={s.km}>{r} км</Text></Pressable>)}</View>
           <Pressable disabled={waiting} style={s.gps} onPress={gps}><LocateFixed size={19} color="white"/><Text style={s.gpsText}>{waiting?'Търсене…':'Моето местоположение'}</Text></Pressable>
           {!!message&&<Text accessibilityLiveRegion="polite" style={s.muted}>{message}</Text>}
-          {scope.kind==='near'&&<Pressable style={s.row} onPress={()=>choose({...scope,radius})}><Text style={s.green}>Обнови радиуса · {scope.name}</Text></Pressable>}
+          {scope.kind==='near'&&<Pressable style={s.row} onPress={()=>choose({...scope,radius})}><Text style={s.green}>Обнови радиуса, {scope.name}</Text></Pressable>}
           <Text style={s.muted}>Или избери населено място</Text>
         </>}
         <ScrollView key={String(useTown)}>

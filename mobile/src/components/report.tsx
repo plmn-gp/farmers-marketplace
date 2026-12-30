@@ -45,14 +45,14 @@ export function ReportLink({ type, id, label }: { type: ReportTarget; id: string
 const s = StyleSheet.create({
   card: { backgroundColor: c.white, borderWidth: 1, borderColor: c.border, borderRadius: 8, padding: 12, gap: 8 },
   row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  action: { minHeight: 44, justifyContent: 'center' },
+  action: { minHeight: 48, justifyContent: 'center' },
   label: { fontSize: 15, fontFamily: font.bold, color: c.ink },
   body: { fontSize: 15, fontFamily: font.regular, color: c.ink },
   muted: { fontSize: 14, fontFamily: font.regular, color: c.muted, paddingVertical: 8 },
-  danger: { fontSize: 15, color: '#A33A2B', fontFamily: font.bold },
+  danger: { fontSize: 15, color: c.danger, fontFamily: font.bold },
   plain: { fontSize: 15, color: c.green, fontFamily: font.bold },
   input: { minHeight: 80, borderWidth: 1, borderColor: c.border, borderRadius: 8, backgroundColor: c.white, paddingHorizontal: 12, paddingTop: 10,
     fontSize: 16, fontFamily: font.regular, color: c.ink, textAlignVertical: 'top' },
-  primary: { minHeight: 48, paddingHorizontal: 16, borderRadius: 8, backgroundColor: c.orange, justifyContent: 'center' },
-  primaryText: { fontSize: 15, color: c.ink, fontFamily: font.bold },
+  primary: { minHeight: 48, paddingHorizontal: 16, borderRadius: 8, backgroundColor: c.green, justifyContent: 'center' },
+  primaryText: { fontSize: 15, color: c.white, fontFamily: font.bold },
 });

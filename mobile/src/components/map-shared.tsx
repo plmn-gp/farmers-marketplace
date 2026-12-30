@@ -34,7 +34,7 @@ export function cameraBounds(scope:Scope):Bounds {
 export function scopeName(scope:Scope) {
   switch(scope.kind) {
     case 'region':return regions.find(r=>r.code===scope.code)?.name ?? 'Област';
-    case 'near':return scope.name+' · '+scope.radius+' км';
+    case 'near':return scope.name+', '+scope.radius+' км';
     case 'area':return 'Избрана зона';
     default:return 'Цяла България';
   }
