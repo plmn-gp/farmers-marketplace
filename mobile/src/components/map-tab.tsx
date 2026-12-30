@@ -27,7 +27,7 @@ export function MapTab({ d, state, setState, choose, openFilters, openPlaces }:
   const { examples, source } = useMarketplace();
   const wide = useWindowDimensions().width >= 980;
   const [height, setHeight] = useState(0);
-  const { sellers, offers, scope, mode } = d;
+  const { sellers, listings, scope } = d;
   const active = sellers.find((f) => f.id === state.selected);
   const rows = active ? [active, ...sellers.filter((f) => f !== active)] : sellers;
   const actions = useMemo<Pick<MapPanelProps, 'onSelectRegion' | 'onSelectFarmer' | 'onNearby' | 'onSearch' | 'onReset'>>(() => ({
@@ -56,15 +56,15 @@ export function MapTab({ d, state, setState, choose, openFilters, openPlaces }:
           <Button tone="plain" label="Изчисти търсенето и филтрите" onPress={() => { d.clear(); choose({ kind: 'country' }); }} style={s.clear}/>
         </View> : undefined}
         renderItem={({ item: f }) => {
-          const own = offers.filter((p) => p.seller === f);
+          const own = listings.filter((p) => p.seller === f);
           const photo = own.find((p) => p.photoUrl || p.photo);
           const selected = f === active;
-          return <Pressable accessibilityRole="button" accessibilityState={{ selected }} style={[s.row, selected && s.selected]} onPress={() => router.push(producerHref(f, mode))}>
+          return <Pressable accessibilityRole="button" accessibilityState={{ selected }} style={[s.row, selected && s.selected]} onPress={() => router.push(producerHref(f, d.applied))}>
             <ProductPhoto item={photo} style={s.photo}/>
             <View style={s.copy}>
               <Text style={[text.strong, { fontSize: 17 }]}>{f.name}</Text>
               <Text style={text.caption}>{[f.location, kilometres(scope, f)].filter(Boolean).join(', ')}</Text>
-              <Text style={s.products}>{own.map((p, i) => (i ? p.name.toLocaleLowerCase('bg') : p.name)).join(', ')}</Text>
+              <Text style={s.products}>{[...new Set(own.map((p) => p.name))].map((name, i) => (i ? name.toLocaleLowerCase('bg') : name)).join(', ')}</Text>
               {selected && !own.some((p) => p.available) && <Text style={[text.caption, { color: c.danger }]}>Изчерпано</Text>}
             </View>
             <ChevronRight size={20} color={c.green}/>

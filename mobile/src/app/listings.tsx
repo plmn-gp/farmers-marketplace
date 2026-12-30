@@ -36,7 +36,7 @@ export default function ListingsScreen() {
 
 type Row = {
   id: string; title: string; description: string; price_cents: number; unit: string; min_quantity: number;
-  wholesale: boolean; availability: Availability; offers_delivery: boolean; confirmed_at: string;
+  wholesale: boolean; availability: Availability; confirmed_at: string;
   category: { name_bg: string } | null; listing_photos: { storage_path: string; sort: number }[];
 };
 const photoUrl = (path: string) => supabase!.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
@@ -53,7 +53,7 @@ function FarmListings({ farm }: { farm: MyFarm }) {
   useEffect(() => {
     let cancelled = false;
     supabase!.from('listings')
-      .select('id,title,description,price_cents,unit,min_quantity,wholesale,availability,offers_delivery,confirmed_at,category:categories(name_bg),listing_photos(storage_path,sort)')
+      .select('id,title,description,price_cents,unit,min_quantity,wholesale,availability,confirmed_at,category:categories(name_bg),listing_photos(storage_path,sort)')
       .eq('farm_id', farm.id).order('created_at', { ascending: false })
       .then(({ data, error: failed }) => {
         if (cancelled) return;
@@ -83,7 +83,7 @@ function FarmListings({ farm }: { farm: MyFarm }) {
     form: {
       title: r.title, category: r.category?.name_bg ?? emptyListing.category, description: r.description,
       price: (r.price_cents / 100).toFixed(2).replace('.', ','), unit: r.unit, minimum: String(r.min_quantity).replace('.', ','),
-      wholesale: r.wholesale, availability: r.availability, delivery: r.offers_delivery,
+      wholesale: r.wholesale, availability: r.availability,
     },
     photos: inOrder(r).map((p) => ({ uri: photoUrl(p.storage_path), path: p.storage_path, mime: 'image/jpeg' })),
   });
@@ -106,7 +106,7 @@ function FarmListings({ farm }: { farm: MyFarm }) {
             <ProductPhoto item={{ photo: '', photoUrl: first && photoUrl(first.storage_path) }} style={s.thumb}/>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={text.strong}>{r.title}</Text>
-              <Text style={text.body}>{money(r.price_cents)}/{r.unit}{r.wholesale ? ', на едро' : ''}</Text>
+              <Text style={text.body}>{money(r.price_cents)}/{r.unit}, {r.wholesale ? 'на едро' : 'на дребно'}</Text>
               <Text style={[text.caption, (stale || r.availability === 'paused') && { color: c.danger }]}>
                 {availabilityNames[r.availability]}, {stale ? 'скрита: потвърди я' : days === 0 ? 'потвърдена днес' : days === 1 ? 'потвърдена вчера' : `потвърдена преди ${days} дни`}
               </Text>

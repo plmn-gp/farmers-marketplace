@@ -3,7 +3,7 @@ import { memo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { categories, type Farmer } from '../data/farmers';
-import type { Listing, Mode } from '../lib/catalogue';
+import type { Filters, Listing } from '../lib/catalogue';
 import { latestBySeller, updatedText } from '../lib/discovery';
 import { producerHref, useMarketplace } from '../lib/market-context';
 import type { Discovery } from '../lib/use-discovery';
@@ -23,7 +23,7 @@ export function MarketTab({ d, openFilters, openPlaces }: { d: Discovery; openFi
   const { width, fontScale } = useWindowDimensions();
   // Five equal columns; with larger system text they widen and the row scrolls.
   const column = Math.max(69 * Math.max(1, fontScale), (Math.min(width, 760) - 40) / 5);
-  const latest = latestBySeller(d.offers);
+  const latest = latestBySeller(d.listings);
   const none = source === 'loading' || source === 'offline' ? undefined : <Empty title={d.searching ? 'Няма намерени продукти' : 'Тук още няма производители'}
     body={d.scope.kind === 'country' ? 'Опитай с друга дума или категория.' : 'Опитай с друго място, дума или категория.'}
     action={d.searching ? 'Изчисти търсенето' : d.scope.kind === 'country' ? undefined : 'Цяла България'}
@@ -39,9 +39,9 @@ export function MarketTab({ d, openFilters, openPlaces }: { d: Discovery; openFi
     <View style={s.categories}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryRow} keyboardShouldPersistTaps="handled" accessibilityRole="tablist">
         {categories.map((name) => {
-          const on = d.category === name;
+          const on = d.filters.category === name;
           return <Pressable key={name} accessibilityRole="tab" accessibilityLabel={name} accessibilityState={{ selected: on }} style={[s.category, { width: column }, on && s.categoryOn]}
-            onPress={() => d.setCategory(name)}>
+            onPress={() => d.change({ category: name })}>
             <CategoryDrawing category={name} size={34}/>
             <Text style={[s.categoryText, on && s.categoryTextOn]}>{shortCategory(name)}</Text>
           </Pressable>;
@@ -55,25 +55,25 @@ export function MarketTab({ d, openFilters, openPlaces }: { d: Discovery; openFi
       <IconButton label="Нулирай филтрите" onPress={d.resetFilters}><X color={c.green} size={19}/></IconButton>
     </View>}
     {d.searching
-      ? (d.items.length ? <Results items={d.items} scope={d.scope} searched={!!d.query.trim()} sort={d.sort}
+      ? (d.items.length ? <Results items={d.items} from={d.applied} scope={d.scope} searched={!!d.filters.query.trim()} sort={d.sort}
         select={(key) => { if (key === 'nearest' && d.scope.kind !== 'near') openPlaces(true); else d.setSort(key); }}/> : none)
       : <FlatList data={d.sellers} keyExtractor={(f) => f.id} ItemSeparatorComponent={Band} ListEmptyComponent={none} contentContainerStyle={{ flexGrow: 1 }}
-        renderItem={({ item: f }) => <Producer farmer={f} offers={d.offers.filter((p) => p.seller === f)} mode={d.mode}
+        renderItem={({ item: f }) => <Producer farmer={f} listings={d.listings.filter((p) => p.seller === f)} from={d.applied}
           note={[f.location, kilometres(d.scope, f), updatedText(latest.get(f.id) ?? 0, now)].filter(Boolean).join(', ')}/>}/>}
   </View>;
 }
 
-const Producer = memo(function Producer({ farmer: f, offers, note, mode }: { farmer: Farmer; offers: Listing[]; note: string; mode: Mode }) {
+const Producer = memo(function Producer({ farmer: f, listings, note, from }: { farmer: Farmer; listings: Listing[]; note: string; from: Filters }) {
   return <View style={s.producer}>
     <View style={s.producerTop}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${f.name}, ${note}`} style={s.producerName} onPress={() => router.push(producerHref(f, mode))}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${f.name}, ${note}`} style={s.producerName} onPress={() => router.push(producerHref(f, from))}>
         <Text style={text.producer}>{f.name}</Text>
         <Text style={text.secondary}>{note}</Text>
       </Pressable>
       <ProducerHeart farmer={f}/>
     </View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
-      {offers.map((p) => <ProductCard key={p.id} item={p} width={158}/>)}
+      {listings.map((p) => <ProductCard key={p.id} item={p} from={from} width={158}/>)}
     </ScrollView>
   </View>;
 });

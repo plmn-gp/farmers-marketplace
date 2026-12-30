@@ -9,7 +9,7 @@ export const statusNames: Record<RequestStatus, string> = {
   changed: 'Предложена промяна', completed: 'Завършена', cancelled: 'Отменена', expired: 'Изтекла',
 };
 export const fulfilmentNames: Record<Fulfilment, string> = {
-  pickup: 'Вземане от фермата', market: 'На пазара', delivery: 'Доставка',
+  pickup: 'Вземане от фермата', market: 'На пазара', delivery: 'Доставка по договаряне',
 };
 // "3 кг", but "4 x 400 г": a unit that is itself a number must not run into the quantity.
 export const amountText = (quantity: number, unit: string) =>
@@ -88,7 +88,7 @@ export function fulfilmentsFor(farm: { offers_pickup?: boolean; offers_delivery?
   return out.length ? out : ['pickup'];
 }
 
-// "Вземане от фермата, на пазара или доставка".
+// "Вземане от фермата, на пазара или доставка по договаряне".
 export function waysText(ways: Fulfilment[]): string {
   const names = ways.map((w, i) => (i ? fulfilmentNames[w].toLowerCase() : fulfilmentNames[w]));
   return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' или ' + names[names.length - 1];

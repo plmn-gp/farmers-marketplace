@@ -137,7 +137,7 @@ export function FarmSetup({ created }: { created: (privateSaved: boolean) => voi
 
     <Text style={s.label}>Как купувачите взимат продукцията</Text>
     {toggle('Вземане от фермата', 'offersPickup')}
-    {toggle('Доставка', 'offersDelivery')}
+    {toggle('Доставка по договаряне', 'offersDelivery')}
     {form.offersDelivery && input('Доставка до (км)', 'deliveryKm', { keyboardType: 'number-pad', maxLength: 3 })}
     {input('Пазар или сергия (по желание)', 'marketNote', { placeholder: 'напр. Пазар Търново, събота 8–12' })}
 

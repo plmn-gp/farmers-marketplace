@@ -21,9 +21,9 @@ export type EditableListing = { id: string; form: ListingForm; photos: Photo[] }
 
 const steps = 3;
 
-export function ListingEditor({ farmId, listing, close, saved }:
-  { farmId: string; listing?: EditableListing; close: () => void; saved: () => void }) {
-  const [form, setForm] = useState<ListingForm>(listing?.form ?? emptyListing);
+export function ListingEditor({ farmId, wholesale = false, listing, close, saved }:
+  { farmId: string; wholesale?: boolean; listing?: EditableListing; close: () => void; saved: () => void }) {
+  const [form, setForm] = useState<ListingForm>(listing?.form ?? { ...emptyListing, wholesale });
   const [photos, setPhotos] = useState<Photo[]>(listing?.photos ?? []);
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
@@ -59,7 +59,7 @@ export function ListingEditor({ farmId, listing, close, saved }:
     const row = {
       farm_id: farmId, category_id: category?.id, title: form.title.trim(), description: form.description.trim(),
       price_cents: priceCents(form.price), unit: form.unit.trim(), min_quantity: quantityValue(form.minimum),
-      wholesale: form.wholesale, availability: form.availability, offers_delivery: form.delivery,
+      wholesale: form.wholesale, availability: form.availability,
     };
     const result = stored.current.id
       ? await supabase!.from('listings').update(row).eq('id', stored.current.id).select('id').single()
@@ -103,7 +103,7 @@ export function ListingEditor({ farmId, listing, close, saved }:
   const chips = <T extends string>(values: readonly T[], current: string, pick: (v: T) => void, names?: Record<string, string>) =>
     <View style={s.chips}>{values.map((v) => <Pressable key={v} accessibilityRole="radio" accessibilityState={{ checked: current === v }}
       style={[s.chip, current === v && s.on]} onPress={() => pick(v)}><Text style={current === v ? text.link : text.body}>{names?.[v] ?? v}</Text></Pressable>)}</View>;
-  const toggle = (label: string, key: 'wholesale' | 'delivery') =>
+  const toggle = (label: string, key: 'wholesale') =>
     <View style={s.toggle}><Text style={[text.body, { flex: 1 }]}>{label}</Text>
       <Switch value={form[key]} onValueChange={(v) => set(key, v)} trackColor={{ true: c.green, false: '#A7AC9E' }} accessibilityLabel={label}/></View>;
 
@@ -148,7 +148,6 @@ export function ListingEditor({ farmId, listing, close, saved }:
           {step === 2 && <>
             <Text style={s.label}>Наличност</Text>
             {chips(Object.keys(availabilityNames) as Availability[], form.availability, (v) => set('availability', v), availabilityNames)}
-            {toggle('Предлагам доставка за този продукт', 'delivery')}
             <View style={s.review}>
               {!!photos[0] && <Image source={{ uri: photos[0].uri }} style={s.thumb}/>}
               <View style={{ flex: 1, gap: 2 }}>

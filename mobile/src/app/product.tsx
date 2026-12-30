@@ -11,16 +11,16 @@ import { ReportLink } from '../components/report';
 import { Pressable } from '../components/touch';
 import { Band, Button, Empty, goBack, IconButton, Page, Stepper } from '../components/ui';
 import { basket, canRequest, useBasket } from '../lib/basket';
-import { money, quantity, type Listing } from '../lib/catalogue';
-import { findOffer, offersOf, producerHref, useMarketplace } from '../lib/market-context';
+import { filtersFrom, findListing, listingsOf, money, quantity, saleText, type Filters, type Listing } from '../lib/catalogue';
+import { producerHref, useMarketplace } from '../lib/market-context';
 import { fulfilmentsFor, waysText } from '../lib/requests';
 import { color as c, text } from '../theme';
 
 export default function ProductScreen() {
-  const { id, mode } = useLocalSearchParams<{ id: string; mode?: string }>();
+  const { id, ...from } = useLocalSearchParams<{ id: string }>();
   const { market, source, liked, retry } = useMarketplace();
-  const item = findOffer(market, id, mode) ?? liked.find((p) => p.id === id);
-  if (item) return <Product key={item.id} item={item}/>;
+  const item = findListing(market, id) ?? liked.find((p) => p.id === id);
+  if (item) return <Product key={item.id} item={item} from={filtersFrom(from)}/>;
   return <Page title="Продукт">
     {source === 'loading' ? <ActivityIndicator color={c.green} style={{ marginTop: 40 }}/>
       : source === 'offline' ? <Empty title="Няма връзка с каталога" action="Опитай пак" onPress={retry}/>
@@ -30,15 +30,14 @@ export default function ProductScreen() {
 
 type Credit = { source: string; author: string; lic: string; licenseUrl?: string };
 
-function Product({ item: p }: { item: Listing }) {
+function Product({ item: p, from }: { item: Listing; from: Filters }) {
   const { market } = useMarketplace();
   const [count, setCount] = useState(p.minimum);
   const [added, setAdded] = useState(false);
   const inBasket = useBasket().find((e) => e.listing.id === p.id);
-  const more = offersOf(market, p.seller, p.wholesale ? 'wholesale' : 'retail').filter((x) => x.id !== p.id);
+  const more = listingsOf(market, p.seller.id).shown.filter((x) => x.id !== p.id);
   const credit = p.photoUrl ? undefined : (credits as Record<string, Credit>)[p.photo];
-  // Delivery is a choice of each listing; the rest comes from the farm.
-  const ways = [...fulfilmentsFor({ ...p.seller, offers_delivery: false }), ...(p.delivery ? ['delivery' as const] : [])];
+  const ways = fulfilmentsFor(p.seller);
   const requestable = canRequest(p);
   return <SafeAreaView style={s.safe} edges={['bottom', 'left', 'right']}>
     <View style={s.column}>
@@ -46,18 +45,18 @@ function Product({ item: p }: { item: Listing }) {
         <View><ProductPhoto item={p} style={s.photo}/><PriceTag item={p} large/></View>
         <View style={s.section}>
           <Text accessibilityRole="header" style={text.product}>{p.name}</Text>
-          <Pressable accessibilityRole="link" style={s.seller} onPress={() => router.push(producerHref(p.seller, p.wholesale ? 'wholesale' : 'retail'))}>
+          <Pressable accessibilityRole="link" style={s.seller} onPress={() => router.push(producerHref(p.seller, from))}>
             <Text style={[text.link, { flexShrink: 1 }]}>{p.seller.name}, {p.seller.location}</Text><ChevronRight size={19} color={c.green}/>
           </Pressable>
           <Text style={text.secondary}>{p.available ? 'В наличност' : 'Изчерпано'}. {waysText(ways)}.</Text>
-          <Text style={text.secondary}>{p.wholesale ? 'На едро от ' + quantity(p, p.minimum) : p.seller.sales === 'both' ? 'На дребно, предлага се и на едро' : 'На дребно'}. Потвърдено на {new Date(p.updated).toLocaleDateString('bg-BG').replace(/\s*г\.$/, '')}.</Text>
+          <Text style={text.secondary}>{saleText(p)}. Потвърдено на {new Date(p.updated).toLocaleDateString('bg-BG').replace(/\s*г\.$/, '')}.</Text>
           {p.sample && <Text style={s.sample}>Примерна обява. Заявки не се приемат.</Text>}
         </View>
         {more.length > 0 && <>
           <Band/>
           <Text accessibilityRole="header" style={s.more}>Още от този производител</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
-            {more.map((x) => <ProductCard key={x.id} item={x} width={150}/>)}
+            {more.map((x) => <ProductCard key={x.id} item={x} from={from} width={150}/>)}
           </ScrollView>
         </>}
         {(requestable || credit) && <View style={s.foot}>

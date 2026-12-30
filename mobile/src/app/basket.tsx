@@ -8,7 +8,7 @@ import { Pressable } from '../components/touch';
 import { Band, Button, Empty, Page, Stepper } from '../components/ui';
 import { authMessage } from '../lib/auth';
 import { basket, basketSummary, useBasket, type BasketEntry } from '../lib/basket';
-import { money, quantity } from '../lib/catalogue';
+import { money, quantity, saleText } from '../lib/catalogue';
 import { fulfilmentNames, fulfilmentsFor, MAX_NOTE, requestProblem, splitBasket, type Fulfilment, type RequestForm } from '../lib/requests';
 import { supabase } from '../lib/supabase';
 import { sendRequest } from '../lib/use-requests';
@@ -55,7 +55,7 @@ function Part({ entries, form, change }: { entries: BasketEntry[]; form: Request
       {entries.map(({ listing: p, quantity: n }) => <View key={p.id} style={s.line}>
         <ProductPhoto item={p} style={s.thumb}/>
         <View style={{ flex: 1, gap: 6 }}>
-          <Text style={text.strong}>{p.name}</Text>
+          <View><Text style={text.strong}>{p.name}</Text><Text style={text.caption}>{saleText(p)}</Text></View>
           <View style={s.amounts}>
             <Stepper name={p.name} value={quantity(p, n)}
               less={() => (n - 1 < p.minimum ? basket.remove([p.id]) : basket.setQuantity(p.id, n - 1))} more={() => basket.setQuantity(p.id, n + 1)}/>
