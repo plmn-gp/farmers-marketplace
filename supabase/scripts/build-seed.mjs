@@ -24,6 +24,9 @@ const out = [
       `'SRID=4326;POINT(${lng} ${lat})', ${q(f.sales ?? 'retail')}, ${delivery})`;
   }).join(',\n') + ';',
   '',
+  '-- New farms always start unapproved (trigger farms_guard_approval), so the examples are approved afterwards.',
+  `update public.farms set approved_at = now() where id in (${farmers.map((f) => q(uuid('a000', f.id))).join(', ')});`,
+  '',
 ];
 
 // Retail rows for every product; wholesale rows for sellers that sell wholesale, as the app shows them.

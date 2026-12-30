@@ -18,6 +18,7 @@ select pg_temp.check('profiles created on sign-up', (select count(*) from public
 
 -- Guests
 set role anon;
+select pg_temp.check('guests see every example farm', (select count(*) from public.farms where id::text like '00000000-0000-4000-a000-%') = 35);
 select pg_temp.check('guest search returns seed listings', (select count(*) from public.search_listings()) > 50);
 select pg_temp.check('20 km around Veliko Tarnovo finds the town, Gorna Oryahovitsa and Dryanovo',
   (select count(distinct farm_id) from public.search_listings(p_lng => 25.6172, p_lat => 43.0757, p_radius_km => 20)) = 3);
