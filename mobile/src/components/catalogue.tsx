@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Image, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { color as c, font } from '../theme';
 import { type Listing, type Sort, money, price, quantity } from '../lib/catalogue';
@@ -9,35 +9,8 @@ import { Heart, X, ChevronDown, Minus, Plus } from './icons';
 import credits from '../../assets/products/credits.json';
 import { basket, canRequest } from '../lib/basket';
 import { ReportLink } from './report';
+import { ProductPhoto } from './photo';
 
-const photos:Record<string,number>={
-  Apple:require('../../assets/products/Apple.jpg'),
-  Apricot:require('../../assets/products/Apricot.jpg'),
-  Bell_pepper:require('../../assets/products/Bell_pepper.jpg'),
-  Butter:require('../../assets/products/Butter.jpg'),
-  Cantaloupe:require('../../assets/products/Cantaloupe.jpg'),
-  Carrot:require('../../assets/products/Carrot.jpg'),
-  Cherry:require('../../assets/products/Cherry.jpg'),
-  Chicken_as_food:require('../../assets/products/Chicken_as_food.jpg'),
-  Common_fig:require('../../assets/products/Common_fig.jpg'),
-  Cottage_cheese:require('../../assets/products/Cottage_cheese.jpg'),
-  Cucumber:require('../../assets/products/Cucumber.jpg'),
-  Egg_as_food:require('../../assets/products/Egg_as_food.jpg'),
-  Eggplant:require('../../assets/products/Eggplant.jpg'),
-  Feta:require('../../assets/products/Feta.jpg'),
-  Goat_cheese:require('../../assets/products/Goat_cheese.jpg'),
-  Grape:require('../../assets/products/Grape.jpg'),
-  Honey:require('../../assets/products/Honey.jpg'),
-  Kashkaval:require('../../assets/products/Kashkaval.jpg'),
-  Peach:require('../../assets/products/Peach.jpg'),
-  Pear:require('../../assets/products/Pear.jpg'),
-  Plum:require('../../assets/products/Plum.jpg'),
-  Potato:require('../../assets/products/Potato.jpg'),
-  Tomato:require('../../assets/products/Tomato.jpg'),
-  Watermelon:require('../../assets/products/Watermelon.jpg'),
-  Yogurt:require('../../assets/products/Yogurt.jpg'),
-  Zucchini:require('../../assets/products/Zucchini.jpg'),
-};
 type Actions={saved:string[];toggle:(id:string)=>void};
 function Favorite({item,saved,toggle}:Actions & {item:Listing}){
   const on=saved.includes(item.id);
@@ -74,7 +47,7 @@ export function Catalogue({items,scope,open,reset,sort,select,favorites,examples
     </View>}
     renderItem={({item:p})=><View style={{flex:1,maxWidth:'50%',marginBottom:20}}>
       <Pressable accessibilityRole="button" style={{gap:4}} onPress={()=>open(p)}>
-        <View style={s.photo}><Image source={p.photoUrl?{uri:p.photoUrl}:photos[p.photo]} style={s.picture}/></View>
+        <ProductPhoto item={p} style={s.photo}/>
         <Text style={s.name}>{p.name}</Text>
         <Text style={s.amount}>{price(p)}</Text>
         <Text style={s.info}>{p.seller.location}{scope.kind==='near'?' · '+distance(scope.center,p.seller.coordinates).toLocaleString('bg',{maximumFractionDigits:1})+' км':''}</Text>
@@ -88,7 +61,7 @@ export function Catalogue({items,scope,open,reset,sort,select,favorites,examples
 export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:Listing;close:()=>void;seller:()=>void}){
   const [count,setCount]=useState(p.minimum);
   const [added,setAdded]=useState(false);
-  const credit=credits[p.photo as keyof typeof credits];
+  const credit=credits[p.photo as keyof typeof credits] as typeof credits[keyof typeof credits]|undefined;
   return <Modal animationType="slide" onRequestClose={close}>
     <SafeAreaView style={{flex:1,backgroundColor:c.cream}}>
       <View style={{width:'100%',maxWidth:620,alignSelf:'center',flex:1,paddingHorizontal:16}}>
@@ -97,7 +70,7 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
           <Text style={s.info}>{p.sample?'Примерна обява':''}</Text><Favorite item={p} {...actions}/>
         </View>
         <ScrollView contentContainerStyle={{gap:12,paddingVertical:14}}>
-          <View style={s.photo}><Image style={s.picture} source={p.photoUrl?{uri:p.photoUrl}:photos[p.photo]} resizeMode="contain"/></View>
+          <ProductPhoto item={p} style={s.photo}/>
           <Text style={s.amount}>{p.name} · {price(p)}</Text>
           <Text style={s.info}>{p.available?'В наличност':'Изчерпано'} · {new Date(p.updated).toLocaleDateString('bg-BG')}</Text>
           <Pressable style={s.line} accessibilityRole="button" onPress={seller}>
@@ -121,7 +94,7 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
             <ReportLink type="listing" id={p.id} label="Докладвай обявата"/>
             <ReportLink type="farm" id={p.seller.id} label="Докладвай фермата"/>
           </View>}
-          {!p.photoUrl&&<>
+          {!p.photoUrl&&credit&&<>
             <Text style={s.info}>Снимка · {credit.author}</Text>
             <Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.source)}>Wikimedia Commons · {credit.lic}</Text>
             {'licenseUrl' in credit&&<Text style={s.link} accessibilityRole="link" onPress={()=>Linking.openURL(credit.licenseUrl)}>Лиценз</Text>}
@@ -136,7 +109,6 @@ const s=StyleSheet.create({
   addText:{fontFamily:font.bold,fontSize:16,color:c.ink},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,minHeight:48},
   line:{borderTopWidth:1,borderColor:c.border,minHeight:48,justifyContent:'center',paddingVertical:8},
-  picture:{width:'100%',height:'100%'},
   photo:{width:'100%',overflow:'hidden',aspectRatio:1,borderRadius:8,backgroundColor:c.white,marginBottom:4},
   info:{fontFamily:font.regular,fontSize:15,color:c.muted},
   name:{fontFamily:font.bold,fontSize:17,color:c.ink},

@@ -39,3 +39,12 @@ test('sales modes pick retail, wholesale, or one row per product',()=>{
   assert.deepEqual(offersFor(m,'all').map(o=>o.id),['1','3']);
   assert.deepEqual(offersFor(m,'all',[m.farmers[1]]).map(o=>o.id),['3']);
 });
+
+test('a listing without a photo never borrows another product\'s picture',()=>{
+  const m=toMarket([farm('a')],[
+    row('1','a','Домати',false,{listing_photos:[]}),
+    row('2','a','Чушки',false,{listing_photos:[{storage_path:'a/2/1-5.jpg',sort:1},{storage_path:'a/2/0-5.jpg',sort:0}]}),
+  ],'https://photos/');
+  assert.deepEqual([m.offers[0].photo,m.offers[0].photoUrl,m.offers[0].sample],['',undefined,false]);
+  assert.deepEqual([m.offers[1].photo,m.offers[1].photoUrl],['','https://photos/a/2/0-5.jpg']);
+});

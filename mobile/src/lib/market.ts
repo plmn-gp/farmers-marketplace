@@ -26,9 +26,10 @@ export function pointFromEwkb(hex: string): [number, number] {
   return [view.getFloat64(offset, little), view.getFloat64(offset + 8, little)];
 }
 
-// "fixtures/Tomato.jpg" points at a bundled photo; uploaded photos come later with Storage.
+// "fixtures/Tomato.jpg" points at a bundled photo; anything else is an uploaded file. No photo gives an empty key,
+// which the screens show as "Няма снимка".
 const firstPhoto = (rows: ListingRow['listing_photos']) => [...rows].sort((a, b) => a.sort - b.sort)[0]?.storage_path ?? '';
-const photoKey = (path: string) => (path.startsWith('fixtures/') ? path.slice(9).replace(/\.jpg$/, '') : 'Honey');
+const photoKey = (path: string) => (path.startsWith('fixtures/') ? path.slice(9).replace(/\.jpg$/, '') : '');
 
 // photoBase is the public URL of the listing-photos bucket, e.g. <project>/storage/v1/object/public/listing-photos/
 export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBase = ''): Market {
