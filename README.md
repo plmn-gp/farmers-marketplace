@@ -35,7 +35,7 @@ The root application uses Next.js 16 App Router, React 19, TypeScript and Tailwi
 | `npm run typecheck` | Generate route types and run TypeScript |
 | `npm run build` | Production build |
 
-For work spanning both applications, install dependencies in both directories and run `npm run check` **and** `npm test`. The combined check runs mobile tests and omits the root atlas tests.
+For work spanning both applications, install dependencies in both directories and run `npm run check`. It covers lint, types and tests of both applications and the website production build. After a change in `supabase`, also run `npm run check:db` with Docker running.
 
 ## Remaining work
 
