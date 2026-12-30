@@ -105,7 +105,7 @@ export function ListingEditor({ farmId, listing, close, saved }:
       style={[s.chip, current === v && s.on]} onPress={() => pick(v)}><Text style={current === v ? text.link : text.body}>{names?.[v] ?? v}</Text></Pressable>)}</View>;
   const toggle = (label: string, key: 'wholesale' | 'delivery') =>
     <View style={s.toggle}><Text style={[text.body, { flex: 1 }]}>{label}</Text>
-      <Switch value={form[key]} onValueChange={(v) => set(key, v)} trackColor={{ true: c.green }} accessibilityLabel={label}/></View>;
+      <Switch value={form[key]} onValueChange={(v) => set(key, v)} trackColor={{ true: c.green, false: '#A7AC9E' }} accessibilityLabel={label}/></View>;
 
   const cents = priceCents(form.price);
   return <SafeAreaView style={s.screen}>

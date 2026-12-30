@@ -93,7 +93,7 @@ export function FarmSetup({ created }: { created: (privateSaved: boolean) => voi
   const toggle = (label: string, key: 'offersPickup' | 'offersDelivery') =>
     <View style={s.toggle}>
       <Text style={[text.body, { flex: 1 }]}>{label}</Text>
-      <Switch value={form[key]} onValueChange={(v) => set(key, v)} trackColor={{ true: c.green }} accessibilityLabel={label}/>
+      <Switch value={form[key]} onValueChange={(v) => set(key, v)} trackColor={{ true: c.green, false: '#A7AC9E' }} accessibilityLabel={label}/>
     </View>;
 
   return <ScrollView contentContainerStyle={s.gap} keyboardShouldPersistTaps="handled">
