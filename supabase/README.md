@@ -37,3 +37,18 @@ docker stop mp-pg
 ```
 
 The storage migration needs Supabase's `storage` schema and is skipped here.
+
+## Settlements
+
+`public.settlements` (migration `20261229120000_settlements.sql`) lists 5,934 settlements of Bulgaria from
+[GeoNames](https://www.geonames.org) (`export/dump/BG.zip` and `export/dump/alternatenames/BG.zip`), licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the farm form shows the credit. Rebuild with
+`python -I -X utf8 supabase/scripts/build_settlements.py <BG.txt> <alternatenames BG.txt>`. Province comes from the
+point's position in `mobile/src/data/bulgaria-provinces.json`. Known limits of the source: some names keep GeoNames'
+capitalisation ("Ново Село" instead of "Ново село"), a few have spelling slips, and it lists more places than the
+official ЕКАТТЕ register (about 5,250). Cross-checking names against ЕКАТТЕ is a follow-up.
+
+`public.districts` (migration `20261229120100_city_districts.sql`) holds the official districts of Sofia (24, from
+GeoNames, CC BY 4.0), Plovdiv (6) and Varna (5) (label points of the OpenStreetMap district boundaries,
+© OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/)). Other province capitals have no
+official districts, so farms there sit at the city centre.

@@ -27,3 +27,17 @@ Read the updated repository-root PROJECT_CONTEXT.md after pulling. Before pushin
 ## Product naming
 
 Agri Data is the website at the repository root and in src/agri-data/. Farmers Marketplace is the Expo app in mobile/, with its backend in supabase/. Agri Map is a historical mobile planning name. See docs/PROJECT_NAMING.md for filenames and retained Expo/GitHub identifiers.
+
+## Agent skills
+
+### Issue tracker
+
+Specs and tickets are markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels, written on each ticket's `Status:` line. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Multi-context: `GLOSSARY-MAP.md` points to each glossary. See `docs/agents/domain.md`.
