@@ -30,6 +30,8 @@ Agri Data is the website at the repository root and in src/agri-data/. Farmers M
 
 ## Agent skills
 
+Use the Ponytail plugin workflow whenever writing or changing code, as requested by the owner. Start with `engineering-suite-ponytail:entry-ponytail` and apply its bundled coding workflow. Preserve necessary security, accessibility and verification checks.
+
 ### Issue tracker
 
 Specs and tickets are markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.

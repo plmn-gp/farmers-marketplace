@@ -48,3 +48,6 @@ next-env.d.ts
 *.iml
 *.suo
 *.user
+
+# Generated admin browser-test screenshots
+/.scratch/atlas-admin/evidence/
