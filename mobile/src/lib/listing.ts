@@ -11,12 +11,12 @@ export const availabilityNames: Record<Availability, string> = {
 export type ListingForm = {
   title: string; category: string; description: string;
   price: string; unit: string; minimum: string; wholesale: boolean;
-  availability: Availability; delivery: boolean;
+  availability: Availability;
 };
 
 export const emptyListing: ListingForm = {
   title: '', category: categoryNames[0], description: '', price: '', unit: 'кг', minimum: '1',
-  wholesale: false, availability: 'available', delivery: false,
+  wholesale: false, availability: 'available',
 };
 
 // "2,50", "2.5" or "2 €" → 250 cents; null when it is not a sensible price.

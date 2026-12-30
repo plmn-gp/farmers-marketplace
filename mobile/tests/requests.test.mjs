@@ -69,7 +69,7 @@ test('only contact sent by the farm becomes a link; ordinary text stays plain',a
 
 test('ways to receive produce read as one sentence',()=>{
   assert.equal(waysText(['pickup']),'Вземане от фермата');
-  assert.equal(waysText(['pickup','market','delivery']),'Вземане от фермата, на пазара или доставка');
+  assert.equal(waysText(['pickup','market','delivery']),'Вземане от фермата, на пазара или доставка по договаряне');
 });
 
 test('a status is shown as steps or explained in words, never both and never neither',()=>{

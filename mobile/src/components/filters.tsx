@@ -14,9 +14,9 @@ export function SearchBox({ d, placeholder, openFilters, floating }: { d: Discov
   const filtered = d.filterNames.length > 0;
   return <View style={[s.search, floating && s.floating]}>
     <Search color={c.muted} size={21}/>
-    <TextInput value={d.query} onChangeText={d.setQuery} style={s.input} placeholder={placeholder} placeholderTextColor={c.muted}
+    <TextInput value={d.filters.query} onChangeText={(query) => d.change({ query })} style={s.input} placeholder={placeholder} placeholderTextColor={c.muted}
       accessibilityLabel="Търсене" returnKeyType="search"/>
-    {!!d.query && <IconButton label="Изчисти търсенето" onPress={() => d.setQuery('')}><X color={c.green} size={19}/></IconButton>}
+    {!!d.filters.query && <IconButton label="Изчисти търсенето" onPress={() => d.change({ query: '' })}><X color={c.green} size={19}/></IconButton>}
     <IconButton label={filtered ? 'Филтри, включени: ' + d.filterNames.join(', ') : 'Филтри'} onPress={openFilters}>
       <SlidersHorizontal color={c.green} size={21}/>{filtered && <View style={s.dot}/>}
     </IconButton>
@@ -36,12 +36,12 @@ export function Filters({ d, close, products }: { d: Discovery; close: () => voi
           <IconButton label="Затвори" onPress={close}><X color={c.ink}/></IconButton></View>
         <ScrollView contentContainerStyle={s.list}>
           <Text style={s.label}>Вид продажба</Text>
-          {(Object.keys(modeNames) as Mode[]).map((m) => option('radio', modeNames[m], d.mode === m, () => d.setMode(m)))}
+          {(Object.keys(modeNames) as Mode[]).map((m) => option('radio', modeNames[m], d.filters.mode === m, () => d.change({ mode: m })))}
           <Text style={s.label}>Категория</Text>
-          {categories.map((name) => option('radio', name === 'Всички' ? 'Всички категории' : name, d.category === name, () => d.setCategory(name), <CategoryDrawing category={name} size={28}/>))}
+          {categories.map((name) => option('radio', name === 'Всички' ? 'Всички категории' : name, d.filters.category === name, () => d.change({ category: name }), <CategoryDrawing category={name} size={28}/>))}
           <Text style={s.label}>Наличност и получаване</Text>
-          {option('checkbox', 'Само налични', d.available, () => d.setAvailable(!d.available))}
-          {option('checkbox', 'С доставка', d.delivery, () => d.setDelivery(!d.delivery))}
+          {option('checkbox', 'Само налични', d.filters.available, () => d.change({ available: !d.filters.available }))}
+          {option('checkbox', 'С доставка', d.filters.delivery, () => d.change({ delivery: !d.filters.delivery }))}
         </ScrollView>
         <Button label={`Покажи ${found}`} onPress={close} style={{ margin: 16 }}/>
       </View>

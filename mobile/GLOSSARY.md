@@ -4,6 +4,10 @@ Farms offer produce and buyers ask for it. The app connects the two sides; they 
 
 ## Language
 
+**Listing** (Обява):
+One farm's offer of one product, with a price, a unit and a minimum quantity, sold either retail (на дребно) or wholesale (на едро). A product sold both ways has two **Listings**.
+_Avoid_: Product, Offer, Оферта
+
 **Request** (Заявка):
 A buyer's non-binding ask to one farm for one or more products. It becomes an agreement only once accepted.
 _Avoid_: Order, Поръчка, Подзаявка

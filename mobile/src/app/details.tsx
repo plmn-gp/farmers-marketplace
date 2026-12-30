@@ -1,6 +1,6 @@
-// Моите данни: the farm's saved address and phone, seen by the farm and the team only.
+// Моите данни: the farm's saved address and phone, seen by the farm and the team only, and whether it delivers.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { SignIn } from '../components/account';
 import { Band, Button, Empty, Page } from '../components/ui';
@@ -32,6 +32,8 @@ function FarmDetails({ farm }: { farm: MyFarm }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [delivery, setDelivery] = useState(farm.offers_delivery);
+  const [savedDelivery, setSavedDelivery] = useState(farm.offers_delivery);
   useEffect(() => {
     let cancelled = false;
     supabase!.from('farm_private').select('exact_address,phone').eq('farm_id', farm.id).maybeSingle().then(({ data, error: failed }) => {
@@ -48,6 +50,11 @@ function FarmDetails({ farm }: { farm: MyFarm }) {
     const problem = contactProblem(form.address, form.phone);
     if (problem) { setError(problem); return; }
     setBusy(true); setError('');
+    if (delivery !== savedDelivery) {
+      const { error: refused } = await supabase!.from('farms').update({ offers_delivery: delivery }).eq('id', farm.id);
+      if (refused) { setBusy(false); setError(authMessage(refused)); return; }
+      setSavedDelivery(delivery);
+    }
     const { error: failed } = await supabase!.from('farm_private')
       .upsert({ farm_id: farm.id, exact_address: form.address.trim(), phone: form.phone.trim() }, { onConflict: 'farm_id' });
     setBusy(false);
@@ -62,6 +69,12 @@ function FarmDetails({ farm }: { farm: MyFarm }) {
       <TextInput value={form.address} onChangeText={(address) => change({ address })} style={s.input} maxLength={300} accessibilityLabel={`Точен адрес, ${farm.name}`} editable={!busy}/>
       <Text style={text.strong}>Телефон</Text>
       <TextInput value={form.phone} onChangeText={(phone) => change({ phone })} style={s.input} keyboardType="phone-pad" autoComplete="tel" accessibilityLabel={`Телефон, ${farm.name}`} editable={!busy}/>
+      <View style={s.delivery}>
+        <View style={{ flex: 1 }}><Text style={text.strong}>Доставка по договаряне</Text>
+          <Text style={text.caption}>Това купувачите го виждат. Подробностите уточнявате в чата.</Text></View>
+        <Switch value={delivery} onValueChange={(on) => { setDelivery(on); setDone(false); }} disabled={busy} trackColor={{ true: c.green, false: '#A7AC9E' }}
+          accessibilityLabel={`Доставка по договаряне, ${farm.name}`}/>
+      </View>
     </> : !error && <ActivityIndicator color={c.green}/>}
     {!!error && <Text style={text.error} accessibilityLiveRegion="polite">{error}</Text>}
     {done && <Text style={text.secondary} accessibilityLiveRegion="polite">Запазено.</Text>}
@@ -72,5 +85,6 @@ function FarmDetails({ farm }: { farm: MyFarm }) {
 const s = StyleSheet.create({
   intro: { ...text.secondary, paddingHorizontal: 16, paddingTop: 16 },
   farm: { gap: 8, padding: 16 },
+  delivery: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
   input: { minHeight: 50, borderWidth: 1, borderColor: c.border, borderRadius: 8, backgroundColor: c.white, paddingHorizontal: 14, fontSize: 16, fontFamily: font.regular, color: c.ink },
 });

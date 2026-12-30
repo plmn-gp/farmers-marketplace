@@ -4,18 +4,14 @@ import { readFileSync } from 'node:fs';
 import { provinceAt, sheetStep } from '../src/lib/interaction.ts';
 import { anchors } from '../src/data/anchors.ts';
 import { farmers } from '../src/data/farmers.ts';
-import { filterFarmers } from '../src/lib/search.ts';
 import { countsByRegion, inScope, distance, radialBounds, groupSellers, within } from '../src/lib/discovery.ts';
 
 test('counts and results exclude inactive and duplicate sellers',()=>{
   const sellers=[...farmers, farmers[0],{...farmers[1],id:'hidden',active:false}];
-  const matches=filterFarmers(sellers,'','Всички',null,'retail');
-  const counts=countsByRegion(matches);
+  const counts=countsByRegion(sellers);
   assert.equal(counts['BG-04'],2);
-  assert.equal(Object.values(counts).reduce((a,b)=>a+b),inScope(matches,{kind:'country'}).length);
-  assert.equal(inScope(matches,{kind:'region',code:'BG-04'}).length,2);
-  assert.equal(countsByRegion(filterFarmers(sellers,'мед','Мед',null,'retail'))['BG-04'],1);
-  assert.equal(countsByRegion(filterFarmers(sellers,'мед','Мед',null,'wholesale'))['BG-04'],undefined);
+  assert.equal(Object.values(counts).reduce((x,y)=>x+y),inScope(sellers,{kind:'country'}).length);
+  assert.equal(inScope(sellers,{kind:'region',code:'BG-04'}).length,2);
 });
 test('radius search crosses province lines and is ordered by distance',()=>{
   const center=farmers[0].coordinates;
@@ -35,16 +31,6 @@ test('viewport search includes boundary points and clusters separate at street s
 });
 
 const { features } = JSON.parse(readFileSync(new URL('../src/data/bulgaria-provinces.json',import.meta.url)));
-const regionNames = Object.fromEntries(features.map(f => [f.properties.code, f.properties.name]));
-
-test('search combines product and province, even for farms outside the provincial capital', () => {
-  const match = filterFarmers(farmers, 'мед Велико Търново', 'Мед', null, 'retail', regionNames);
-  assert.deepEqual(match.map(f => f.id), ['2']);
-  const province = filterFarmers(farmers, 'Велико Търново', 'Всички', null, 'retail', regionNames);
-  assert.deepEqual(province.map(f => f.id), ['1', '2']);
-  assert.deepEqual(filterFarmers(farmers, 'мед Велико Търново', 'Мед', null, 'wholesale', regionNames), []);
-});
-
 function insideRing([x,y], ring) {
   let inside = false;
   for (let i=1; i<ring.length; i++) {

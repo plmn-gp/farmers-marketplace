@@ -96,3 +96,12 @@ The mobile app is redrawn around a market of products and prices. Dimitar approv
 - **Checks.** 50 mobile tests, mobile TypeScript and Expo lint pass. The 26 website tests and the production build pass. Every main screen was viewed in the web build at 390 x 844, and the main ones at 300 px wide as an approximation of larger text. Signed-in screens were viewed with made-up data from a local stand-in server only.
 - **Limitations.** Not checked: real sign-in, photo upload, physical Android and iOS, system text scaling and screen readers. The native splash needs a new installable build.
 - **Next steps.** Plamen reviews the first screen and the wording. Then test on phones with a new development build, including sign-in, photo upload, the map and larger text.
+
+## Buyer listings — 30 December 2026 (`feature/buyer-listings`, on top of `feature/mobile-design`)
+
+- **One module.** `mobile/src/lib/catalogue.ts` decides which listings buyers see, how they match the filters and their order. It replaces `search.ts` and three helpers that disagreed. The fictional listings moved to `mobile/src/data/example-listings.ts`; the generated seed is unchanged.
+- **Rules, decided by Dimitar.** The listing alone says whether it is retail or wholesale, and every card shows it; the farm's choice only starts a new listing. The producer screen follows the buyer's filters and offers „Покажи всички“ when they hide listings. Delivery is one farm-wide „Доставка по договаряне“, changed in „Моите данни“. Sellers' own paused, unconfirmed or unapproved listings no longer appear in their market.
+- **Fixed.** A wholesale farm's retail listing was missing from both filters. Litres and jars were counted as „бр.“.
+- **Checks.** 49 mobile tests, TypeScript and lint pass, with 26 website tests. Main screens viewed in the web build at 390 x 844 with made-up server data. Not checked: phones and the real server.
+- **Database.** No migration. `listings.offers_delivery` is no longer read or written by the app.
+- **Next steps.** Merge after `feature/mobile-design`.

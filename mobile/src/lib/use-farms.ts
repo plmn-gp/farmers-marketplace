@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
 export type MyFarm = { id: string; name: string; settlement: string; role: 'owner' | 'member'; approved_at: string | null;
-  hidden_at: string | null; review_requested_at: string | null };
+  hidden_at: string | null; review_requested_at: string | null;
+  // sales is only the starting choice for a new listing: each listing says how it is sold.
+  sales: 'retail' | 'wholesale' | 'both'; offers_delivery: boolean };
 
 export function useMyFarms(userId: string | undefined) {
   const [result, setResult] = useState<{ userId: string; farms: MyFarm[] } | null>(null);
@@ -11,7 +13,7 @@ export function useMyFarms(userId: string | undefined) {
   useEffect(() => {
     if (!supabase || !userId) return;
     let cancelled = false;
-    supabase.from('farm_members').select('role,farm:farms(id,name,settlement,approved_at,hidden_at,review_requested_at)').eq('user_id', userId).then(({ data }) => {
+    supabase.from('farm_members').select('role,farm:farms(id,name,settlement,approved_at,hidden_at,review_requested_at,sales,offers_delivery)').eq('user_id', userId).then(({ data }) => {
       if (cancelled) return;
       setResult({ userId, farms: (data ?? []).flatMap((m: any) => (m.farm ? [{ ...m.farm, role: m.role }] : [])) });
     });

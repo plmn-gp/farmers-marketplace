@@ -3,7 +3,7 @@
 // Node 22.18+ strips TypeScript types, so the fixture files load directly.
 import { writeFileSync } from 'node:fs';
 import { farmers, categories } from '../../mobile/src/data/farmers.ts';
-import { listings } from '../../mobile/src/lib/catalogue.ts';
+import { delivers, exampleListings } from '../../mobile/src/data/example-listings.ts';
 
 const q = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replaceAll("'", "''")}'`);
 const uuid = (kind, n) => `00000000-0000-4000-${kind}-${String(n).padStart(12, '0')}`;
@@ -19,7 +19,7 @@ const out = [
   'insert into public.farms (id, name, description, settlement, region_code, public_point, sales, offers_delivery) values',
   farmers.map((f) => {
     const [lng, lat] = f.coordinates;
-    const delivery = listings([f], 'all').some((l) => l.delivery);
+    const delivery = f.products.some((name) => delivers(f, name));
     return `  (${q(uuid('a000', f.id))}, ${q(f.name)}, ${q(f.description)}, ${q(f.location)}, ${q(f.regionCode)}, ` +
       `'SRID=4326;POINT(${lng} ${lat})', ${q(f.sales ?? 'retail')}, ${delivery})`;
   }).join(',\n') + ';',
@@ -30,16 +30,13 @@ const out = [
 const rows = [];
 const photos = [];
 for (const f of farmers) {
-  const modes = f.sales === 'wholesale' ? ['wholesale'] : f.sales === 'both' ? ['retail', 'wholesale'] : ['retail'];
-  for (const mode of modes) {
-    for (const l of listings([f], mode)) {
-      const id = uuid(mode === 'wholesale' ? 'b001' : 'b000', rows.length + 1);
-      const daysAgo = Math.round((Date.UTC(2026, 11, 17) - l.updated) / 86400000);
-      rows.push(`  (${q(id)}, ${q(uuid('a000', f.id))}, (select id from public.categories where name_bg = ${q(l.category)}), ` +
-        `${q(l.name)}, ${l.cents}, ${q(l.unit)}, ${l.minimum}, ${l.wholesale}, ` +
-        `${q(l.available ? 'available' : 'sold_out')}, ${l.delivery}, now() - interval '${daysAgo} days')`);
-      photos.push(`  (${q(id)}, ${q('fixtures/' + l.photo + '.jpg')}, 0)`);
-    }
+  for (const l of exampleListings([f])) {
+    const id = uuid(l.wholesale ? 'b001' : 'b000', rows.length + 1);
+    const daysAgo = Math.round((Date.UTC(2026, 11, 17) - l.updated) / 86400000);
+    rows.push(`  (${q(id)}, ${q(uuid('a000', f.id))}, (select id from public.categories where name_bg = ${q(l.category)}), ` +
+      `${q(l.name)}, ${l.cents}, ${q(l.unit)}, ${l.minimum}, ${l.wholesale}, ` +
+      `${q(l.available ? 'available' : 'sold_out')}, ${delivers(f, l.name)}, now() - interval '${daysAgo} days')`);
+    photos.push(`  (${q(id)}, ${q('fixtures/' + l.photo + '.jpg')}, 0)`);
   }
 }
 out.push(

@@ -11,8 +11,8 @@ import { ReportLink } from '../components/report';
 import { Pressable } from '../components/touch';
 import { Band, Button, Empty, IconButton, Page, SubHeader } from '../components/ui';
 import { authMessage } from '../lib/auth';
-import { money } from '../lib/catalogue';
-import { findOffer, useMarketplace } from '../lib/market-context';
+import { findListing, money } from '../lib/catalogue';
+import { useMarketplace } from '../lib/market-context';
 import {
   actionsFor, amountText, fulfilmentNames, isOpen, MAX_MESSAGE, messageTime, requestSteps, requestTotal, sharedContact, statusNames, statusNotice, stepsDone,
   type RequestStatus, type Role,
@@ -117,7 +117,7 @@ function Request({ request: r, role, userId }: { request: RequestRow; role: Role
             {r.items.map((i) => {
               const changed = proposal && (i.proposed_quantity !== null || i.proposed_price_cents !== null);
               return <View key={i.id} style={s.item}>
-                <ProductPhoto item={findOffer(market, i.listing_id)} style={s.thumb}/>
+                <ProductPhoto item={findListing(market, i.listing_id)} style={s.thumb}/>
                 <View style={{ flex: 1 }}>
                   <Text style={[text.strong, proposal && i.proposed_quantity === 0 && s.struck]}>{i.title}</Text>
                   <Text style={[text.secondary, changed && s.struck]}>{amountText(i.quantity, i.unit)}</Text>

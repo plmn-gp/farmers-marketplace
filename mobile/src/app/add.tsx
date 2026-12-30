@@ -17,7 +17,7 @@ export default function AddScreen() {
   const { farms } = useMyFarms(session?.user.id);
   const [chosen, setChosen] = useState<string>();
   const farm = farms?.length === 1 ? farms[0] : farms?.find((f) => f.id === chosen);
-  if (session && farm) return <ListingEditor farmId={farm.id} close={goBack} saved={() => router.replace('/listings')}/>;
+  if (session && farm) return <ListingEditor farmId={farm.id} wholesale={farm.sales === 'wholesale'} close={goBack} saved={() => router.replace('/listings')}/>;
   if (!available) return <Page title="Нова обява" close><Text style={s.pad}>Продажбата изисква връзка със сървъра.</Text></Page>;
   if (!ready || (session && !farms)) return <Page title="Нова обява" close><ActivityIndicator color={c.green} style={{ marginTop: 40 }}/></Page>;
   if (!session) return <Page title="Започни да продаваш" close>

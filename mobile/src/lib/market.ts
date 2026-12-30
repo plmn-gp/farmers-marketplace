@@ -1,21 +1,22 @@
 // Turns Supabase rows into the Farmer and Listing shapes the map and catalogue already use,
 // so screens do not depend on where the data comes from. Pure functions: no network here.
 import type { Category, Farmer } from '../data/farmers';
-import type { Listing, Mode } from './catalogue';
+import type { Catalogue, Listing } from './catalogue';
+import { daysSince, VISIBLE_DAYS } from './listing.ts';
 
 type Sales = 'retail' | 'wholesale' | 'both';
 export type FarmRow = {
   id: string; name: string; description: string; settlement: string; region_code: string;
   sales: Sales; public_point: string;
   offers_pickup?: boolean; offers_delivery?: boolean; market_note?: string | null;
+  approved_at: string | null; hidden_at: string | null;
 };
 export type ListingRow = {
   id: string; farm_id: string; title: string; price_cents: number; unit: string; min_quantity: number;
-  wholesale: boolean; availability: string; offers_delivery: boolean; confirmed_at: string;
+  wholesale: boolean; availability: string; confirmed_at: string;
   category: { name_bg: string } | null;
   listing_photos: { storage_path: string; sort: number }[];
 };
-export type Market = { farmers: Farmer[]; offers: Listing[] };
 
 // PostgREST returns PostGIS points as hex EWKB: byte order, type (with an SRID flag), SRID, x, y.
 export function pointFromEwkb(hex: string): [number, number] {
@@ -33,7 +34,7 @@ const firstPhoto = (rows: ListingRow['listing_photos']) => [...rows].sort((a, b)
 const photoKey = (path: string) => (path.startsWith('fixtures/') ? path.slice(9).replace(/\.jpg$/, '') : '');
 
 // photoBase is the public URL of the listing-photos bucket, e.g. <project>/storage/v1/object/public/listing-photos/
-export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBase = ''): Market {
+export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBase = '', now = Date.now()): Omit<Catalogue, 'regionNames'> {
   const farmers = new Map<string, Farmer>();
   for (const f of farmRows) {
     farmers.set(f.id, {
@@ -42,32 +43,25 @@ export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBa
       offers_pickup: f.offers_pickup, offers_delivery: f.offers_delivery, market_note: f.market_note,
     });
   }
-  const offers: Listing[] = [];
+  const publicFarms = new Set(farmRows.filter((f) => f.approved_at && !f.hidden_at).map((f) => f.id));
+  const listings: Listing[] = [];
   for (const l of listingRows) {
     const seller = farmers.get(l.farm_id);
     if (!seller) continue;
     const category = (l.category?.name_bg ?? 'Плодове и зеленчуци') as Exclude<Category, 'Всички'>;
-    if (!seller.products.includes(l.title)) seller.products.push(l.title);
-    if (!seller.categories.includes(category)) seller.categories.push(category);
+    // The same rule as listing_is_public in the database, which lets members read their own hidden listings too.
+    const hidden = !publicFarms.has(l.farm_id) || l.availability === 'paused' || daysSince(l.confirmed_at, now) >= VISIBLE_DAYS;
+    if (!hidden && !seller.products.includes(l.title)) seller.products.push(l.title);
+    if (!hidden && !seller.categories.includes(category)) seller.categories.push(category);
     const path = firstPhoto(l.listing_photos);
     const uploaded = !!path && !path.startsWith('fixtures/');
-    offers.push({
+    listings.push({
       seller, name: l.title, id: l.id, photo: photoKey(path), category, unit: l.unit,
       wholesale: l.wholesale, minimum: Number(l.min_quantity), cents: l.price_cents,
-      updated: Date.parse(l.confirmed_at), available: l.availability === 'available', delivery: l.offers_delivery,
+      updated: Date.parse(l.confirmed_at), available: l.availability === 'available', hidden,
       photoUrl: uploaded ? photoBase + path : undefined, sample: !uploaded && path.startsWith('fixtures/'),
     });
   }
   // Farms without public listings stay off the map, like inactive fixture producers.
-  return { farmers: [...farmers.values()].filter((f) => f.products.length > 0), offers };
-}
-
-// Same choice as the fixtures: retail or wholesale rows, and for "all" one row per product,
-// preferring retail and falling back to wholesale where a farm sells that product only in bulk.
-export function offersFor(market: Market, mode: Mode, sellers?: Farmer[]) {
-  const pool = sellers ? market.offers.filter((o) => sellers.includes(o.seller)) : market.offers;
-  if (mode === 'retail') return pool.filter((o) => !o.wholesale);
-  if (mode === 'wholesale') return pool.filter((o) => o.wholesale);
-  const retail = new Set(pool.filter((o) => !o.wholesale).map((o) => o.seller.id + '\u0000' + o.name));
-  return pool.filter((o) => !o.wholesale || !retail.has(o.seller.id + '\u0000' + o.name));
+  return { farmers: [...farmers.values()].filter((f) => f.products.length > 0), listings };
 }
