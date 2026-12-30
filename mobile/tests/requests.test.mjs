@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {actionsFor,fulfilmentsFor,requestProblem,quantityProblem,isOpen,messageTime,splitBasket,requestTotal,waysText} from '../src/lib/requests.ts';
+import {actionsFor,fulfilmentsFor,requestProblem,quantityProblem,isOpen,messageTime,splitBasket,requestTotal,waysText,stepsDone,statusNotice} from '../src/lib/requests.ts';
 
 const statuses=(s,r)=>actionsFor(s,r).map(a=>a.status);
 
@@ -65,4 +65,13 @@ test('only contact sent by the farm becomes a link; ordinary text stays plain',a
 test('ways to receive produce read as one sentence',()=>{
   assert.equal(waysText(['pickup']),'Вземане от фермата');
   assert.equal(waysText(['pickup','market','delivery']),'Вземане от фермата, на пазара или доставка');
+});
+
+test('a status is shown as steps or explained in words, never both and never neither',()=>{
+  for(const s of ['pending','accepted','declined','changed','completed','cancelled','expired'])for(const role of ['buyer','seller'])
+    assert.equal(stepsDone(s)===null,statusNotice(s,role)!==null,s+' '+role);
+  assert.deepEqual(['pending','accepted','completed'].map(stepsDone),[1,2,3]);
+  assert.match(statusNotice('changed','buyer'),/Приеми я или я откажи/);
+  assert.equal(statusNotice('cancelled','buyer','градушка'),'Фермата отмени: градушка');
+  assert.match(statusNotice('expired','seller'),/72 часа/);
 });

@@ -1,5 +1,5 @@
 // Loading and live updates for requests and their chat. Screens stay free of Supabase details.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import type { Fulfilment, RequestStatus } from './requests';
 import { supabase } from './supabase';
 
@@ -25,6 +25,8 @@ const requestColumns = 'id,listing_id,farm_id,buyer_id,fulfilment,preferred_time
 export function useRequests(userId: string | undefined) {
   const [state, setState] = useState<{ userId: string; rows: RequestRow[]; error: string } | null>(null);
   const [version, setVersion] = useState(0);
+  // The list and an open request both listen; a shared channel name would make the second one fail.
+  const instance = useId();
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     if (!supabase || !userId) return;
@@ -44,12 +46,12 @@ export function useRequests(userId: string | undefined) {
       if (!cancelled) setState({ userId, rows, error: error?.message ?? '' });
     })();
     // Status changes and new requests arrive live; RLS decides which ones this user receives.
-    const channel = supabase.channel(`requests-${userId}-${version}`)
+    const channel = supabase.channel(`requests-${userId}-${instance}-${version}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => reload())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'request_items' }, () => reload())
       .subscribe();
     return () => { cancelled = true; supabase!.removeChannel(channel); };
-  }, [userId, version, reload]);
+  }, [userId, version, reload, instance]);
   const current = state && state.userId === userId ? state : null;
   return { rows: current?.rows ?? null, error: current?.error ?? '', reload };
 }

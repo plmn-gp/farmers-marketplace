@@ -50,7 +50,7 @@ function Product({ item: p }: { item: Listing }) {
             <Text style={[text.link, { flexShrink: 1 }]}>{p.seller.name}, {p.seller.location}</Text><ChevronRight size={19} color={c.green}/>
           </Pressable>
           <Text style={text.secondary}>{p.available ? 'В наличност' : 'Изчерпано'}. {waysText(ways)}.</Text>
-          <Text style={text.secondary}>{p.wholesale ? 'На едро от ' + quantity(p, p.minimum) : p.seller.sales === 'both' ? 'На дребно, предлага се и на едро' : 'На дребно'}. Потвърдено на {new Date(p.updated).toLocaleDateString('bg-BG')}.</Text>
+          <Text style={text.secondary}>{p.wholesale ? 'На едро от ' + quantity(p, p.minimum) : p.seller.sales === 'both' ? 'На дребно, предлага се и на едро' : 'На дребно'}. Потвърдено на {new Date(p.updated).toLocaleDateString('bg-BG').replace(/\s*г\.$/, '')}.</Text>
           {p.sample && <Text style={s.sample}>Примерна обява. Заявки не се приемат.</Text>}
         </View>
         {more.length > 0 && <>

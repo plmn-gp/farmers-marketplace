@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable } from './touch';
+import { Empty } from './ui';
 import { UserRound, X } from './icons';
 import { authMessage, EMAIL_CODES, formProblem, MIN_PASSWORD, type AuthForm, type AuthMode } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -72,6 +73,15 @@ export function AccountPanel() {
           </View>
         </View>}
   </View>;
+}
+
+// Screens that need a profile show this to guests.
+export function SignIn({ title, body }: { title: string; body: string }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <Empty title={title} body={body} action="Вход или регистрация" onPress={() => setOpen(true)}/>
+    {open && <AuthDialog close={() => setOpen(false)}/>}
+  </>;
 }
 
 const titles: Record<AuthMode, string> = {

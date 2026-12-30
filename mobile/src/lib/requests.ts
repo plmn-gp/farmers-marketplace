@@ -45,6 +45,23 @@ export function actionsFor(status: RequestStatus, role: Role): RequestAction[] {
   }
 }
 
+// The three steps every request normally goes through. Anything else is said in words instead: see statusNotice.
+export const requestSteps = ['Изпратена', 'Приета', 'Завършена'] as const;
+export const stepsDone = (s: RequestStatus) => (s === 'pending' ? 1 : s === 'accepted' ? 2 : s === 'completed' ? 3 : null);
+
+export function statusNotice(status: RequestStatus, role: Role, reason?: string | null): string | null {
+  const buyer = role === 'buyer';
+  switch (status) {
+    case 'changed': return buyer
+      ? 'Фермата предлага промяна. Приеми я или я откажи: при отказ заявката остава както си я изпратил.'
+      : 'Чакаш купувача да приеме или откаже промяната.';
+    case 'declined': return buyer ? 'Фермата отказа тази заявка.' : 'Ти отказа тази заявка.';
+    case 'cancelled': return reason ? `Фермата отмени: ${reason}` : 'Заявката е отменена и няма да бъде изпълнена.';
+    case 'expired': return `Нямаше отговор до ${RESPONSE_HOURS} часа, затова заявката изтече.`;
+    default: return null;
+  }
+}
+
 export type BasketLine = { listingId: string; farmId: string; quantity: number };
 
 // A basket with products from several farms is sent as one request per farm.
