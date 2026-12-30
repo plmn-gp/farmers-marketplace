@@ -18,6 +18,8 @@ This naming clarification explicitly updates this handoff at the owner's request
 
 Hosting fix: the root page redirects to `/agri-data` so the Vercel domain opens the statistical atlas. Production build and TypeScript checks passed. The existing Vercel project is `code-to-grow1/agri-data`, connected to this repository's `main` branch, with repository root `.`, `npm ci` and `npm run build`. Production domain is https://agri-data-seven.vercel.app. Verify the live redirect after deployment.
 
+Build fix on `feature/requests-chat`: the root `tsconfig.json` excludes `supabase/functions`, because Next.js type-checked the Deno address check and the Vercel build failed. Production build, web lint and all 26 root tests pass with it.
+
 1. Check git status and preserve local work. PRs #3–#6 and the naming clarification are published on main. Compact ranking labels and complete yellow selection outlines are included.
 2. Run `npm ci` and `npm run dev` at the root with a current Node.js LTS. Open [the atlas](http://localhost:3000/agri-data). The main `/` address now redirects to `/agri-data`, replacing the old marketplace placeholder that appeared on the hosted website. Keep the existing atlas URLs working. The atlas needs no Expo, Supabase or GPS access. If development compilation stalls, try `npm run build` and `npm start`. The original cause on one teammate's machine is unresolved.
 3. **Next task.** Complete physical Android and iOS testing and mobile integration. The atlas currently runs as a Next.js website and is not integrated into Expo. See [remaining work](docs/REMAINING_WORK.md).
