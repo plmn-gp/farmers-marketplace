@@ -40,7 +40,15 @@ The publishing worker and repository/deployment credentials belong to step 05. N
 
 ## Current UI scope
 
-The dashboard, read-only dataset/source/theme catalogues, login/logout, role-based navigation and audit list are implemented. Dataset search filters the bundled catalogue. Content, media, staff management, settings and AI agent sections describe their later implementation stage. Counts show bundled datasets and database draft revisions, not traffic analytics.
+The dashboard, read-only dataset/source catalogues, login/logout, role-based navigation and audit list are implemented. Dataset search filters the bundled catalogue. Content and themes now have private draft editors. Media, staff management, settings and AI agent sections describe their later implementation stage. Counts show bundled datasets and database draft revisions, not traffic analytics.
+
+## Content drafts and previews
+
+After the foundation migration, apply `admin-supabase/migrations/20261230135603_atlas_content_drafts.sql`. Content saves use the existing immutable revision table and audit trigger. A database trigger serialises writes to the site-content document, checks the submitted parent revision and rejects concurrent stale edits. It assigns increasing timestamps under the lock so the newest revision remains deterministic.
+
+Editors can save homepage labels, introductory text, a supported featured crop, SEO fields and theme titles/descriptions/order/visibility. Each save requires a reason. The preview link opens `/admin-preview/<revision>` using the actual public homepage and layout, with active staff checks, no indexing and no shared caching. Hiding a theme changes only navigation in that preview; existing theme routes remain intact. Viewer accounts cannot submit edits. Unsaved changes warn before leaving the document or logging out.
+
+The public website reads only `src/agri-data/data/site-content.json`, seeded with the previous wording and theme order. Saving a database draft cannot change it. Exporting and publishing an approved content revision remains part of ticket 05. No media or operational-settings editing is supplied in this iteration.
 
 All admin routes are private and excluded from indexing. The unconfigured login/setup screen is intentionally public. There is no demo login or default password.
 
@@ -48,4 +56,4 @@ All admin routes are private and excluded from indexing. The unconfigured login/
 
 Run `npx playwright install chromium --only-shell` once, then `npm run build` and `npm run test:admin:browser`. This starts an isolated fake identity provider on port 8791 and the production Next.js build on port 3107. No production account or database is used. It checks failed login, signed-out redirects, role denial, inactive membership, the catalogue, mobile navigation, logout and public access. Screenshots are written under `.scratch/atlas-admin/evidence/`.
 
-The provider is mocked only in this test process. Passing these checks does not prove live Supabase row-level policies or deployment integration. Run the separate persistence verification against the dedicated project before marking the foundation complete.
+The provider is mocked only in this test process, including draft persistence and conflict responses. Browser checks additionally exercise draft save/preview, unchanged public content and a stale-edit response. Passing these checks does not prove the actual Postgres trigger, live Supabase row-level policies or deployment integration. Run the separate persistence verification against the dedicated project before marking the foundation complete.

@@ -366,3 +366,59 @@
     scroll-behavior: auto;
   }
 }
+.admin-content-form {
+  max-width: 760px;
+}
+.admin-content-form fieldset {
+  border: 0;
+  min-width: 0;
+}
+.admin-content-form legend {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin: 20px 0;
+}
+.admin-content-form label {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  font-weight: 600;
+}
+.admin-content-form input:not([type="hidden"]):not([type="checkbox"]),
+.admin-content-form textarea,
+.admin-content-form select {
+  width: 100%;
+  padding: 12px;
+  min-height: 48px;
+  border: 1px solid #9fa997;
+  background: white;
+  font: inherit;
+  font-weight: 400;
+}
+.admin-content-form textarea {
+  resize: vertical;
+}
+.admin-content-form .admin-theme-fields {
+  border-top: 1px solid #d8ded1;
+  padding-top: 12px;
+  margin-top: 20px;
+}
+.admin-content-form .admin-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.admin-content-form input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+}
+.admin-content-form .admin-preview-link {
+  display: inline-block;
+  padding: 14px 0;
+  color: var(--admin-green);
+  text-decoration: underline;
+}
+.admin-content-form fieldset:disabled {
+  opacity: 0.7;
+}
