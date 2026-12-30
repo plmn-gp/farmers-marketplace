@@ -82,3 +82,26 @@ export function samePlace(members: { coordinates: Point }[]): boolean {
 export function placeBounds([x, y]: Point): Bounds {
   return [x - 0.002, y - 0.002, x + 0.002, y + 0.002];
 }
+
+// The order of producers in the market: nearest first around a chosen place,
+// otherwise the ones whose offers were confirmed most recently.
+export function sellerOrder(sellers: Farmer[], offers: { seller: Farmer; updated: number }[], scope: Scope) {
+  if (scope.kind === 'near') {
+    return [...sellers].sort((a, b) => distance(scope.center, a.coordinates) - distance(scope.center, b.coordinates));
+  }
+  const latest = latestBySeller(offers);
+  return [...sellers].sort((a, b) => (latest.get(b.id) ?? 0) - (latest.get(a.id) ?? 0));
+}
+
+export function latestBySeller(offers: { seller: Farmer; updated: number }[]) {
+  const latest = new Map<string, number>();
+  for (const o of offers) latest.set(o.seller.id, Math.max(latest.get(o.seller.id) ?? 0, o.updated));
+  return latest;
+}
+
+// "обновено днес", "обновено вчера", "обновено преди 5 дни": calendar days, not 24-hour periods.
+export function updatedText(updated: number, now: number) {
+  const day = (ms: number) => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const days = Math.max(0, Math.round((day(now) - day(updated)) / 86400000));
+  return days === 0 ? 'обновено днес' : days === 1 ? 'обновено вчера' : `обновено преди ${days} дни`;
+}

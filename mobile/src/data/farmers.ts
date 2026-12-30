@@ -11,6 +11,10 @@ export type Farmer = {
   products: string[];
   categories: Exclude<Category, 'Всички'>[];
   description: string;
+  // How the farm hands over its produce, as stored; fulfilmentsFor() reads these.
+  offers_pickup?: boolean;
+  offers_delivery?: boolean;
+  market_note?: string | null;
 };
 // Fictional listings, approximate town locations, not real businesses or contact details.
 export const farmers: Farmer[] = [

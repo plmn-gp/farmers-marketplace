@@ -22,7 +22,7 @@ const emptyMarket: MarketData = { farmers: [], offersFor: () => [] };
 export async function fetchMarket(): Promise<MarketData> {
   if (!supabase) throw new Error('Supabase is not configured');
   const [farms, offers] = await Promise.all([
-    supabase.from('farms').select('id,name,description,settlement,region_code,sales,public_point'),
+    supabase.from('farms').select('id,name,description,settlement,region_code,sales,public_point,offers_pickup,offers_delivery,market_note'),
     // Row Level Security already limits guests to public listings (not paused, confirmed in 30 days).
     supabase.from('listings')
       .select('id,farm_id,title,price_cents,unit,min_quantity,wholesale,availability,offers_delivery,confirmed_at,category:categories(name_bg),listing_photos(storage_path,sort)')

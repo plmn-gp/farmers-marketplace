@@ -7,6 +7,7 @@ type Sales = 'retail' | 'wholesale' | 'both';
 export type FarmRow = {
   id: string; name: string; description: string; settlement: string; region_code: string;
   sales: Sales; public_point: string;
+  offers_pickup?: boolean; offers_delivery?: boolean; market_note?: string | null;
 };
 export type ListingRow = {
   id: string; farm_id: string; title: string; price_cents: number; unit: string; min_quantity: number;
@@ -38,6 +39,7 @@ export function toMarket(farmRows: FarmRow[], listingRows: ListingRow[], photoBa
     farmers.set(f.id, {
       id: f.id, sales: f.sales, name: f.name, location: f.settlement, regionCode: f.region_code,
       coordinates: pointFromEwkb(f.public_point), products: [], categories: [], description: f.description,
+      offers_pickup: f.offers_pickup, offers_delivery: f.offers_delivery, market_note: f.market_note,
     });
   }
   const offers: Listing[] = [];

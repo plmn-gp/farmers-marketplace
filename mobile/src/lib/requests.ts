@@ -68,6 +68,12 @@ export function fulfilmentsFor(farm: { offers_pickup?: boolean; offers_delivery?
   return out.length ? out : ['pickup'];
 }
 
+// "Вземане от фермата, на пазара или доставка".
+export function waysText(ways: Fulfilment[]): string {
+  const names = ways.map((w, i) => (i ? fulfilmentNames[w].toLowerCase() : fulfilmentNames[w]));
+  return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' или ' + names[names.length - 1];
+}
+
 export type RequestForm = { fulfilment: Fulfilment; time: string; note: string };
 
 export function quantityProblem(text: string, minimum: number): string | null {

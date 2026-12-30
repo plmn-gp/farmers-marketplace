@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {actionsFor,fulfilmentsFor,requestProblem,quantityProblem,isOpen,messageTime,splitBasket,requestTotal} from '../src/lib/requests.ts';
+import {actionsFor,fulfilmentsFor,requestProblem,quantityProblem,isOpen,messageTime,splitBasket,requestTotal,waysText} from '../src/lib/requests.ts';
 
 const statuses=(s,r)=>actionsFor(s,r).map(a=>a.status);
 
@@ -60,4 +60,9 @@ test('only contact sent by the farm becomes a link; ordinary text stays plain',a
   assert.equal(sharedContact('Адрес за среща: ул. Лозарска 7',false),null);
   assert.equal(sharedContact('Ела на ул. Лозарска 7',true),null);
   assert.equal(sharedContact('Телефон: обади се',true),null);
+});
+
+test('ways to receive produce read as one sentence',()=>{
+  assert.equal(waysText(['pickup']),'Вземане от фермата');
+  assert.equal(waysText(['pickup','market','delivery']),'Вземане от фермата, на пазара или доставка');
 });
