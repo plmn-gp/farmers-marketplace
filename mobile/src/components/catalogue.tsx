@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { FlatList, Image, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { color as c, font } from '../theme';
@@ -38,6 +38,8 @@ const photos:Record<string,number>={
   Yogurt:require('../../assets/products/Yogurt.jpg'),
   Zucchini:require('../../assets/products/Zucchini.jpg'),
 };
+export const listingImage=(p:Listing)=>p.photoUrl?{uri:p.photoUrl}:photos[p.photo];
+
 type Actions={saved:string[];toggle:(id:string)=>void};
 function Favorite({item,saved,toggle}:Actions & {item:Listing}){
   const on=saved.includes(item.id);
@@ -49,15 +51,20 @@ function Favorite({item,saved,toggle}:Actions & {item:Listing}){
 }
 const labels={default:'По съответствие',nearest:'Най-близки',newest:'Най-нови',price:'Цена по мерна единица'};
 type Props=Actions & {items:Listing[];scope:Scope;open:(item:Listing)=>void;reset:()=>void;
-  sort:Sort;select:(key:Sort)=>void;favorites?:boolean;examples:boolean};
+  sort:Sort;select:(key:Sort)=>void;favorites?:boolean;examples:boolean;header?:ReactNode;seller?:(farmer:Listing['seller'])=>void;getScrollOffset?:()=>number;onScrollOffset?:(offset:number)=>void};
 
-export function Catalogue({items,scope,open,reset,sort,select,favorites,examples,...actions}:Props){
+export function Catalogue({items,scope,open,reset,sort,select,favorites,examples,header,seller,getScrollOffset=()=>0,onScrollOffset,...actions}:Props){
   const [menu,setMenu]=useState(false);
-  return <FlatList style={{flex:1}} data={items} numColumns={2} keyExtractor={p=>p.id}
-    keyboardShouldPersistTaps="handled" columnWrapperStyle={{gap:12}} contentContainerStyle={{paddingBottom:24}}
+  const list=useRef<FlatList<Listing>>(null);
+  const restored=useRef(false);
+  return <FlatList testID="product-results" ref={list} style={{flex:1}} data={items} numColumns={2} keyExtractor={p=>p.id}
+    keyboardShouldPersistTaps="handled" columnWrapperStyle={{gap:12,paddingHorizontal:16}} contentContainerStyle={{paddingBottom:24}}
+    scrollEventThrottle={100} onScroll={e=>{if(restored.current)onScrollOffset?.(e.nativeEvent.contentOffset.y)}}
+    onContentSizeChange={()=>{if(!restored.current){const offset=getScrollOffset();if(offset)list.current?.scrollToOffset({offset,animated:false});restored.current=true}}}
     ListHeaderComponent={<>
-      <View style={s.row}>
-        <Text style={s.info}>{items.length} {items.length===1?'обява':'обяви'}</Text>
+      {header}
+      <View style={[s.row,{paddingHorizontal:16}]}>
+        <Text style={s.info}>{items.length} {items.length===1?'продукт':'продукта'}</Text>
         {!favorites&&<Pressable style={[s.row,{flexShrink:1}]} accessibilityRole="button" accessibilityState={{expanded:menu}}
           onPress={()=>setMenu(!menu)}><Text style={[s.link,{flexShrink:1}]}>{labels[sort]}</Text><ChevronDown size={16} color={c.green}/></Pressable>}
       </View>
@@ -72,15 +79,16 @@ export function Catalogue({items,scope,open,reset,sort,select,favorites,examples
       <Text style={s.name}>{favorites?'Няма запазени продукти':'Няма намерени продукти'}</Text>
       {!favorites&&<Pressable style={s.line} accessibilityRole="button" onPress={reset}><Text style={s.link}>Изчисти търсенето и филтрите</Text></Pressable>}
     </View>}
-    renderItem={({item:p})=><View style={{flex:1,maxWidth:'50%',marginBottom:20}}>
+    renderItem={({item:p})=><View style={s.tile}>
       <Pressable accessibilityRole="button" style={{gap:4}} onPress={()=>open(p)}>
-        <View style={s.photo}><Image source={p.photoUrl?{uri:p.photoUrl}:photos[p.photo]} style={s.picture}/></View>
-        <Text style={s.name}>{p.name}</Text>
+        <View style={s.cardPhoto}><Image source={listingImage(p)} style={s.picture}/></View>
+        <View style={s.cardCopy}><Text style={s.name}>{p.name}</Text>
         <Text style={s.amount}>{price(p)}</Text>
-        <Text style={s.info}>{p.seller.location}{scope.kind==='near'?' · '+distance(scope.center,p.seller.coordinates).toLocaleString('bg',{maximumFractionDigits:1})+' км':''}</Text>
         {p.wholesale&&<Text style={s.link}>От {quantity(p,p.minimum)}</Text>}
-        {!p.available&&<Text style={s.info}>Изчерпано</Text>}
+        {!p.available&&<Text style={s.info}>Изчерпано</Text>}</View>
       </Pressable>
+      {seller&&<Pressable accessibilityRole="button" accessibilityLabel={'Профил на '+p.seller.name} style={s.sellerLink} onPress={()=>seller(p.seller)}><Text style={s.sellerName}>{p.seller.name}</Text></Pressable>}
+      <Text style={[s.info,s.tileLocation]}>{p.seller.location}{scope.kind==='near'?' · '+distance(scope.center,p.seller.coordinates).toLocaleString('bg',{maximumFractionDigits:1})+' км':''}</Text>
       <View style={{position:'absolute',right:5,top:5}}><Favorite item={p} {...actions}/></View>
     </View>}/>;
 }
@@ -132,6 +140,12 @@ export function ProductDetails({item:p,close,seller,...actions}:Actions & {item:
   </Modal>;
 }
 const s=StyleSheet.create({
+  tile:{flex:1,maxWidth:'50%',marginBottom:12,backgroundColor:'#FFFEFA',borderWidth:1,borderColor:c.border,borderRadius:10,overflow:'hidden'},
+  cardPhoto:{width:'100%',aspectRatio:1.5,backgroundColor:'#EFF0E8'},
+  cardCopy:{paddingHorizontal:10,paddingTop:6,gap:3},
+  sellerLink:{minHeight:48,justifyContent:'center',paddingHorizontal:10},
+  sellerName:{fontSize:14,lineHeight:19,color:c.green,fontFamily:font.bold,textDecorationLine:'underline'},
+  tileLocation:{paddingHorizontal:10,paddingBottom:10,fontSize:13,lineHeight:18},
   add:{minHeight:52,borderRadius:8,backgroundColor:c.orange,alignItems:'center',justifyContent:'center'},
   addText:{fontFamily:font.bold,fontSize:16,color:c.ink},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,minHeight:48},
@@ -139,7 +153,7 @@ const s=StyleSheet.create({
   picture:{width:'100%',height:'100%'},
   photo:{width:'100%',overflow:'hidden',aspectRatio:1,borderRadius:8,backgroundColor:c.white,marginBottom:4},
   info:{fontFamily:font.regular,fontSize:15,color:c.muted},
-  name:{fontFamily:font.bold,fontSize:17,color:c.ink},
+  name:{fontFamily:font.title,fontSize:18,color:c.ink},
   link:{fontFamily:font.bold,fontSize:16,color:c.green},
   amount:{fontFamily:font.title,fontSize:19,color:c.ink},
   icon:{width:48,height:48,borderRadius:24,backgroundColor:c.white,alignItems:'center',justifyContent:'center'},

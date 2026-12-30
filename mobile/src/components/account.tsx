@@ -6,6 +6,7 @@ import { Pressable } from './touch';
 import { UserRound, X } from './icons';
 import { authMessage, EMAIL_CODES, formProblem, MIN_PASSWORD, type AuthForm, type AuthMode } from '../lib/auth';
 import { supabase } from '../lib/supabase';
+import { sessionPersistenceAvailable } from '../lib/session-storage';
 import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
 
@@ -37,6 +38,7 @@ export function AccountPanel() {
       <View style={{ flex: 1 }}>
         <Text style={s.name}>Влез в профила си</Text>
         <Text style={s.muted}>За любими, заявки и продажба на продукция.</Text>
+        {!sessionPersistenceAvailable&&<Text style={s.muted}>В тази версия входът се запазва само докато приложението е отворено.</Text>}
       </View>
     </View>
     <Pressable accessibilityRole="button" style={s.primary} onPress={() => setOpen(true)}>
@@ -52,6 +54,7 @@ export function AccountPanel() {
       <View style={{ flex: 1 }}>
         <Text style={s.name} numberOfLines={1}>{name}</Text>
         <Text style={s.muted} numberOfLines={1}>{user.email}</Text>
+        {!sessionPersistenceAvailable&&<Text style={s.muted}>В тази версия входът се запазва само докато приложението е отворено.</Text>}
       </View>
     </View>
     <Pressable accessibilityRole="button" style={s.row} disabled={busy} onPress={signOut}>

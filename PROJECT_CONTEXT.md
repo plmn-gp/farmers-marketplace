@@ -93,3 +93,10 @@ These are the only routine triggers. Skip context maintenance on ordinary edits,
 - Emulator acceptance remains incomplete. Android repeatedly displayed a System UI unresponsive dialog, preventing reliable screen and gesture checks. Physical Android and iOS checks and signed-in seller/photo-upload testing remain outstanding.
 - Local Windows native builds required shorter CMake staging paths and a temporary drive mapping to avoid Ninja path-length failures. Generated native directories, local build adjustments and emulator screenshots are excluded from this publication. No dependency or backend schema changes are included.
 - Next steps are to stabilize the emulator and complete discovery/navigation/accessibility checks, improve manual settlement search, and design producer confirmation, editorial approval and public contact permissions before a public directory release.
+
+## Latest mobile discovery refinement
+
+- Unified farm and product browsing with shared search, filters and separate favourites. Farm rows follow the approved compact reference with landscape previews and strong green dividers. Product cards retain their design.
+- Compact maps support pan and zoom, preserve the camera across views and expansion, and use deduplicated province boundaries. The shared green landscape style loads OpenFreeMap tiles with attribution and falls back to bundled geography when unavailable.
+- Kept the optional SQLite guard for older development clients. Such clients keep authentication in memory until rebuilt. No Supabase migrations or credentials changed.
+- Mobile lint, TypeScript, 43 unit tests and browser discovery/map checks passed. Android JavaScript bundle compiled. Physical device gestures and live backend flows still need verification. Next, check on Android/iOS development builds and confirm map behaviour with real data. Local review screenshots are excluded from this push.
