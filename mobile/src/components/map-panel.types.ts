@@ -1,6 +1,9 @@
 import type { Farmer } from '../data/farmers';
-import type { Bounds, Scope } from '../lib/discovery';
+import type { Bounds, Point, Scope } from '../lib/discovery';
+export type MapCamera = {center:Point;zoom:number;overview:number;moved:boolean};
 export type MapPanelProps = {
+  getCamera?:()=>MapCamera|undefined;
+  onCameraChange?:(camera:MapCamera)=>void;
   compact: boolean;
   scope: Scope;
   farmers: Farmer[];

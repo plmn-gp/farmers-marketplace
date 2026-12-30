@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { provinceAt, sheetStep } from '../src/lib/interaction.ts';
+import { provinceAt, sheetStep, boundaryLines } from '../src/lib/interaction.ts';
 import { anchors } from '../src/data/anchors.ts';
 import { farmers } from '../src/data/farmers.ts';
 import { filterFarmers } from '../src/lib/search.ts';
@@ -99,4 +99,29 @@ test('farms in the same settlement are listed together instead of zooming foreve
   assert.equal(samePlace([{coordinates:[25.66652,43.09815]},{coordinates:[25.6172,43.0757]}]),false);
   const [x1,y1,x2,y2]=placeBounds([25.66652,43.09815]);
   assert.ok(x1<25.66652&&25.66652<x2&&y1<43.09815&&43.09815<y2);
+});
+
+test('province borders draw each shared edge once and retain all 28 selection IDs',()=>{
+  const data={type:'FeatureCollection',features};
+  const expected=new Map();
+  const key=points=>points.map(p=>p.join(',')).sort().join('|');
+  for(const f of features)for(const ring of f.geometry.coordinates)for(let i=1;i<ring.length;i++){
+    const edge=key([ring[i-1],ring[i]]);
+    if(!expected.has(edge))expected.set(edge,new Set());
+    expected.get(edge).add(f.properties.code);
+  }
+  const lines=boundaryLines(data),drawn=new Set(),codes=new Set();
+  for(const f of lines.features){
+    for(const code of f.properties.codes)codes.add(code);
+    for(const edge of f.geometry.coordinates){
+      const id=key(edge);
+      assert.ok(!drawn.has(id),'shared borders must not be stroked twice');
+      drawn.add(id);
+      assert.deepEqual(new Set(f.properties.codes),expected.get(id));
+    }
+  }
+  assert.equal(drawn.size,expected.size);
+  assert.equal(codes.size,28);
+  assert.ok(lines.features.some(f=>f.properties.codes.includes('BG-22')&&f.properties.codes.includes('BG-23')),'Sofia city and province stay distinct');
+  assert.deepEqual(boundaryLines({type:'FeatureCollection',features:features.map(f=>({...f,geometry:{type:'MultiPolygon',coordinates:[f.geometry.coordinates]}}))}),lines);
 });

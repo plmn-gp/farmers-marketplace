@@ -79,11 +79,18 @@ This previews the Expo app using MapLibre GL JS. Native and web previews share p
 
 - 28 selectable Bulgarian provinces with locally bundled geographical boundaries.
 - Click a province or choose it from the selector to filter listings; tap it again to clear.
+- One Разгледай screen shares search, location and filters between Ферми and Продукти. The compact map supports pan, pinch and zoom buttons; only its expand button opens the full map. Scroll the farm/product results outside the map. Camera position and zoom stay in place when switching views, selecting a farm or expanding/collapsing the map.
+- Farm rows follow the approved compact reference: bold names, location underneath, landscape product previews beside prices, green catalogue links and thin inset forest green dividers. Product cards link to the farm catalogue, with return navigation to the previous screen.
+- Любими keeps separate session lists for farms and products. Заявки and seller tools keep their existing behavior.
 - Product search, category filters and matching map markers.
 - Open product details and farmer profiles from the catalogue and map.
 - Clear filters, show all of Bulgaria, empty-result states.
 
-The initial map is a boundary-only local style, not a road/navigation basemap. No external API key, account or paid map service is needed. If desired, copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_MAP_STYLE_URL` to a licensed and compatible map style URL. Public Expo environment variables are visible to clients; never use server credentials there. Configure attribution and production billing before launch.
+The default map uses our green landscape style with real forests, roads, rivers and Bulgarian town labels. Vector tiles and fonts load from [OpenFreeMap](https://openfreemap.org/quick_start/), with data from OpenStreetMap and OpenMapTiles. No account or API key is required. Internet access is needed for this detail. MapLibre keeps the source attribution control available. Province borders use one bundled dataset with shared edges drawn once; the online style does not add a competing boundary layer. If initial map resources fail or do not load within 15 seconds, the app uses the bundled, simplified Natural Earth/geoBoundaries map and labels it „Опростена карта“. Province selection, farm markers and the accessible results list still work. No offline tile downloads are implemented. An optional `EXPO_PUBLIC_MAP_STYLE_URL` still overrides the default style. Public Expo environment variables are visible to clients; never put privileged credentials there.
+
+## Discovery browser check
+
+With the Expo web server running on port 8082 and root development dependencies installed, run `node mobile/scripts/test-discovery-browser.mjs` from the repository root. This checks shared search, favourites, farm/product navigation, expanded-map switching, scroll restoration and narrow/wide layouts using bundled fixtures. Screenshots are written under `.scratch/explore-review/`. Set `EXPO_TEST_URL` for another server. Run `node mobile/scripts/test-map-browser.mjs` to check compact-map drag, wheel/pinch zoom, real vector tiles, Cyrillic labels, selected markers and the bundled fallback when the map provider is unavailable. This second check needs internet access. Physical Android and iOS checks remain separate.
 
 ## Data and APIs
 

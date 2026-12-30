@@ -1,2 +1,2 @@
-// The web build uses the browser's own localStorage, so nothing to install here.
-export {};
+// The web build uses the browser's own localStorage.
+export const sessionPersistenceAvailable = typeof globalThis.localStorage !== 'undefined';
