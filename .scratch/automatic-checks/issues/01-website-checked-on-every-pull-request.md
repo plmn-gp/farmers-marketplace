@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** claimed
+**Status:** resolved
 
 - [x] The Node version is recorded once and GitHub reads it
 - [x] The root `check` command includes the website tests and the production build
@@ -15,3 +15,5 @@
 ## Comments
 
 30 December 2026: built and checked in a clean clone with Node 24, including the breaks on purpose. Resolve after the first green run on GitHub.
+
+30 December 2026: first GitHub run on pull request 10 is green for all three jobs (Website 37 s, Mobile app 36 s, Database 22 s).
