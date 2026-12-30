@@ -63,3 +63,17 @@ export function base64Bytes(base64: string): Uint8Array {
   }
   return bytes.subarray(0, at);
 }
+
+// The market is built on photos, so a new listing needs one. Older listings without a photo can still be edited.
+export const photoProblem = (photos: number, isNew: boolean): string | null =>
+  (isNew && photos === 0 ? 'Добави поне една снимка на продукта.' : null);
+
+// Buyers see a listing for 30 days after it was last confirmed.
+export const VISIBLE_DAYS = 30;
+export const daysSince = (iso: string, now: number) => Math.max(0, Math.floor((now - Date.parse(iso)) / 86400000));
+export function listingsText(rows: { availability: string; confirmed_at: string }[], now: number): string {
+  if (!rows.length) return 'Още нямаш обяви';
+  const stale = rows.filter((r) => daysSince(r.confirmed_at, now) >= VISIBLE_DAYS).length;
+  const active = rows.filter((r) => daysSince(r.confirmed_at, now) < VISIBLE_DAYS && r.availability !== 'paused').length;
+  return `${active} ${active === 1 ? 'активна' : 'активни'}${stale ? `, ${stale} за потвърждаване` : ''}`;
+}

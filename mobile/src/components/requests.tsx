@@ -4,11 +4,11 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-nativ
 import { router } from 'expo-router';
 import { money } from '../lib/catalogue';
 import { fulfilmentNames, messageTime, requestTotal, statusNames, type RequestStatus, type Role } from '../lib/requests';
+import { useMyFarms } from '../lib/use-farms';
 import { useRequests } from '../lib/use-requests';
 import { useSession } from '../lib/use-session';
 import { color as c, font, text } from '../theme';
 import { SignIn } from './account';
-import { useMyFarms } from './seller';
 import { Pressable } from './touch';
 import { Empty } from './ui';
 
