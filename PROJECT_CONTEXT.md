@@ -16,6 +16,12 @@ This naming clarification explicitly updates this handoff at the owner's request
 
 ## Where to start
 
+Admin control panel foundation is implemented under `src/app/admin/` and `src/admin/`. It includes Bulgarian desktop/mobile navigation, Supabase SSR login/logout with verified active staff membership, role checks, a dashboard and read-only dataset/source/theme catalogues. Later editing and AI agent sections are labelled as planned. The owner's standing preference is to use Ponytail for code changes, recorded in AGENTS.md.
+
+Supabase integration is deliberately pending. The connected account currently exposes no projects, and the owner may join a coworker's existing project. No project, production staff account or database migration was created/applied. Confirm the intended project before using `admin-supabase/migrations/001_admin_foundation.sql`; setup instructions are in `docs/admin/SETUP.md` and the decision in `docs/adr/001-atlas-admin.md`. Missing configuration shows a setup screen and does not grant admin access. No credentials are committed. The marketplace backend is unchanged by this admin work.
+
+Local verification includes 29 unit tests, website lint/typecheck, a production build and production-browser checks using an isolated mock identity provider. Browser checks cover denied access, invalid login/retry, active role checks, revoked membership, mobile navigation, catalogue filtering and logout. These do not replace real Supabase persistence/RLS tests. The release identity endpoint and deployment-outcome unit checks are foundations only; repository/deployment publishing is not connected. Tickets 01 and 02 remain open for live verification. Continue from `.scratch/atlas-admin/spec.md`; AI agent access remains the final planned phase.
+
 Hosting fix: the root page redirects to `/agri-data` so the Vercel domain opens the statistical atlas. Production build and TypeScript checks passed. The existing Vercel project is `code-to-grow1/agri-data`, connected to this repository's `main` branch, with repository root `.`, `npm ci` and `npm run build`. Production domain is https://agri-data-seven.vercel.app. Verify the live redirect after deployment.
 
 Build fix on `feature/requests-chat`: the root `tsconfig.json` excludes `supabase/functions`, because Next.js type-checked the Deno address check and the Vercel build failed. Production build, web lint and all 26 root tests pass with it.
