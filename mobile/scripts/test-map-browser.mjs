@@ -16,6 +16,16 @@ try {
   await page.locator('button[title]').first().waitFor({state:'attached'});
   await expect(page.getByRole('button',{name:'Свий картата',exact:true})).toHaveCount(0);
   await expect(page.locator('[data-map-mode]')).toHaveAttribute('data-map-mode','landscape');
+  await expect(page.locator('[data-map-ready]')).toHaveAttribute('data-map-ready','true',{timeout:20000});
+  const overview=await page.locator('.maplibregl-canvas').boundingBox();
+  assert.ok(overview.height>=250,'the initial map has room to browse');
+  const markers=await page.locator('button[title]').evaluateAll(nodes=>nodes.map(node=>({rect:node.getBoundingClientRect().toJSON(),count:parseInt(node.textContent)||1})));
+  assert.equal(markers.reduce((sum,pin)=>sum+pin.count,0),31,'overview retains all eligible farms');
+  for(let i=0;i<markers.length;i++)for(let j=0;j<i;j++){
+    const a=markers[i].rect,b=markers[j].rect;
+    assert.ok(Math.abs(a.x-b.x)>=48||Math.abs(a.y-b.y)>=48,'overview touch targets must not overlap');
+  }
+
   await page.getByRole('button',{name:'Цяла България',exact:true}).click();
   await page.getByText('В радиус',{exact:true}).click();
   await page.getByText('10 км',{exact:true}).click();
@@ -50,10 +60,23 @@ try {
   for(const gap of [20,30,40])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touches(gap)});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await expect.poll(separation).toBeGreaterThan(beforePinch*1.2);
+  await expect(page.locator('[data-map-ready]')).toHaveAttribute('data-map-ready','true',{timeout:20000});
+  const mapZoom=async()=>Number(await page.locator('[data-map-mode]').getAttribute('data-map-zoom'));
+  const pinchedIn=await mapZoom();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touches(40)});
+  for(const gap of [30,20,15])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touches(gap)});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect.poll(mapZoom).toBeLessThan(pinchedIn-0.1);
   await cdp.detach();
   await expect(page.getByRole('button',{name:'Свий картата',exact:true})).toHaveCount(0);
   // Panning does not silently change the current location filter or farm count.
   await expect(page.getByText('2 ферми · 5 продукта',{exact:true})).toBeVisible();
+  // Finishing a pinch must return scrolling to the results list.
+  await page.mouse.move(40,650);
+  await page.mouse.wheel(0,180);
+  await expect.poll(()=>page.getByTestId('farm-results').evaluate(node=>node.scrollTop)).toBeGreaterThan(100);
+  await page.getByTestId('farm-results').evaluate(node=>node.scrollTop=0);
+  await expect.poll(()=>page.getByTestId('farm-results').evaluate(node=>node.scrollTop)).toBe(0);
   await page.screenshot({path:output+'/compact-map-gestures.png'});
   // Reset the local scope for the visual reference screenshots.
   await page.getByRole('button',{name:'Велико Търново · 10 км',exact:true}).click();
@@ -87,6 +110,10 @@ try {
   await expect(page.locator('[data-map-ready]')).toHaveAttribute('data-map-ready','true',{timeout:20000});
   await expect.poll(separation).toBeCloseTo(distanceBeforeSwitch,0);
   await page.screenshot({path:output+'/reference-selected-farm.png'});
+  await page.getByText('Резултати · Велико Търново · 10 км',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Търси в тази зона',exact:true}).click();
+  await page.getByText('Резултати · Зона около Велико Търново',{exact:true}).waitFor();
+  await page.screenshot({path:output+'/map-visible-area.png'});
   assert.deepEqual(errors,[]);
   await page.close();
   // An unavailable online source must leave the bundled map and browsing usable.

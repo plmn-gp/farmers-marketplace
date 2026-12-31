@@ -11,12 +11,19 @@ import { useSession } from '../lib/use-session';
 import { color as c, font } from '../theme';
 
 export function AccountPanel() {
-  const { session, ready, available } = useSession();
+  const { session, ready, available, error: sessionError, retry } = useSession();
   const [open, setOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (!available || !ready) return null;
+  if (!available) return <View style={s.list}>
+    <Text style={s.name}>Разглеждаш като гост</Text>
+    <Text style={s.body}>Можеш да разглеждаш ферми и продукти и да запазваш любими за тази сесия.</Text>
+    <Text style={s.muted}>Входът и регистрацията ще бъдат достъпни, когато услугата за профили е свързана.</Text>
+  </View>;
+  if (!ready) return <View style={s.panel}><ActivityIndicator color={c.green}/><Text style={s.body}>Зареждане на профила…</Text></View>;
+  if (sessionError) return <View style={s.list}><Text accessibilityRole="alert" style={s.error}>Не успяхме да заредим профила. Провери връзката и опитай отново.</Text>
+    <Pressable accessibilityRole="button" style={s.primary} onPress={retry}><Text style={s.primaryText}>Опитай отново</Text></Pressable></View>;
   const user = session?.user;
 
   async function signOut() {

@@ -53,10 +53,10 @@ export const landscapeStyle = {
 
 // The selection overlay must leave roads, rivers and land cover visible.
 export function regionFill(code: string) {
-  return { 'fill-color': '#659653', 'fill-opacity': ['case', ['==', ['get', 'code'], code], 0.12, 0], 'fill-antialias': false } satisfies NonNullable<FillLayerSpecification['paint']>;
+  return { 'fill-color': '#659653', 'fill-opacity': ['case', ['==', ['get', 'code'], code], 0.18, 0], 'fill-antialias': false } satisfies NonNullable<FillLayerSpecification['paint']>;
 }
 export function regionBorder(code: string) {
-  return { 'line-color': ['case', ['in', code, ['get', 'codes']], '#38683D', '#84A47C'],
-    'line-width': ['case', ['in', code, ['get', 'codes']], 1.8, 0.6],
+  return { 'line-color': ['case', ['in', code, ['get', 'codes']], '#1D5735', '#84A47C'],
+    'line-width': ['case', ['in', code, ['get', 'codes']], 2.4, 0.6],
     'line-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.6, 10, 0.3] } satisfies NonNullable<LineLayerSpecification['paint']>;
 }

@@ -80,7 +80,7 @@ This previews the Expo app using MapLibre GL JS. Native and web previews share p
 - 28 selectable Bulgarian provinces with locally bundled geographical boundaries.
 - Click a province or choose it from the selector to filter listings; tap it again to clear.
 - One Разгледай screen shares search, location and filters between Ферми and Продукти. The compact map supports pan, pinch and zoom buttons; only its expand button opens the full map. Scroll the farm/product results outside the map. Camera position and zoom stay in place when switching views, selecting a farm or expanding/collapsing the map.
-- Farm rows follow the approved compact reference: bold names, location underneath, landscape product previews beside prices, green catalogue links and thin inset forest green dividers. Product cards link to the farm catalogue, with return navigation to the previous screen.
+- Farms use separate warm white cards with green borders, bold names, landscape product previews and catalogue links. The compact map occupies roughly one-third of the screen and uses separated farm clusters at both map sizes. Profile shows guest guidance without a configured backend, loading feedback and a retry action when session loading fails. Product cards link to the farm catalogue, with return navigation to the previous screen.
 - Любими keeps separate session lists for farms and products. Заявки and seller tools keep their existing behavior.
 - Product search, category filters and matching map markers.
 - Open product details and farmer profiles from the catalogue and map.
@@ -105,3 +105,7 @@ The [Farmers Marketplace roadmap](ROADMAP.md) covers producer confirmation, edit
 ## Git collaboration
 
 Use [the project handoff](../PROJECT_CONTEXT.md) when pulling or pushing. Start a feature branch from the latest `main`. Check `git status` and coordinate changes with your teammate before creating follow-up branches. Run all mobile commands from `mobile/`; do not commit generated native directories, build outputs, credentials or nested Git metadata.
+
+Compact map gestures take priority over list scrolling until all fingers lift. Android uses a TextureView so map controls composite correctly. Clusters update at half-zoom steps during gestures. The scope label always identifies the current results; after panning, the bordered viewport and search hint identify the prospective search area. Farm catalogue actions use a deep green footer.
+
+With public Supabase settings in the ignored `mobile/.env.local`, open Профил → Вход или регистрация. Use Нямаш профил? Създай нов to register, then confirm the email before signing in. Confirmation delivery depends on the project email configuration. The backend-free preview retains its guest state.

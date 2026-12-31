@@ -16,6 +16,19 @@ try {
   const products = page.getByRole('tab', { name: 'Продукти', exact: true });
   const search = page.getByRole('textbox', { name: 'Търсене', exact: true });
   const nav = name => page.getByRole('tab', { name, exact: true });
+  // Profile must remain usable in the backend-free fixture preview.
+  await nav('Профил').click();
+  await page.getByText('Разглеждаш като гост',{exact:true}).or(page.getByRole('button',{name:'Вход или регистрация',exact:true})).waitFor();
+  await page.screenshot({path:output+'/profile-guest.png'});
+  const login=page.getByRole('button',{name:'Вход или регистрация',exact:true});
+  if(await login.isVisible()){
+    await login.click();
+    await page.getByText('Нямаш профил? Създай нов',{exact:true}).click();
+    await page.getByText('Нов профил',{exact:true}).waitFor();
+    await page.screenshot({path:output+'/signup-connected.png'});
+    await page.getByRole('button',{name:'Затвори',exact:true}).last().click();
+  }
+  await nav('Разгледай').click();
   // One search controls farms, products and region counts.
   await search.fill('домати');
   await page.getByText('3 ферми · 3 продукта', { exact: true }).waitFor();
