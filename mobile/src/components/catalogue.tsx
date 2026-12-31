@@ -51,13 +51,13 @@ function Favorite({item,saved,toggle}:Actions & {item:Listing}){
 }
 const labels={default:'По съответствие',nearest:'Най-близки',newest:'Най-нови',price:'Цена по мерна единица'};
 type Props=Actions & {items:Listing[];scope:Scope;open:(item:Listing)=>void;reset:()=>void;
-  sort:Sort;select:(key:Sort)=>void;favorites?:boolean;examples:boolean;header?:ReactNode;seller?:(farmer:Listing['seller'])=>void;getScrollOffset?:()=>number;onScrollOffset?:(offset:number)=>void};
+  sort:Sort;select:(key:Sort)=>void;favorites?:boolean;examples:boolean;header?:ReactNode;scrollEnabled?:boolean;seller?:(farmer:Listing['seller'])=>void;getScrollOffset?:()=>number;onScrollOffset?:(offset:number)=>void};
 
-export function Catalogue({items,scope,open,reset,sort,select,favorites,examples,header,seller,getScrollOffset=()=>0,onScrollOffset,...actions}:Props){
+export function Catalogue({items,scope,open,reset,sort,select,favorites,examples,header,seller,scrollEnabled=true,getScrollOffset=()=>0,onScrollOffset,...actions}:Props){
   const [menu,setMenu]=useState(false);
   const list=useRef<FlatList<Listing>>(null);
   const restored=useRef(false);
-  return <FlatList testID="product-results" ref={list} style={{flex:1}} data={items} numColumns={2} keyExtractor={p=>p.id}
+  return <FlatList scrollEnabled={scrollEnabled} testID="product-results" ref={list} style={{flex:1}} data={items} numColumns={2} keyExtractor={p=>p.id}
     keyboardShouldPersistTaps="handled" columnWrapperStyle={{gap:12,paddingHorizontal:16}} contentContainerStyle={{paddingBottom:24}}
     scrollEventThrottle={100} onScroll={e=>{if(restored.current)onScrollOffset?.(e.nativeEvent.contentOffset.y)}}
     onContentSizeChange={()=>{if(!restored.current){const offset=getScrollOffset();if(offset)list.current?.scrollToOffset({offset,animated:false});restored.current=true}}}

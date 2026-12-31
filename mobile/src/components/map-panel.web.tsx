@@ -2,6 +2,7 @@ import { useReducedMotion } from './use-reduced-motion';
 import { provinceAt } from '../lib/interaction';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { createPortal } from 'react-dom';
 import type { Map as GLMap } from 'maplibre-gl';
 import { provinces, provinceBorders } from '../data/regions';
 import { baseStyle, buildPins, cameraBounds, MapControls, mapPadding, offlineStyle, PinFace } from './map-shared';
@@ -27,6 +28,7 @@ export default function MapPanel(p:MapPanelProps) {
   const [initialCamera]=useState(()=>p.getCamera?.());
   const [offline,setOffline]=useState(false);
   const host=useRef<HTMLDivElement>(null);
+  const [markerHost,setMarkerHost]=useState<HTMLElement|null>(null);
   const mapRef=useRef<GLMap|null>(null);
   const latest=useRef(p);
   const [movedScope,setMoved]=useState<MapPanelProps["scope"]|undefined>(initialCamera?.moved?p.scope:undefined);
@@ -49,6 +51,7 @@ export default function MapPanel(p:MapPanelProps) {
         minZoom:3,maxZoom:15,dragRotate:false,pitchWithRotate:false,renderWorldCopies:false,
         attributionControl:{compact:true}});
       mapRef.current=map;
+      setMarkerHost(map.getCanvasContainer());
       host.current.dataset.mapReady='false';
       map.on('dataloading',()=>{if(host.current)host.current.dataset.mapReady='false'});
       map.on('idle',()=>{if(host.current)host.current.dataset.mapReady='true'});
@@ -64,12 +67,17 @@ export default function MapPanel(p:MapPanelProps) {
         });
       }
       function update(){
+        if(host.current)host.current.dataset.mapZoom=String(map.getZoom());
         const overview=map.cameraForBounds(cameraBounds({kind:'country'}),{padding:mapPadding(latest.current.compact)})?.zoom??6;
         setView({zoom:map.getZoom(),overview});
         latest.current.onCameraChange?.({center:map.getCenter().toArray(),zoom:map.getZoom(),overview,moved:manual.current});
         position();
       }
       map.on('move',position);
+      map.on('zoom',()=>{
+        const zoom=Math.floor(map.getZoom()*2)/2;
+        setView(current=>current.zoom===zoom?current:{...current,zoom});
+      });
       map.on('moveend',update);
       map.on('movestart',e=>{if(host.current)host.current.dataset.mapReady='false';if(e.originalEvent){manual.current=true;setMoved(latest.current.scope)}});
       map.on('dragstart',()=>{manual.current=true;setMoved(latest.current.scope)});
@@ -81,6 +89,7 @@ export default function MapPanel(p:MapPanelProps) {
         map.addLayer({id:'border',type:'line',source:'region-borders'});
         highlight(map,latest.current);
         map.on('click',e=>{
+          if((e.originalEvent.target as HTMLElement)?.closest('button'))return;
           const scope=latest.current.scope;
           if(scope.kind==='area'||scope.kind==='near')return;
           const code=provinceAt([e.lngLat.lng,e.lngLat.lat],provinces);
@@ -110,7 +119,7 @@ export default function MapPanel(p:MapPanelProps) {
   const pins=buildPins(p,view.zoom,view.overview,offline);
   return <View style={{flex:1,overflow:'hidden',backgroundColor:color.sage}}>
     <div data-map-mode={offline?'offline':'landscape'} ref={host} style={{position:'absolute',inset:0}} aria-label="Интерактивна карта на България"/>
-    {view.zoom>0&&pins.map(pin=><button type="button" key={pin.id} tabIndex={pin.center?-1:0} aria-hidden={pin.center||undefined} aria-label={pin.label} title={pin.label}
+    {view.zoom>0&&markerHost&&createPortal(pins.map(pin=><button type="button" key={pin.id} tabIndex={pin.center?-1:0} aria-hidden={pin.center||undefined} aria-label={pin.label} title={pin.label}
       ref={el=>{
         const map=mapRef.current;
         if(!el||!map){markers.current.delete(pin.id);return}
@@ -121,7 +130,7 @@ export default function MapPanel(p:MapPanelProps) {
       onClick={pin.cluster?()=>{manual.current=true;mapRef.current?.easeTo({center:pin.point,zoom:view.zoom+1.6,duration:reduced?0:350});setMoved(p.scope)}:pin.press} style={{position:'absolute',top:0,left:0,cursor:'pointer',width:48,height:48,padding:0,display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',border:0,background:'transparent',
         pointerEvents:pin.press?'auto':'none'}}>
       <PinFace pin={pin} zoom={view.zoom}/>
-    </button>)}
+    </button>),markerHost)}
     <MapControls p={p} offline={offline} moved={moved} zoomBy={delta=>{manual.current=true;mapRef.current?.zoomTo(mapRef.current.getZoom()+delta,{duration:reduced?0:300});setMoved(latest.current.scope)}}
       search={()=>{
         const b=mapRef.current?.getBounds();

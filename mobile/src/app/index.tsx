@@ -9,7 +9,8 @@ import { scopeName } from '../components/map-shared';
 import { ResultsSheet, collapsed } from '../components/results-sheet';
 import { Places } from '../components/places';
 import { categories, type Category, type Farmer } from '../data/farmers';
-import { regions } from '../data/regions';
+import { regions, provinces } from '../data/regions';
+import { provinceAt } from '../lib/interaction';
 import { Catalogue, ProductDetails, listingImage } from '../components/catalogue';
 import { sorted, price, type Listing, type Sort } from '../lib/catalogue';
 import { useMarket } from '../lib/use-market';
@@ -42,6 +43,7 @@ export default function HomeScreen(){
   const restoredList=useRef('');
   const attachFarmList=useCallback((node:FlatList<Farmer>|null)=>{farmList.current=node;if(!node)restoredList.current=''},[]);
   const [expanded,setExpanded]=useState(false);
+  const [mapTouching,setMapTouching]=useState(false);
   const [filterOpen,setFilterOpen]=useState(false);
   const [query,setQuery]=useState('');
   const [category,setCategory]=useState<Category>('Всички');
@@ -89,7 +91,7 @@ export default function HomeScreen(){
     onCollapse:()=>{setExpanded(false);setStep(0)},
     onNearby:()=>setPlaces('nearby'),
     onPlaces:()=>setPlaces('regions'),
-    onSearch:bounds=>choose({kind:'area',bounds}),
+    onSearch:bounds=>{const code=provinceAt([(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2],provinces);choose({kind:'area',bounds,name:code?'Зона около '+regionNames[code]:'Избрана зона на картата'})},
     onReset:()=>choose({kind:'country'}),
   }),[choose,setPreview,setStep,setExpanded,setPlaces]);
   function navigate(page:typeof tabs[number]){
@@ -169,7 +171,7 @@ export default function HomeScreen(){
       <Heart size={21} color={checked?c.green:c.muted} fill={checked?c.green:'transparent'}/>
     </Pressable>;
   }
-  const mapHeight=Math.min(210,Math.max(140,Math.round(height*(fontScale>1.2?0.15:0.19))));
+  const mapHeight=Math.min(360,Math.max(230,Math.round(height*(fontScale>1.2?0.27:0.34))));
   const map=<MapPanel compact={!expanded} scope={scope} farmers={results} counts={counts}
     selectedId={active?.id} getCamera={readCamera} onCameraChange={rememberCamera} {...mapActions}/>;
   const viewSwitch=<View style={s.viewSwitch}>
@@ -178,11 +180,14 @@ export default function HomeScreen(){
       style={[s.segment,showProducts===!!i&&s.current]}><Text style={[s.viewLabel,showProducts===!!i&&s.viewLabelOn]}>{name}</Text></Pressable>)}
   </View>;
   const resultHeader=<>
-    {browse&&!expanded&&<View style={[s.mapFrame,{height:mapHeight}]}>
+    {browse&&!expanded&&<View style={[s.mapFrame,{height:mapHeight}]}
+      onTouchStart={()=>setMapTouching(true)} onTouchEnd={e=>{if(!e.nativeEvent.touches.length)setMapTouching(false)}} onTouchCancel={()=>setMapTouching(false)}>
       {map}
       <Pressable accessibilityRole="button" accessibilityLabel="Разгъни картата" style={s.expand}
-        onPress={()=>{setStep(0);setExpanded(true)}}>
-        <Text style={s.expandGlyph}>⤢</Text>
+        onPress={()=>{setMapTouching(false);setStep(0);setExpanded(true)}}>
+        <View pointerEvents="none" style={{width:20,height:20}}>
+          {[{top:0,left:0,borderTopWidth:2,borderLeftWidth:2},{top:0,right:0,borderTopWidth:2,borderRightWidth:2},{bottom:0,left:0,borderBottomWidth:2,borderLeftWidth:2},{bottom:0,right:0,borderBottomWidth:2,borderRightWidth:2}].map((corner,i)=><View key={i} style={[{position:'absolute',width:7,height:7,borderColor:c.green},corner]}/>)}
+        </View>
       </Pressable>
     </View>}
     {browse&&<View style={s.section}>
@@ -195,7 +200,7 @@ export default function HomeScreen(){
       <Pressable style={s.icon} accessibilityRole="button" accessibilityLabel="Покажи всички ферми" onPress={()=>setPreview(undefined)}><X size={20} color={c.green}/></Pressable>
     </View>}
   </>;
-  const list=<FlatList testID="farm-results" ref={attachFarmList} key={listKey} ListHeaderComponent={resultHeader}
+  const list=<FlatList scrollEnabled={!mapTouching} testID="farm-results" ref={attachFarmList} key={listKey} ListHeaderComponent={resultHeader}
     data={favorites?market.farmers.filter(f=>saved.includes(f.id)):rows}
     style={{flex:1,minHeight:0}} keyExtractor={f=>f.id} keyboardShouldPersistTaps="handled"
     contentContainerStyle={{paddingBottom:20}} scrollEventThrottle={100}
@@ -231,13 +236,13 @@ export default function HomeScreen(){
           </Pressable>)}
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={'Всички продукти от '+f.name} style={s.farmAction} onPress={()=>setProfile(f)}>
-          <Text style={s.link}>Всички продукти →</Text>
+          <Text style={[s.link,{color:c.white}]}>Всички продукти →</Text>
         </Pressable>
-        <View style={s.farmDivider}/>
+
       </View>;
     }}/>;
   const catalogue=<Catalogue key={listKey} {...actions} examples={false} favorites={favorites} items={gridItems}
-    header={resultHeader} getScrollOffset={getScrollOffset} onScrollOffset={rememberOffset}
+    header={resultHeader} scrollEnabled={!mapTouching} getScrollOffset={getScrollOffset} onScrollOffset={rememberOffset}
     sort={effectiveSort} scope={scope} open={setProduct} seller={setProfile} reset={clear}
     select={key=>{if(key==='nearest'&&scope.kind!=='near')setPlaces('nearby');setSort(key)}}/>;
   const content=showProducts?catalogue:list;
@@ -323,7 +328,6 @@ const s=StyleSheet.create({
   workspace:{flex:1,overflow:'hidden'},
   mapFrame:{marginBottom:0,overflow:'hidden',backgroundColor:c.sage},
   expand:{position:'absolute',top:10,right:12,width:48,height:48,alignItems:'center',justifyContent:'center',backgroundColor:c.white,borderRadius:8},
-  expandGlyph:{fontSize:26,lineHeight:30,color:c.green},
   viewSwitch:{flexDirection:'row',paddingHorizontal:18,backgroundColor:c.cream,borderBottomWidth:1,borderColor:c.border},
   viewLabel:{fontFamily:font.medium,fontSize:18,color:c.muted},
   viewLabelOn:{fontFamily:font.title,color:c.green},
@@ -332,8 +336,7 @@ const s=StyleSheet.create({
   farmName:{fontFamily:font.title,fontSize:20,lineHeight:25,color:c.ink},
   farmLocation:{fontSize:14,lineHeight:20},
   farmHeart:{justifyContent:'flex-start',paddingTop:3},
-  farmAction:{minHeight:48,justifyContent:'center',alignItems:'flex-start'},
-  farmDivider:{height:1,backgroundColor:c.green},
+  farmAction:{minHeight:48,justifyContent:'center',alignItems:'flex-start',backgroundColor:c.green,marginHorizontal:-14,paddingHorizontal:14,marginTop:8,borderBottomLeftRadius:11,borderBottomRightRadius:11},
   previews:{flexDirection:'row',gap:12,marginTop:8},
   preview:{flex:1,flexDirection:'row',alignItems:'center',gap:8,minHeight:60},
   thumbnail:{width:84,height:58,borderRadius:6,backgroundColor:c.white},
@@ -364,7 +367,7 @@ const s=StyleSheet.create({
   input:{flex:1,fontSize:16,fontFamily:font.regular,color:c.ink,minHeight:46,paddingRight:6},
   icon:{width:48,height:48,justifyContent:'center',alignItems:'center'},
   selected:{backgroundColor:c.sage,borderColor:'#9FB69A'},
-  seller:{backgroundColor:'#FFFEFA',paddingHorizontal:16,paddingTop:10,paddingBottom:0},
+  seller:{backgroundColor:'#FFFEFA',marginHorizontal:12,marginTop:12,paddingHorizontal:14,paddingTop:12,paddingBottom:0,borderRadius:12,borderWidth:1,borderColor:'#9CAE99'},
   highlight:{backgroundColor:'white',borderLeftColor:c.orange,borderLeftWidth:4},
   copy:{flex:1,gap:3},
   name:{fontFamily:font.title,fontSize:19,color:c.ink},

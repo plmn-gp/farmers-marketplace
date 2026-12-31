@@ -100,3 +100,11 @@ These are the only routine triggers. Skip context maintenance on ordinary edits,
 - Compact maps support pan and zoom, preserve the camera across views and expansion, and use deduplicated province boundaries. The shared green landscape style loads OpenFreeMap tiles with attribution and falls back to bundled geography when unavailable.
 - Kept the optional SQLite guard for older development clients. Such clients keep authentication in memory until rebuilt. No Supabase migrations or credentials changed.
 - Mobile lint, TypeScript, 43 unit tests and browser discovery/map checks passed. Android JavaScript bundle compiled. Physical device gestures and live backend flows still need verification. Next, check on Android/iOS development builds and confirm map behaviour with real data. Local review screenshots are excluded from this push.
+
+## Mobile map and Profile follow-up
+
+- The compact map is larger and keeps pinch/pan gestures separate from list scrolling. Both map sizes use separated clusters, updated during zoom. Android uses TextureView for overlay composition. The expand control uses centered corner strokes.
+- The current results area stays labelled. After movement, the visible viewport is bordered and the search hint explains its scope. Applied viewport searches are named using the province at their centre. Province selection has a stronger outline and translucent fill.
+- Farms now have separate warm white cards with deep green catalogue footers. Profile has guest, loading, failure and retry states. Session retrieval handles rejection and a 12-second timeout.
+- The existing marketplace project became accessible through the connector. This machine's ignored mobile/.env.local now uses its public client settings. Login and registration forms were verified against that connection. Each teammate must supply their own local environment settings. No credentials, screenshots, backend schema or email configuration changes are included.
+- Validation passed mobile lint, TypeScript, all 43 unit tests, discovery/navigation checks and compact-map drag, pinch in/out, scroll handoff, expansion and named-area checks. Physical Android/iOS gestures and actual account confirmation email delivery remain unverified. Next, complete those checks with a real development client and account.

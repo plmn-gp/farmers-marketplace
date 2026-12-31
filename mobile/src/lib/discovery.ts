@@ -6,7 +6,7 @@ export type Scope =
   | { kind: 'country' }
   | { kind: 'region'; code: string }
   | { kind: 'near'; center: Point; name: string; radius: number }
-  | { kind: 'area'; bounds: Bounds };
+  | { kind: 'area'; bounds: Bounds; name?:string };
 
 export function distance([lon,lat]: Point, [x,y]: Point) {
   const rad = Math.PI / 180;

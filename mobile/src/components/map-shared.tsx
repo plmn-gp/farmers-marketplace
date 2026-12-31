@@ -4,7 +4,6 @@ import { ArrowLeft, ChevronDown, Crosshair, LocateFixed, Minus, Plus, Search, X 
 import type { FeatureCollection } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
 import { provinceBounds, regions } from '../data/regions';
-import { anchors } from '../data/anchors';
 import context from '../data/balkan-context.json';
 import { color, font } from '../theme';
 import { landscapeStyle } from '../lib/map-style';
@@ -23,7 +22,7 @@ export const offlineStyle = {
   ]
 } satisfies StyleSpecification;
 export const baseStyle=process.env.EXPO_PUBLIC_MAP_STYLE_URL || landscapeStyle;
-export const mapPadding=(compact:boolean)=>compact?{top:12,right:16,bottom:26,left:16}:{top:62,right:22,bottom:42,left:22};
+export const mapPadding=(compact:boolean)=>compact?{top:66,right:22,bottom:32,left:22}:{top:62,right:22,bottom:42,left:22};
 export function cameraBounds(scope:Scope):Bounds {
   if(scope.kind==='area') return scope.bounds;
   if(scope.kind==='near') return radialBounds(scope.center,scope.radius);
@@ -33,7 +32,7 @@ export function scopeName(scope:Scope) {
   switch(scope.kind) {
     case 'region':return regions.find(r=>r.code===scope.code)?.name ?? 'Област';
     case 'near':return scope.name+' · '+scope.radius+' км';
-    case 'area':return 'Избрана зона';
+    case 'area':return scope.name??'Видимата зона на картата';
     default:return 'Цяла България';
   }
 }
@@ -42,17 +41,7 @@ export type Pin = {
   id:string; point:Point; label:string; caption?:string; count?:number;
   selected?:boolean; center?:boolean; cluster?:boolean; press?:()=>void;
 };
-export function buildPins(p:MapPanelProps,zoom:number,overviewZoom:number,offline=false):Pin[] {
-  const scale=512*2**zoom/360;
-  if(!p.compact && p.scope.kind==='country' && zoom<overviewZoom+1.3) {
-    return regions.map(r=>{
-      const count=p.counts[r.code]??0;
-      const name=r.name.replace('Велико Търново','В. Търново').replace('София-град','София');
-      return {id:r.code,point:anchors[r.code],count,label:r.name+', '+sellerCount(count),
-        caption:offline&&(scale>=145 || (scale>=96 && ['BG-01','BG-02','BG-03','BG-04','BG-05','BG-08','BG-15','BG-16','BG-18','BG-21','BG-22','BG-24'].includes(r.code)))?name:undefined,
-        press:()=>p.onSelectRegion(r.code)};
-    });
-  }
+export function buildPins(p:MapPanelProps,zoom:number,_overviewZoom:number,offline=false):Pin[] {
   // Both map sizes are interactive; keep all marker touch targets separated.
   const pins:Pin[]=groupSellers(p.farmers,zoom).map(({center,members})=>{
     const f=members[0], multi=members.length>1, together=multi&&samePlace(members);
@@ -103,7 +92,12 @@ export function MapControls({p,moved,zoomBy,search,offline=false}:ControlsProps)
       <Pressable accessibilityRole="button" accessibilityLabel="Приближи" style={s.control} onPress={()=>zoomBy(1)}><Plus color={color.ink}/></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Отдалечи" style={[s.control,p.compact?s.compactDivider:s.divider]} onPress={()=>zoomBy(-1)}><Minus color={color.ink}/></Pressable>
     </View>
-    {moved&&<Pressable style={s.area} accessibilityRole="button" onPress={search}><Search size={17} color="white"/><Text style={s.areaLabel}>Търси в тази зона</Text></Pressable>}
+    {p.compact&&<View pointerEvents="none" style={[s.scopeTag,{bottom:moved?92:30}]}>
+      <Text style={s.scopeText}>Резултати · {scopeName(p.scope)}</Text>
+      {moved&&<Text style={s.scopeHint}>Търсенето ще обхване видимата карта.</Text>}
+    </View>}
+    {moved&&<View pointerEvents="none" style={[StyleSheet.absoluteFill,{borderWidth:2,borderColor:color.green}]}/>}
+    {moved&&<Pressable accessibilityHint="Търси във видимата част на картата" style={s.area} accessibilityRole="button" onPress={search}><Search size={17} color="white"/><Text style={s.areaLabel}>Търси в тази зона</Text></Pressable>}
     {offline&&<View pointerEvents="none" style={s.credit}>
       <Text accessibilityLiveRegion="polite" style={s.creditText}>Опростена карта</Text>
       <Text style={s.creditText}> · geoBoundaries · Natural Earth</Text>
@@ -111,6 +105,9 @@ export function MapControls({p,moved,zoomBy,search,offline=false}:ControlsProps)
   </>;
 }
 const s=StyleSheet.create({
+  scopeTag:{position:'absolute',left:12,right:12,alignSelf:'flex-start',backgroundColor:color.cream,paddingHorizontal:10,paddingVertical:6,borderRadius:6},
+  scopeText:{fontFamily:font.bold,fontSize:13,color:color.green},
+  scopeHint:{fontFamily:font.regular,fontSize:12,color:color.muted,marginTop:3},
   top:{position:'absolute',top:10,left:12,right:12,flexDirection:'row',justifyContent:'space-between',gap:6},
   buttons:{backgroundColor:color.cream,borderWidth:1,borderColor:'#CCD5C8',borderRadius:12,flexDirection:'row',maxWidth:'82%',boxShadow:'0px 1px 5px rgba(32,40,32,0.16)'},
   place:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:12,minHeight:48,flexShrink:1},

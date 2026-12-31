@@ -8,7 +8,7 @@ test('the shared landscape style is valid for MapLibre and keeps selected region
   assert.ok(!landscapeStyle.layers.some(layer=>layer['source-layer']==='boundary'),'provider borders must not overlap the bundled province lines');
   const line=createExpression(regionBorder('BG-22')['line-width'],'layers[0].paint.line-width');
   assert.equal(line.result,'success');
-  assert.equal(line.value.evaluate({zoom:8},{type:2,properties:{codes:['BG-22','BG-23']}}),1.8);
+  assert.equal(line.value.evaluate({zoom:8},{type:2,properties:{codes:['BG-22','BG-23']}}),2.4);
   assert.equal(line.value.evaluate({zoom:8},{type:2,properties:{codes:['BG-04']}}),0.6);
   const expression = createExpression(regionFill('BG-04')['fill-opacity'], 'layers[0].paint.fill-opacity');
   assert.equal(expression.result, 'success');

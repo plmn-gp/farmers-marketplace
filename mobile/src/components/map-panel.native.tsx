@@ -41,7 +41,7 @@ export default function MapPanel(p:MapPanelProps) {
     const {width,height}=e.nativeEvent.layout;
     setSize(width+'x'+height);
   }}>
-    <Map style={{flex:1}} mapStyle={offline?offlineStyle:baseStyle} logo={false} compass={false} touchPitch={false} touchRotate={false}
+    <Map androidView="texture" dragPan touchZoom doubleTapZoom style={{flex:1}} mapStyle={offline?offlineStyle:baseStyle} logo={false} compass={false} touchPitch={false} touchRotate={false}
       onPress={e=>{
         if(p.scope.kind==='near'||p.scope.kind==='area')return;
         const hit=provinceAt(e.nativeEvent.lngLat,provinces);
@@ -49,6 +49,11 @@ export default function MapPanel(p:MapPanelProps) {
       }}
       onDidFailLoadingMap={()=>setOffline(true)}
       onDidFinishLoadingMap={()=>setReady(true)}
+      onRegionIsChanging={({nativeEvent:e})=>{
+        bounds.current=e.bounds;
+        const next=Math.floor(e.zoom*2)/2;
+        setZoom(current=>current===next?current:next);
+      }}
       onRegionDidChange={({nativeEvent:e})=>{
         bounds.current=e.bounds;
         setZoom(e.zoom);
