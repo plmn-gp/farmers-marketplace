@@ -1,0 +1,14 @@
+{
+  // The server functions' own rules. index.ts is left out: it uses Deno, which TypeScript does not know here.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "esnext"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": []
+  },
+  "include": ["supabase/functions/*/handler.ts", "supabase/functions/*/verdict.ts"]
+}

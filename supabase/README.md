@@ -10,8 +10,10 @@ The [Expo prototype](../mobile/README.md) uses Supabase for accounts, farms, lis
 | `migrations/20261221140100_realtime_and_notifications.sql` | Realtime for requests and messages, a `notifications` inbox filled by triggers, daily stale-listing reminders (pg_cron). |
 | `migrations/20261221140200_profile_photos_and_account_deletion.sql` | `avatars` bucket, listing photo replacement, `delete_my_account`. |
 | `migrations/20261221120100_listing_photo_storage.sql` | Public `listing-photos` bucket; only farm members upload to `<farm_id>/…`. |
+| `migrations/20261230100000_security_fixes.sql` | Farm members join only by invite; the server dates listings and messages; photos stay in their listing's folder; a moved farm is reviewed again. |
+| `migrations/20261230110000_delete_photos_with_account.sql` | Which farms go with a deleted account; the `delete-account` function removes their photos first. |
 | `seed.sql` | The 35 fictional producers from `mobile/src/data/farmers.ts` and their listings. Regenerate with `node supabase/scripts/build-seed.mjs` from the repository root after changing fixtures. |
-| `tests/` | `stub-supabase.sql` fakes Supabase's `auth` schema and roles; `rls-checks.sql` checks search, privacy and request rules. |
+| `tests/` | `stub-supabase.sql` stands in for the parts Supabase provides; `rls-checks.sql` checks search, privacy and request rules; `security-checks.sql` attacks them as the wrong person. |
 
 ## Development project
 
@@ -21,22 +23,23 @@ For the mobile client, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_
 
 ## Check the rules
 
-In the Supabase SQL editor, run `tests/rls-checks.sql` after the seed. It rolls everything back and ends with "all checks passed".
+In the Supabase SQL editor, run `tests/rls-checks.sql` after the seed. It rolls everything back and ends with "all checks passed". Run
+`tests/security-checks.sql` only on a throwaway or local database: its status check needs a database superuser.
 
 ## Check without Supabase
 
-With Docker running, from this folder:
+With Docker running, from the repository root:
 
 ```sh
-docker run -d --rm --name mp-pg -e POSTGRES_PASSWORD=test postgis/postgis:17-3.5
-docker exec mp-pg createdb -U postgres -T template0 mp
-for f in tests/stub-supabase.sql migrations/20261221120000_initial_schema.sql seed.sql tests/rls-checks.sql; do
-  docker exec -i mp-pg psql -U postgres -d mp -v ON_ERROR_STOP=1 -q < $f || break
-done
-docker stop mp-pg
+npm run check:db
 ```
 
-The storage migration needs Supabase's `storage` schema and is skipped here.
+It builds a throwaway database, applies every migration in order, loads the seed, runs both check files, compares
+`mobile/src/lib/database.types.ts` with the schema and removes the database, whether the checks pass or fail. It needs
+`npm ci` in the root. `npm run types:db` does the same and rewrites the types; run it after a new migration. New migrations are picked up by themselves. GitHub runs the same
+command on every pull request. `tests/stub-supabase.sql` stands in for Supabase's own parts (accounts, file storage,
+scheduled jobs, realtime); extend it when a migration starts using another one. Sending email, uploading files and
+running the scheduled jobs are not covered.
 
 ## Settlements
 

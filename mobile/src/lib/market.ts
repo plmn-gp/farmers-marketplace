@@ -6,7 +6,7 @@ import type { Listing, Mode } from './catalogue';
 type Sales = 'retail' | 'wholesale' | 'both';
 export type FarmRow = {
   id: string; name: string; description: string; settlement: string; region_code: string;
-  sales: Sales; public_point: string;
+  sales: Sales; public_point: unknown; // PostGIS has no TypeScript type; pointFromEwkb checks it
 };
 export type ListingRow = {
   id: string; farm_id: string; title: string; price_cents: number; unit: string; min_quantity: number;
@@ -17,7 +17,8 @@ export type ListingRow = {
 export type Market = { farmers: Farmer[]; offers: Listing[] };
 
 // PostgREST returns PostGIS points as hex EWKB: byte order, type (with an SRID flag), SRID, x, y.
-export function pointFromEwkb(hex: string): [number, number] {
+export function pointFromEwkb(hex: unknown): [number, number] {
+  if (typeof hex !== 'string') throw new TypeError('A farm has no readable map point.');
   const bytes = new Uint8Array(hex.match(/../g)!.map((b) => parseInt(b, 16)));
   const view = new DataView(bytes.buffer);
   const little = bytes[0] === 1;

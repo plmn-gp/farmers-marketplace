@@ -24,7 +24,7 @@ async function Preview({ params }: { params: Promise<{ revision: string }> }) {
     .select("payload")
     .eq("id", revision)
     .eq("dataset_key", CONTENT_KEY)
-    .maybeSingle();
+    .maybeSingle<{ payload: { document: unknown } }>();
   if (error) throw new Error("Прегледът не може да бъде зареден.");
   if (!data) notFound();
   const content = validateContent(data.payload.document);

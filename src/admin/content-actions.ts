@@ -79,7 +79,7 @@ export async function saveContent(
         reason,
       })
       .select("id")
-      .single();
+      .single<{ id: string }>();
     if (error)
       return {
         document,

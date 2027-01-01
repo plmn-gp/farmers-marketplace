@@ -1,8 +1,11 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
-import mark from "./agri-bg-mark.svg";
+import svg from "./agri-bg-mark.svg";
+
+// Next.js gives every SVG the type `any`.
+const mark = svg as StaticImageData;
 
 /** Plays on a full page load. A tap skips it, and reduced motion hides it in CSS. */
 export function Intro() {

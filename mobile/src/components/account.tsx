@@ -33,8 +33,9 @@ export function AccountPanel() {
   }
   async function deleteAccount() {
     setBusy(true); setError('');
-    const { error: failed } = await supabase!.rpc('delete_my_account');
-    if (failed) { setError(authMessage(failed)); setBusy(false); return; }
+    // The server deletes the uploaded photos first, then the account. If it fails, it can be tried again.
+    const result = await supabase!.functions.invoke<{ deleted: true }>('delete-account');
+    if (!result.data?.deleted) { setError('Профилът не беше изтрит. Провери интернета и опитай пак.'); setBusy(false); return; }
     await supabase!.auth.signOut({ scope: 'local' });
     setBusy(false); setConfirmDelete(false);
   }
@@ -72,7 +73,7 @@ export function AccountPanel() {
           <Text style={s.danger}>Изтрий профила</Text>
         </Pressable>
       : <View style={s.confirm}>
-          <Text style={s.body}>Профилът, заявките и фермите, на които си единствен собственик, ще бъдат изтрити завинаги.</Text>
+          <Text style={s.body}>Профилът, заявките и фермите, на които си единствен собственик, ще бъдат изтрити завинаги, заедно със снимките.</Text>
           {!!error && <Text style={s.error}>{error}</Text>}
           <View style={s.buttons}>
             <Pressable accessibilityRole="button" style={s.secondary} onPress={() => setConfirmDelete(false)}><Text style={s.link}>Откажи</Text></Pressable>

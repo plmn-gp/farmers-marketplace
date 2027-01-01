@@ -194,7 +194,7 @@ export async function AdminScreen({
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(1)
-      .maybeSingle();
+      .maybeSingle<{ id: string; payload: { document: unknown } }>();
     if (error) throw new Error("Черновата не може да бъде заредена.");
     content = (
       <ContentForm
@@ -235,7 +235,11 @@ export async function AdminScreen({
       .from("atlas_audit")
       .select("id,action,created_at,target_id")
       .order("created_at", { ascending: false })
-      .limit(30);
+      .limit(30)
+      .overrideTypes<
+        { id: string; action: string; created_at: string; target_id: string }[],
+        { merge: false }
+      >();
     if (error) throw new Error("Audit unavailable");
     content = data.length ? (
       <ul className="admin-activity">

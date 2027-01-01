@@ -7,7 +7,7 @@ editing shared files.
 ## First setup
 
 Accept your invitation if needed. Sign in with your own GitHub account when
-Git prompts you. Install Git and a current Node.js LTS release with npm.
+Git prompts you. Install Git and the Node.js version in `.nvmrc`, with npm.
 
 ```sh
 git clone https://github.com/plmn-gp/farmers-marketplace.git
@@ -37,9 +37,7 @@ Stop the development server. Run the checks and review what changed.
 Stage only the files for your task. This example changes the home page.
 
 ```sh
-npm run lint
-npx tsc --noEmit
-npm run build
+npm run check
 git status
 git diff
 git add src/app/page.tsx
@@ -47,6 +45,15 @@ git diff --staged
 git commit -m "Clarify the home page introduction"
 git push -u origin feature/home-copy
 ```
+
+`npm run check` covers the website and the mobile app (`npm run check:web` and
+`npm run check:mobile` run one of them). It needs `npm ci` here and in `mobile`.
+After a change in `supabase`, also run `npm run check:db` with Docker running.
+After a new migration, run `npm run types:db` and commit
+`mobile/src/lib/database.types.ts`, or `check:db` fails.
+`any` and conversions through `unknown` fail the lint: give the value its type.
+GitHub runs the same three commands on every pull request, with the Node
+version from `.nvmrc`. Merge only when all three are green.
 
 Never commit credentials, local environment files or build output.
 On GitHub choose **Compare & pull request**. Set the base to **main**,
