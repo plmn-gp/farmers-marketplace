@@ -117,6 +117,7 @@ These are the only routine triggers. Skip context maintenance on ordinary edits,
 - **Fixed in the security migration.** Owners could add people to a farm without an invite; a new listing or chat message could carry any date; a photo could point outside its listing's folder; an approved farm could move to another settlement without a new review.
 - **Fixed in `check-address`.** A result for an old address could be saved for a new one if the address changed while Google was answering. The rules moved to `handler.ts` so they can be tested.
 - **Photos go with the account.** „Изтрий профила“ calls the `delete-account` function, which deletes the uploaded photos first and then the account. A farm with another owner stays, with its photos.
+- **Live since 1 January 2027.** Migrations `20261230100000` and `20261230110000` and the functions `check-address` and `delete-account` are deployed to the hosted `mestni-pazar` project. Read-only queries confirmed the new policies and grants, and both functions refuse a call without a sign-in (401). The signed-in flows have not been run there.
 - **Relation to other branches.** The mobile redesign (`feature/mobile-design`, `feature/buyer-listings`) is not part of this work.
 - **Open.** A daily limit on Google checks (each address change allows a new paid call); a farm can change its name after approval without a review; `react-native-svg` depends on packages with known advisories and no fixed version.
 - **Not checked.** Phones, real sign-in and deleting a real account.
