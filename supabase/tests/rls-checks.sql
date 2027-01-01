@@ -10,7 +10,7 @@ insert into auth.users (id, raw_user_meta_data) values
 
 create function pg_temp.check(label text, ok boolean) returns void language plpgsql as $$
 begin
-  if not ok then raise exception 'FAIL: %', label; end if;
+  if ok is not true then raise exception 'FAIL: %', label; end if;
   raise notice 'ok: %', label;
 end $$;
 
@@ -18,6 +18,7 @@ select pg_temp.check('profiles created on sign-up', (select count(*) from public
 
 -- Guests
 set role anon;
+select pg_temp.check('guests see every example farm', (select count(*) from public.farms where id::text like '00000000-0000-4000-a000-%') = 35);
 select pg_temp.check('guest search returns seed listings', (select count(*) from public.search_listings()) > 50);
 select pg_temp.check('20 km around Veliko Tarnovo finds the town, Gorna Oryahovitsa and Dryanovo',
   (select count(distinct farm_id) from public.search_listings(p_lng => 25.6172, p_lat => 43.0757, p_radius_km => 20)) = 3);
@@ -97,6 +98,9 @@ end $$;
 -- A new farm is hidden until the team approves it
 set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
 select pg_temp.check('unapproved farm is hidden from others',
+  not exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
+set role anon;
+select pg_temp.check('unapproved farm is hidden from guests',
   not exists (select 1 from public.farms where id = '44444444-4444-4444-8444-444444444444'));
 reset role;
 insert into auth.users (id, raw_user_meta_data) values ('99999999-9999-4999-8999-999999999999', '{"full_name":"Екип"}');
