@@ -4,7 +4,7 @@
 
 **Blocked by:** 04, and `feature/mobile-design` merged into `main`
 
-**Status:** resolved on `feature/code-safety`, 30 December 2026
+**Status:** resolved on `feature/security-fixes`, 1 January 2027
 
 - [x] One command regenerates the types from the throwaway database
 - [x] The connection uses the types and stays empty without a backend

@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** resolved on `feature/code-safety`, 30 December 2026
+**Status:** resolved on `feature/security-fixes`, 1 January 2027
 
 - [x] No query result is converted through `unknown`
 - [x] Row types are derived from the generated types
